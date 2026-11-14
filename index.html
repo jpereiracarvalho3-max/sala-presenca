@@ -386,6 +386,11 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @media (max-width:350px){.evacts>.btn{font-size:13px}}
 .evacts>.full,.evacts>.chip,.evacts>.small{grid-column:1/-1}
 .evacts>.chip{justify-content:center;text-align:center;white-space:normal}
+.mst{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--muted)}
+.mst::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin-right:7px;vertical-align:1px}
+.mst.ok::before{background:var(--ok)}
+.mop{flex:none;cursor:pointer;min-height:32px;padding:5px 12px;font-family:inherit}
+.mop.on{color:var(--ink);border-color:var(--muted)}
 .evmini{display:flex;justify-content:flex-end;gap:2px;margin-top:-4px}
 .evmini .tfim{padding:8px 10px;min-height:36px}
 .evmini .tfim.per{color:var(--bad)}
@@ -3145,7 +3150,8 @@ function adminHTML(){
   out+='<div class="card"><h2>Membros</h2><div class="list">'+state.members.map(m=>{
     const claimUid=Object.keys(state.approvals).find(u=>state.approvals[u].status==='aprovado'&&state.approvals[u].memberId===m.id);
     return '<div class="item"><div class="row" style="flex-wrap:nowrap"><input class="grow" id="mn_'+esc(m.id)+'" value="'+esc(val('mn_'+m.id,m.name))+'" aria-label="Nome"><button class="btn" style="flex:none;white-space:nowrap" data-act="rename" data-m="'+esc(m.id)+'">Salvar</button></div>'+
-      '<div class="row between" style="flex-wrap:nowrap"><span class="chip '+(claimUid?'ok':'')+'" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(claimUid?'Já entrou'+(state.names[claimUid]?' como '+esc(state.names[claimUid]):''):'Ainda não entrou')+'</span><span class="evmini" style="margin:0;flex:none">'+(claimUid?'<button class="tfim" data-act="release" data-u="'+esc(claimUid)+'">Tirar acesso</button>':'')+'<button class="tfim per" data-act="delMember" data-m="'+esc(m.id)+'">Remover</button></span></div></div>';
+      '<div class="row between" style="flex-wrap:nowrap"><span class="mst'+(claimUid?' ok':'')+'">'+(claimUid?'Já entrou'+(state.names[claimUid]?' como '+esc(state.names[claimUid]):''):'Ainda não entrou')+'</span><button class="chip mop'+(state.mAb===m.id?' on':'')+'" data-act="mAbre" data-m="'+esc(m.id)+'" aria-expanded="'+(state.mAb===m.id)+'">Opções</button></div>'+
+      (state.mAb===m.id?'<div class="evacts">'+(claimUid?'<button class="btn" data-act="release" data-u="'+esc(claimUid)+'">Tirar acesso</button>':'')+'<button class="btn danger'+(claimUid?'':' full')+'" data-act="delMember" data-m="'+esc(m.id)+'">Remover</button></div>':'')+'</div>';
   }).join('')+'</div><label>Adicionar membros<textarea id="nm_new" rows="3" placeholder="Um nome por linha, ou separados por vírgula">'+esc(val('nm_new'))+'</textarea></label><button class="btn primary" data-act="addMember">Adicionar</button></div>';
   return out;
 }
@@ -3434,6 +3440,7 @@ app.addEventListener('click',async ev=>{
   if(act==='avEsp'){const v=parseInt(d.v,10)||0,eu=myMember();if(!eu||!state.uid)return;
     if(v&&!espLiberados(eu)[v-1])return toast('Bloqueado. Para liberar: '+CONQ[v-1][2]+'.');
     const cur=state.avatars[state.uid]||{};state.avatars[state.uid]={...cur,esp:v};render();await w(()=>db.doc('avatars/'+state.uid).set({...cur,esp:v}),v?'Avatar especial: '+ESPS[v-1]+'.':'Voltou para o avatar normal.');return;}
+  if(act==='mAbre'){state.mAb=state.mAb===d.m?null:d.m;render();return;}
   if(act==='nivAbre'){state.nivAb=!state.nivAb;render();return;}
   if(act==='chatEnqAbre'){state.chatEnqAb=state.chatEnqAb===d.id?null:d.id;render();return;}
   if(act==='chatEnq'){state.chatEnq=!state.chatEnq;if(!state.chatEnq){delete state.draft.eq_q;delete state.draft.eq_ops;}render();return;}
@@ -3870,7 +3877,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261113225706';
+const VER='20261114141421';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
