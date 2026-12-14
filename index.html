@@ -177,6 +177,8 @@ body:has(.room.grande){padding-top:max(8px,env(safe-area-inset-top,0px));padding
 .conv .grow .small{color:var(--muted);overflow-wrap:anywhere}
 .conv .btn{flex:none;white-space:nowrap}
 .conv .ticon{flex:none;width:30px;height:30px;font-size:13px}
+@keyframes vezPulso{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.5)}60%{box-shadow:0 0 0 8px rgba(245,166,35,0)}}
+.suavez{padding:8px 10px;border-radius:12px;border:1.5px solid var(--accent);animation:vezPulso 1.6s ease-out 3}
 @keyframes convIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 /* leitor de QR code dentro do app */
 .qrov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff;text-align:center}
@@ -2503,18 +2505,34 @@ function stoTick(e,k,g,L){
     return;
   }
   if(fase!=='esc')return;
+  if(!L.v0&&(g.rod||[]).includes((myMember()||{}).id)){L.v0=true;vibra([90,60,90]);}
   if(+g.tempo>0){
     const rest=g.tempo*1000-(Date.now()-(g.at||Date.now())),r=document.getElementById('stoRel');
-    if(r){const s=Math.max(0,Math.ceil(rest/1000));r.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');r.classList.toggle('bad',s<=10);}
+    if(r){const s=Math.max(0,Math.ceil(rest/1000));r.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');r.classList.toggle('bad',s<=10);if(s<=10&&s>0&&!L.v10&&(g.rod||[]).includes((myMember()||{}).id)){L.v10=true;vibra(90);}}
     if(rest<=0&&!L.mandou&&(g.host===state.uid||rest<=-4000)){L.mandou=true;stoSalva(true);fUp(e,k,{fase:'conf',stopPor:'',cfT0:Date.now(),ok:{}});}
   }
 }
-function stoLobbyHTML(e,g,attr){
+function stoLobbyHTML0(e,g,attr){
   const sel=stoLobbyCats(g),t=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0,pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
   return '<div class="item"><b>Categorias</b><span class="small muted">'+sel.length+' escolhidas. Toque para tirar ou colocar (de 4 a 12).</span><div class="avrow">'+STO_CATS.map(c=>'<button class="stl" data-act="fStoTema"'+attr+' data-v="'+esc(c)+'" aria-pressed="'+sel.includes(c)+'">'+esc(c)+'</button>').join('')+'</div></div>'+
     '<div class="item"><b>Tempo da rodada</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+STO_TEMPOS.map(s=>'<button data-act="fStoTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+(s?s/60+' min':'Sem tempo')+'</button>').join('')+'</div><span class="small muted">'+(t?'Quando o tempo acabar, a rodada para sozinha.':'A rodada só para quando alguém der STOP.')+'</span></div>'+
     '<div class="item"><b>Rodadas da partida</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+STO_RODS.map(r=>'<button data-act="fStoRod"'+attr+' data-v="'+r+'" aria-pressed="'+(stoRod(g)===r)+'">'+(r?r:'Sem fim')+'</button>').join('')+'</div><span class="small muted">'+(stoRod(g)?'Depois da última rodada aparece quem venceu.':'A partida continua até vocês pararem.')+'</span></div>'+
     (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fStoZera"'+attr+'>'+(state.draft['stoz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
+}
+/* ajustes do jogo: recolhidos por padrão, com um resumo de uma linha; o placar fica sempre à vista */
+function lobbyAjusta(k,attr,resumo,html){
+  const cut=html.indexOf('<div class="item"><b>Placar</b>'),opts=cut<0?html:html.slice(0,cut),placar=cut<0?'':html.slice(cut);
+  const aberto=!!(state.fAj&&state.fAj[k]);
+  if(aberto)return opts+'<button class="btn" data-act="fAjusta"'+attr+'>Pronto, fechar os ajustes</button>'+placar;
+  return '<div class="item"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><b>Ajustes do jogo</b><div class="small muted">'+esc(resumo)+'</div></div><button class="btn" style="flex:none" data-act="fAjusta"'+attr+'>Mudar</button></div></div>'+placar;
+}
+function stoLobbyHTML(e,g,attr){
+  const sel=stoLobbyCats(g),t=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0,r=stoRod(g);
+  return lobbyAjusta('sto',attr,sel.length+' categorias · '+(t?t/60+' min':'sem tempo')+' · '+(r?r+' rodadas':'sem fim'),stoLobbyHTML0(e,g,attr));
+}
+function desLobbyHTML(e,g,attr){
+  const tema=DES_TEMAS[g.tema]?g.tema:'tudo',t=DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,v=desVoltas(g);
+  return lobbyAjusta('des',attr,DES_TEMAS[tema]+' · '+({60:'1 min',90:'1 min e meio',120:'2 min'})[t]+' · '+(v?v+(v>1?' voltas':' volta'):'sem fim')+' · '+(g.dicas!==false?'com dicas':'sem dicas'),desLobbyHTML0(e,g,attr));
 }
 function stoRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,cs=stoCats(g),eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',resp=g.resp||{};
@@ -2574,6 +2592,7 @@ function stoRodada(e,k,g,x){
 function stoAcao(act,d,evn,k,g,me,rod){
   const dentro=!!(g.jog&&g.jog[state.uid]);
   /* entrada do jogo: categorias, tempo e placar */
+  if(act==='fAjusta'){state.fAj=state.fAj||{};state.fAj[d.k]=!state.fAj[d.k];render();return;}
   if(act==='fStoTema'){if(g.st==='jogo'||!dentro||!STO_CATS.includes(d.v))return;const l=stoLobbyCats(g).slice(),i=l.indexOf(d.v);
     if(i>=0){if(l.length<=4)return toast('Deixe pelo menos 4 categorias.');l.splice(i,1);}else{if(l.length>=12)return toast('No máximo 12 categorias.');l.push(d.v);}
     fSet(evn,k,{cats:STO_CATS.filter(c=>l.includes(c))});return;}
@@ -2771,8 +2790,10 @@ document.addEventListener('pointerup',desSolta);document.addEventListener('point
 /* Enter no campo do chute manda o chute; tocar em Chutar não fecha o teclado */
 app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id==='des_txt'){ev.preventDefault();const b=document.querySelector('[data-act=fDesChuta]');if(b)b.click();}});
 app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-act=fDesChuta]');if(b)ev.preventDefault();});
+const vibra=p=>{try{if(navigator.vibrate)navigator.vibrate(p);}catch(x){}};
 function desTick(e,k,g,L,el){
   const fase=g.fase||'esc';
+  if(fase==='esc'&&!L.vez&&fPosso(g,g.des)){L.vez=true;vibra([120,70,120]);}
   if(fase==='esc'){
     const r=document.getElementById('desRel');if(r)r.textContent=Math.max(0,Math.ceil((DES_ESC_MS-el)/1000))+' s';
     if(el>=DES_ESC_MS&&!L.mandou&&!L.velho&&(fPosso(g,g.des)||(g.host===state.uid&&el>=DES_ESC_MS+4000)||el>=DES_ESC_MS+9000)){L.mandou=true;desEscolhe(e,g,0);}
@@ -2789,12 +2810,13 @@ function desTick(e,k,g,L,el){
   if(fase!=='des')return;
   const de=desEl(e,g),T=(g.dur||90)*1000,s=Math.max(0,Math.ceil((T-de)/1000)),r=document.getElementById('desRel');
   if(r){r.textContent=s+' s';r.classList.toggle('bad',s<=10);}
+  if(s<=10&&s>0&&!L.v10&&(fPosso(g,g.des)||(g.rod||[]).includes((myMember()||{}).id))){L.v10=true;vibra(90);}
   const br=document.getElementById('desBar');if(br){br.style.width=Math.max(0,Math.min(100,100*(T-de)/T)).toFixed(1)+'%';br.parentNode.classList.toggle('bad',s<=10);}
   const nd=desDica(g,de);if(L.dica!==nd){const ja=L.dica!=null;L.dica=nd;if(ja)scheduleRender();}
   if(de>=T&&!L.fecha&&(fPosso(g,g.des)||(g.host===state.uid&&de>=T+3000)||de>=T+8000)){L.fecha=true;desFecha(e,g.n,'tempo');}
   if(!document.getElementById('desCanvas'))return;desPinta(g,state.desCv&&state.desCv.isConnected?state.desCv:null);
 }
-function desLobbyHTML(e,g,attr){
+function desLobbyHTML0(e,g,attr){
   const tema=DES_TEMAS[g.tema]?g.tema:'tudo',t=DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dic=g.dicas!==false,pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
   return '<div class="item"><b>Tema das palavras</b><div class="avrow">'+Object.keys(DES_TEMAS).map(x=>'<button class="stl" data-act="fDesTema"'+attr+' data-v="'+x+'" aria-pressed="'+(tema===x)+'">'+DES_TEMAS[x]+'</button>').join('')+'</div></div>'+
     '<div class="item"><b>Tempo para desenhar</b><div class="seg2" style="grid-template-columns:repeat(3,1fr)">'+DES_TEMPOS.map(s=>'<button data-act="fDesTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+({60:'1 min',90:'1 min e meio',120:'2 min'})[s]+'</button>').join('')+'</div></div>'+
@@ -2808,7 +2830,7 @@ function desRodada(e,k,g,x){
   const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
   const placar='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(m===g.des?' info':ac.includes(m)?' ok':'')+'">'+(m===g.des?'✏️ ':ac.includes(m)?'✓ ':'')+esc(iNome(m))+' '+(pts[m]||0)+'</span>').join('')+'</div>';
   if(fase==='esc'){
-    let h='<div class="row between"><span class="small muted">'+(sou?'<b>Sua vez de desenhar</b>':'Vez de <b>'+nome+'</b> desenhar')+'</span><span class="chip warn" id="desRel">'+Math.ceil(DES_ESC_MS/1000)+' s</span></div>';
+    let h='<div class="row between'+(sou?' suavez':'')+'"><span class="small muted">'+(sou?'<b>Sua vez de desenhar</b>':'Vez de <b>'+nome+'</b> desenhar')+'</span><span class="chip warn" id="desRel">'+Math.ceil(DES_ESC_MS/1000)+' s</span></div>';
     if(sou)h+='<div class="cidfala">Escolha o que vai desenhar. Só você vê.</div><div class="list" style="gap:8px">'+(seg.o||[]).map((p,i)=>'<button class="btn primary desop" data-act="fDesEsc"'+attr+' data-v="'+i+'">'+esc(p)+'</button>').join('')+'</div>'+
       (g.troca?'':'<button class="btn" data-act="fDesTroca"'+attr+'>Trocar as 3 palavras</button>')+'<div class="small muted" style="text-align:center">Se não escolher a tempo, vale a primeira.</div>';
     else h+='<div class="desesc"><span style="font-size:42px" aria-hidden="true">✏️</span><b>'+nome+' está escolhendo a palavra...</b><span class="small muted">Prepare-se para adivinhar.</span></div>';
