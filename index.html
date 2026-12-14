@@ -182,6 +182,8 @@ body:has(.room.grande){padding-top:max(8px,env(safe-area-inset-top,0px));padding
 @keyframes contPop{from{transform:scale(1.5);opacity:.2}to{transform:scale(1);opacity:1}}
 .contov{position:fixed;inset:0;z-index:9998;background:rgba(10,8,6,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:18px}
 .contov b{font-size:120px;line-height:1;color:var(--accent);animation:contPop .5s ease-out}
+.conv.convmini{align-self:center;width:auto;gap:8px;padding:7px 16px;border-radius:999px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+.conv.convmini .cdn{color:var(--accent);font-size:18px;min-width:12px;text-align:center;animation:contPop .4s ease-out}
 @keyframes convIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 /* leitor de QR code dentro do app */
 .qrov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff;text-align:center}
@@ -1921,9 +1923,13 @@ function convites(){
     if(iPode(e))for(const k of (isOnline(e)?F_MESA:F_ORDEM).concat(F_CONV)){
       const g=fGame(e,k);
       if(!g||g.st!=='jogo'||!(g.jog&&g.jog[state.uid])||!fValido(e,k)||!F_JOGOS[k])continue;
-      if(Date.now()-(g.at||0)>90000||(g.rd||1)>1)continue;
+      if((g.rd||1)>1)continue;
       if(state.jogoP===e.id&&state.jogoQual==='f:'+k)continue;
-      out.push({tipo:'jogoini',e,k,v:'f:'+k,key:'ji_'+fGid(e,k)+'_'+g.n});
+      /* o aviso dura só a contagem (3 s, no relógio deste celular): depois disso não dá mais para entrar na partida */
+      const jk='ji_'+fGid(e,k)+'_'+g.n;state.jiVisto=state.jiVisto||{};
+      if(!state.jiVisto[jk]){if(Math.abs(Date.now()-(g.at||0))>15000)continue;state.jiVisto[jk]=Date.now();}
+      const jfim=state.jiVisto[jk]+CONT_MS;if(Date.now()>=jfim)continue;
+      out.push({tipo:'jogoini',e,k,v:'f:'+k,key:jk,fim:jfim});
     }
     if(dentroJogo||!iPode(e))continue;
     for(const k of (isOnline(e)?F_MESA:F_ORDEM).concat(F_CONV)){
@@ -1965,7 +1971,7 @@ function convHTML(naSala){
   }
   if(!cs.length)return '';
   return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='jogoini'
-    ?'<div class="conv"><span class="convic" aria-hidden="true">'+(J_IC[c.k]||'🎮')+'</span><div class="grow"><b>'+esc(F_JOGOS[c.k].nome)+' começou</b><span class="small">Você está na mesa</span></div><button class="btn primary" data-act="convIr" data-e="'+esc(c.e.id)+'" data-v="'+esc(c.v)+'">Entrar</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
+    ?'<button class="conv convmini" data-act="convIr" data-e="'+esc(c.e.id)+'" data-v="'+esc(c.v)+'" data-cdfim="'+c.fim+'"><span aria-hidden="true">'+(J_IC[c.k]||'🎮')+'</span><span><b>'+esc(F_JOGOS[c.k].nome)+'</b> começa em</span><b class="cdn">'+Math.max(1,Math.ceil((c.fim-Date.now())/1000))+'</b></button>'
     :c.tipo==='lid'
     ?'<div class="conv"><span class="convic" aria-hidden="true">📣</span><div class="grow"><b>Seu evento começou</b><span class="small">'+esc(c.e.title)+' · toque para mostrar o QR</span></div><button class="btn primary" data-act="qrMostrar" data-e="'+esc(c.e.id)+'">Mostrar QR</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
     :c.tipo==='ini'
@@ -2209,6 +2215,8 @@ function fSet(e,k,d){return db.doc('games/'+fGid(e,k)).set(d,{merge:true}).catch
 function fUp(e,k,d){return db.doc('games/'+fGid(e,k)).update(d).catch(()=>toast('Não consegui gravar. Confira a internet.'));}
 /* relógio local de cada rodada: quando este aparelho viu a rodada n começar */
 const CONT_MS=3000;
+/* aviso pequeno "Stop começa em 3": o número desce sozinho e o aviso some no zero */
+setInterval(()=>{document.querySelectorAll('[data-cdfim]').forEach(el=>{const r=Math.ceil((+el.dataset.cdfim-Date.now())/1000);if(r<=0){el.remove();scheduleRender();return;}const n=el.querySelector('.cdn');if(n&&n.textContent!==String(r)){const c=n.cloneNode();c.textContent=r;n.replaceWith(c);}});},150);
 let contEl=null;
 function contagem(fim,titulo){
   if(contEl)return;
@@ -4957,7 +4965,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214143000';
+const VER='20261214121425';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
