@@ -4298,6 +4298,10 @@ function autoValidate(){
 app.addEventListener('click',async ev=>{
   const el=ev.target.closest('[data-act]');if(!el||el.disabled||el.tagName==='SELECT')return;
   const act=el.dataset.act,d=el.dataset,evn=d.e?state.events.find(x=>x.id===d.e):null;
+  /* atalhos que antes só existiam dentro do Stop e nunca eram chamados: cartão "Evento acontecendo" do Painel, placar da noite e ajustes do jogo */
+  if(act==='salaIr'&&evn){state.room=evn.id;state.jogoP=null;state.jogoQual='';state.rachaNovo=false;state.rachaSel=null;state.chamada=false;state.telaAt=Date.now();render();window.scrollTo(0,0);return;}
+  if(act==='noiteVer'){state.noiteAberto=!state.noiteAberto;render();return;}
+  if(act==='fAjusta'&&d.k){state.fAj=state.fAj||{};state.fAj[d.k]=!state.fAj[d.k];render();return;}
   if(act==='pushTeste'){const me=myMember();if(!me||!adm()||state.pushTestou)return;state.pushTestou=true;render();setTimeout(()=>{state.pushTestou=false;scheduleRender();},60000);db.doc('outbox/t'+Date.now().toString(36)).set({uid:state.uid,para:[me.id],titulo:'Eventos dos Bêbados',corpo:'Notificação de teste: está funcionando.',eventId:'',quando:'',teste:true,sempre:true,at:Date.now()}).then(()=>{cutucar();toast('Teste enviado. Deve chegar em segundos.');}).catch(e=>{state.pushTestou=false;toast('O teste não entrou na fila ('+((e&&e.code)||'erro')+').');render();});return;}
   if(act==='pushDepois'){pushMarca();render();return;}
   if(act==='pushAtivar'){
@@ -4951,7 +4955,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214111856';
+const VER='20261214120245';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
