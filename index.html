@@ -1809,6 +1809,10 @@ function cComecar(e){
 }
 /* ---------- narração (só no celular narrador) ---------- */
 const cidLoc={gid:'',fn:-1,ini:0,falaFim:0,rand:0,indo:false,tok:0,tf:null,texto:''};
+/* no iPhone a voz só fala fora de um toque depois que o celular já falou uma vez por um toque: "destrava" no primeiro toque na tela */
+(function(){let ok=false;const un=()=>{if(ok)return;ok=true;try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.resume();speechSynthesis.speak(u);}}catch(e){}};
+  ['touchend','pointerup','click'].forEach(t=>document.addEventListener(t,un,{once:true,passive:true}));
+  try{speechSynthesis.getVoices();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{try{speechSynthesis.getVoices();}catch(e){}});}catch(e){}})();
 function cFalar(txt){
   const L=cidLoc,id=++L.tok,est=Math.max(1500,txt.length*75)*CID_K;L.falaFim=0;L.texto=txt;clearTimeout(L.tf);
   let falou=false;
@@ -1816,8 +1820,14 @@ function cFalar(txt){
     if('speechSynthesis' in window&&!window.__cidMudo){
       const u=new SpeechSynthesisUtterance(txt),vs=speechSynthesis.getVoices()||[],v=vs.find(x=>/^pt[-_]BR/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang));
       u.lang='pt-BR';if(v)u.voice=v;u.rate=0.95;u.onend=()=>{if(L.tok===id&&!L.falaFim)L.falaFim=Date.now();};
+      /* confere se a voz realmente começou: no iPhone ela pode ficar muda sem dar erro */
+      L.comecou=false;u.onstart=()=>{if(L.tok===id)L.comecou=true;};
+      u.onerror=ev=>{if(L.tok===id&&ev&&ev.error!=='canceled'&&ev.error!=='interrupted'&&!L.avisoVoz){L.avisoVoz=true;toast('A voz deste celular falhou ('+ev.error+'). Toque em Testar a voz.');}};
+      setTimeout(()=>{if(L.tok===id&&!L.comecou&&!L.avisoVoz){L.avisoVoz=true;toast('A narração não saiu neste celular. Veja se o som está ligado e o silencioso desligado, e toque em Testar a voz.');}},3500);
+      /* o iPhone às vezes deixa a fila de voz pausada: destrava antes de falar */
+      try{speechSynthesis.resume();}catch(x){}
       /* no iPhone, falar logo depois de cancelar pode engolir a frase: só interrompe se estiver falando, e espera um instante */
-      if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{try{if(L.tok===id)speechSynthesis.speak(u);}catch(e){}},150);}
+      if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{try{if(L.tok===id){speechSynthesis.resume();speechSynthesis.speak(u);}}catch(e){}},150);}
       else speechSynthesis.speak(u);
       falou=true;
     }
@@ -4589,6 +4599,11 @@ app.addEventListener('click',async ev=>{
     render();window.scrollTo(0,0);return;}
   if(act==='jogosP'&&evn){const cg=cGame(evn),eu=myMember();state.jogoQual=!isOnline(evn)&&cg&&cg.status==='jogo'&&eu&&(cg.rod||[]).includes(eu.id)?'cid':'';state.jogoP=evn.id;state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   if(/^f[A-Z]/.test(act)){fAcao(act,d,evn);return;}
+  /* Voltar aos jogos na Cidade Dorme e no Impostor: a pessoa também sai da mesa, com a partida rodando ou não */
+  if(act==='jogoQual'&&(d.v===''||d.v==null)&&evn&&(state.jogoQual==='cid'||state.jogoQual==='imp')){
+    const me0=myMember(),gx=state.jogoQual==='cid'?cGame(evn):iGame(evn);
+    if(me0&&gx&&gx.jog&&gx.jog[state.uid]){try{jTirar(evn,state.jogoQual,state.uid,me0.id);}catch(x){}}
+  }
   if(act==='jogoQual'){state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=d.v==='cid'?'cid':d.v==='imp'?'imp':d.v==='tru'?'tru':(String(d.v).startsWith('f:')&&(F_CONV.includes(String(d.v).slice(2))||F_ORDEM.includes(String(d.v).slice(2))||F_MESA.includes(String(d.v).slice(2))))?d.v:'';state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   /* A Cidade Dorme */
   if(act==='cEntrar'&&evn){if(iPode(evn)){const gc=cGame(evn)||{};if(gc.status!=='jogo')avisaJogo(evn,'cid',iJog(evn,gc).length===0);cEntrar(evn,true);}return;}
@@ -4995,7 +5010,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214153000';
+const VER='20261214123151';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
