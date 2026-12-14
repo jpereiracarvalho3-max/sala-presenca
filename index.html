@@ -4608,7 +4608,11 @@ app.addEventListener('click',async ev=>{
   /* A Cidade Dorme */
   if(act==='cEntrar'&&evn){if(iPode(evn)){const gc=cGame(evn)||{};if(gc.status!=='jogo')avisaJogo(evn,'cid',iJog(evn,gc).length===0);cEntrar(evn,true);}return;}
   if(act==='cSair'&&evn){cEntrar(evn,false);return;}
-  if(act==='cVoz'){cFalar('Teste de voz. A cidade dorme.');toast('Se você ouviu a frase, a narração funciona neste celular.');return;}
+  if(act==='cVoz'){
+    cidLoc.avisoVoz=true;cFalar('Teste de voz. A cidade dorme.');
+    /* mostra o que a voz do celular respondeu, para saber onde está o defeito */
+    setTimeout(()=>{let nv=-1,pt=0;try{const vs=speechSynthesis.getVoices()||[];nv=vs.length;pt=vs.filter(x=>/^pt/i.test(x.lang)).length;}catch(x){}
+      toast('Voz: '+(('speechSynthesis' in window)?'existe':'NÃO existe neste navegador')+'; vozes '+nv+' ('+pt+' em português); começou a falar: '+(cidLoc.comecou?'sim':'NÃO')+'. '+(cidLoc.comecou?'Se não ouviu, é o som do celular (silencioso ou volume).':'O navegador não deixou falar.'));},2500);return;}
   if(act==='cComecar'&&evn){cComecar(evn);return;}
   if(act==='cVer'){{const er=state.events.find(x=>x.id===state.room),gr=er&&cGame(er);if(gr)state.cidFn=gr.fn;}state.cidVer=!state.cidVer;clearTimeout(state.cidT);if(state.cidVer)state.cidT=setTimeout(()=>{state.cidVer=false;scheduleRender();},8000);render();return;}
   if(act==='cSel'){state.cidSel=d.m;render();return;}
@@ -5010,7 +5014,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214123616';
+const VER='20261214123816';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
