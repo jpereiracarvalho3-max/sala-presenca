@@ -1979,7 +1979,7 @@ function convHTML(naSala){
   const cs=convites().filter(c=>c.tipo!=='jogoini'&&(naSala||c.tipo!=='jogo'));state.convVistos=state.convVistos||{};
   for(const c of cs)if(!state.convVistos[c.key]){
     state.convVistos[c.key]=1;
-    try{if(navigator.vibrate)navigator.vibrate(120);}catch(x){}
+    vibra(120);
   }
   if(!cs.length)return '';
   return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='jogoini'
@@ -2900,7 +2900,10 @@ document.addEventListener('pointerup',desSolta);document.addEventListener('point
 /* Enter no campo do chute manda o chute; tocar em Chutar não fecha o teclado */
 app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id==='des_txt'){ev.preventDefault();const b=document.querySelector('[data-act=fDesChuta]');if(b)b.click();}});
 app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-act=fDesChuta]');if(b)ev.preventDefault();});
-const vibra=p=>{try{if(navigator.vibrate)navigator.vibrate(p);}catch(x){}};
+/* iPhone não tem navigator.vibrate: usa a batidinha do interruptor (iOS 17.4+), que um clique no rótulo dispara */
+let hapL=null;
+function hapBate(){try{if(!hapL){const lb=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');lb.appendChild(i);lb.setAttribute('aria-hidden','true');lb.style.cssText='position:fixed;left:-60px;top:-60px;width:40px;height:40px;opacity:0.01;pointer-events:none;overflow:hidden';document.body.appendChild(lb);hapL=lb;}hapL.click();}catch(x){}}
+const vibra=p=>{try{if(navigator.vibrate){navigator.vibrate(p);return;}const a=Array.isArray(p)?p:[p];let t=0;a.forEach((ms,i)=>{if(i%2===0)setTimeout(hapBate,t);t+=ms;});}catch(x){}};
 function desTick(e,k,g,L,el){
   const fase=g.fase||'esc';
   if(fase==='esc'&&!L.vez&&fPosso(g,g.des)){L.vez=true;vibra([120,70,120]);}
@@ -5014,7 +5017,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214123816';
+const VER='20261214124414';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
