@@ -182,6 +182,8 @@ body:has(.room.grande){padding-top:max(8px,env(safe-area-inset-top,0px));padding
 @keyframes contPop{from{transform:scale(1.5);opacity:.2}to{transform:scale(1);opacity:1}}
 .contov{position:fixed;inset:0;z-index:9998;background:rgba(10,8,6,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:18px}
 .contov b{font-size:120px;line-height:1;color:var(--accent);animation:contPop .5s ease-out}
+.pilula{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--surface);border:1.5px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.3);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap;animation:convIn .2s ease-out;touch-action:manipulation}
+.pilula .cdn{color:var(--accent);font-size:17px;min-width:12px;text-align:center;animation:contPop .4s ease-out}
 .conv.convmini{align-self:center;width:auto;gap:8px;padding:7px 16px;border-radius:999px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
 .conv.convmini .cdn{color:var(--accent);font-size:18px;min-width:12px;text-align:center;animation:contPop .4s ease-out}
 @keyframes convIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -1964,7 +1966,7 @@ function avisaInicio(e,k,jog){
   avisar(para,F_JOGOS[k].nome+' começou','Você está na mesa. Toque para entrar.',e.id,'');
 }
 function convHTML(naSala){
-  const cs=convites().filter(c=>naSala||c.tipo!=='jogo');state.convVistos=state.convVistos||{};
+  const cs=convites().filter(c=>c.tipo!=='jogoini'&&(naSala||c.tipo!=='jogo'));state.convVistos=state.convVistos||{};
   for(const c of cs)if(!state.convVistos[c.key]){
     state.convVistos[c.key]=1;
     try{if(navigator.vibrate)navigator.vibrate(120);}catch(x){}
@@ -2216,7 +2218,25 @@ function fUp(e,k,d){return db.doc('games/'+fGid(e,k)).update(d).catch(()=>toast(
 /* relógio local de cada rodada: quando este aparelho viu a rodada n começar */
 const CONT_MS=3000;
 /* aviso pequeno "Stop começa em 3": o número desce sozinho e o aviso some no zero */
-setInterval(()=>{document.querySelectorAll('[data-cdfim]').forEach(el=>{const r=Math.ceil((+el.dataset.cdfim-Date.now())/1000);if(r<=0){el.remove();scheduleRender();return;}const n=el.querySelector('.cdn');if(n&&n.textContent!==String(r)){const c=n.cloneNode();c.textContent=r;n.replaceWith(c);}});},150);
+/* a pílula fica solta por cima da tela (não empurra nada e não redesenha a tela quando aparece ou some), para não atrapalhar quem está em outra coisa, como um racha */
+let pilEl=null,pilId='',pilFim=0,pilDesde=0;
+function pilulaTira(){if(pilEl){pilEl.remove();pilEl=null;}pilId='';}
+function pilulaSync(){
+  let c=null;try{c=convites().find(x=>x.tipo==='jogoini');}catch(x){}
+  if(!c||Date.now()>=c.fim){pilulaTira();return;}
+  if(pilEl&&pilId===c.key)return;
+  pilulaTira();
+  const b=document.createElement('button');b.type='button';b.className='pilula';
+  b.innerHTML='<span aria-hidden="true">'+(J_IC[c.k]||'🎮')+'</span><span><b>'+esc(F_JOGOS[c.k].nome)+'</b> começa em</span><b class="cdn">'+Math.max(1,Math.ceil((c.fim-Date.now())/1000))+'</b>';
+  const eid=c.e.id,v=c.v;
+  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();
+    /* toque logo que ela aparece costuma ser engano (a pessoa ia tocar em outra coisa ali): ignora */
+    if(Date.now()-pilDesde<700)return;
+    const evn=state.events.find(x=>x.id===eid);pilulaTira();if(!evn||!iPode(evn))return;
+    state.room=evn.id;state.jogoP=evn.id;state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=String(v||'');render();window.scrollTo(0,0);};
+  document.body.appendChild(b);pilEl=b;pilId=c.key;pilFim=c.fim;pilDesde=Date.now();vibra(60);
+}
+setInterval(()=>{if(!pilEl)return;const r=Math.ceil((pilFim-Date.now())/1000);if(r<=0){pilulaTira();return;}const n=pilEl.querySelector('.cdn');if(n&&n.textContent!==String(r)){const c=n.cloneNode();c.textContent=r;n.replaceWith(c);}},150);
 let contEl=null;
 function contagem(fim,titulo){
   if(contEl)return;
@@ -4179,6 +4199,7 @@ function adminHTML(){
 }
 
 function render(){
+  try{pilulaSync();}catch(x){}
   if(state.nodb){app.innerHTML='<div class="card"><h1>Eventos dos Bêbados</h1><p>Não consegui conectar ao banco de dados. Confira a internet e abra o link de novo.</p></div>';return;}
   if(state.convK){app.innerHTML=conviteHTML();if(window.QRCode)app.querySelectorAll('.qrpix').forEach(el=>{try{new QRCode(el,{text:el.dataset.text,width:168,height:168,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='Use o botão de copiar.';}});return;}
   if(state.needLogin&&instalarPede()){app.innerHTML=instalarHTML();return;}
@@ -4232,6 +4253,7 @@ function released(){if(!pressing)return;pressing=false;clearTimeout(pressT);if(s
 document.addEventListener('pointerup',()=>setTimeout(released,0),true);
 document.addEventListener('pointercancel',released,true);
 function scheduleRender(){
+  try{pilulaSync();}catch(x){}
   if(pressing){state.deferred=true;return;}
   const a=document.activeElement;
   if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){state.deferred=true;return;}
@@ -4965,7 +4987,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214151500';
+const VER='20261214152600';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
