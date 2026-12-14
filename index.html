@@ -168,6 +168,23 @@ body:has(.room.grande){padding-top:max(8px,env(safe-area-inset-top,0px));padding
 .room.grande .wall.themed{padding-top:46px}
 .room.grande .floor.stage.online{flex:1 1 auto;height:auto;min-height:420px}
 .ticon{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation}
+/* faixa de convite no alto: jogo começando na sala e pedidos de presença para o líder */
+.convs{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.conv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1.5px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.conv .convic{font-size:26px;line-height:1;flex:none}
+.conv .grow{min-width:0;display:flex;flex-direction:column}
+.conv .grow b{font-size:15px}
+.conv .grow .small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv .btn{flex:none;white-space:nowrap}
+.conv .ticon{flex:none;width:30px;height:30px;font-size:13px}
+@keyframes convIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* leitor de QR code dentro do app */
+.qrov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff;text-align:center}
+.qrov video{width:min(86vw,420px);aspect-ratio:1;object-fit:cover;border-radius:18px;background:#111}
+.qrov .qrcx{position:relative}
+.qrov .qrmira{position:absolute;inset:14%;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
+.entrar3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.entrar3 .btn{min-height:48px}
 .ticon.on{background:var(--ok-bg);color:var(--ok);border-color:transparent}
 .ticon.off{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .ticon.fora{background:var(--bad-bg);color:var(--bad);border-color:transparent}
@@ -742,7 +759,8 @@ const readOnly=()=>state.canWrite===false;
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
 async function w(fn,ok){try{await fn();if(ok)toast(ok);return true;}catch(e){toast(e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'Você não tem permissão para essa ação.':'Não deu certo. Tente de novo.');return false;}}
-function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const u=new Uint32Array(6);crypto.getRandomValues(u);return Array.from(u,x=>A[x%A.length]).join('');}
+/* código do evento: 4 números, mais fácil de digitar no celular (os eventos antigos continuam com o código de 6 letras) */
+function genCode(){const u=new Uint32Array(4);crypto.getRandomValues(u);return Array.from(u,x=>String(x%10)).join('');}
 
 /* regra de faltas, calculada sempre do zero a partir dos registros */
 function analyze(m){
@@ -1763,7 +1781,7 @@ const cNoite=f=>['dorme','na','fa','nj','fj','nd','fd'].includes(f);
 const cRelogio=fim=>{const s=Math.max(0,Math.ceil((fim-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 setInterval(()=>{const el=document.getElementById('cidTimer');if(el)el.textContent=cRelogio(+el.dataset.fim);},1000);
 function cVenc(r,vivos){const a=vivos.filter(m=>r[m]==='a').length;return a===0?'cidade':(a>=vivos.length-a?'assassinos':'');}
-function cEntrar(e,entra){const me=myMember();if(!me)return;return w(()=>db.doc('games/'+cGid(e)).set({jog:{[state.uid]:entra?me.id:null}},{merge:true}),entra?'':'Você saiu do jogo.');}
+function cEntrar(e,entra){const me=myMember();if(!me)return;return w(()=>db.doc('games/'+cGid(e)).set(entra?{jog:{[state.uid]:me.id},lat:Date.now()}:{jog:{[state.uid]:null}},{merge:true}),entra?'':'Você saiu do jogo.');}
 function cGrava(e,dados){return db.doc('games/'+cGid(e)).update(dados);}
 function cComecar(e){
   const g=cGame(e)||{},js=iJog(e,g),me=myMember();
@@ -1862,6 +1880,93 @@ function cLista(ids,sel,bloq){return '<div class="cidlista">'+ids.map(m=>'<butto
 function jogosTopo(e,qual){return '<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">'+(qual==='cid'?'A Cidade Dorme':'Impostor')+'</span></div>';}
 /* tela do botão Jogos: lista os jogos da sala presencial com as regras de cada um; a pessoa escolhe um e entra */
 const J_IC={sto:'🛑',cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
+/* CONVITES: quando alguém senta na mesa de um jogo, aparece uma faixa no alto do app para quem está na mesma sala entrar com
+   um toque. O convite vale por 30 minutos depois da última pessoa que sentou e some quando a partida começa.
+   A mesma faixa mostra ao líder quem tocou em "Cheguei" e espera a presença. */
+const CONV_MS=30*60000,CHEG_MS=12*36e5;
+const nomesLista=n=>n.length<=2?n.join(' e '):n.slice(0,2).join(', ')+' e mais '+(n.length-2);
+/* pedidos "Cheguei": cada um grava no próprio avatar {e: evento, at}; o líder recusa gravando no ctl do evento */
+function chegPedidos(e){
+  const out=[],nao=((state.ctl[e.id]||{}).chegNao)||{};
+  for(const u in state.avatars){
+    const c=(state.avatars[u]||{}).cheg;if(!c||c.e!==e.id||Date.now()-(c.at||0)>CHEG_MS)continue;
+    const a=state.approvals[u];if(!a||a.status!=='aprovado')continue;const mid=a.memberId;
+    if(!state.members.some(m=>m.id===mid)||state.checkins[e.id+'_'+mid]||(nao[mid]||0)>=(c.at||0))continue;
+    out.push(mid);
+  }
+  return out;
+}
+function chegCardHTML(e){
+  const ps=chegPedidos(e);if(!ps.length)return '';
+  return '<div class="card" id="chegcard"><h3 style="margin:0">Pediram presença ('+ps.length+')</h3><span class="small muted">Tocaram em "Cheguei". Confirme só quem está aqui com você.</span><div class="list">'+
+    ps.map(m=>'<div class="item"><div class="row between" style="flex-wrap:nowrap"><b style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(fM(m).name)+'</b><span class="row" style="flex-wrap:nowrap"><button class="btn good" data-act="chegSim" data-e="'+esc(e.id)+'" data-m="'+esc(m)+'">Confirmar</button><button class="ticon" data-act="chegNao" data-e="'+esc(e.id)+'" data-m="'+esc(m)+'" aria-label="Não está aqui">✕</button></span></div></div>').join('')+'</div></div>';
+}
+function convites(){
+  const me=myMember();if(!me||readOnly())return [];
+  const out=[],agora=Date.now(),dentroJogo=!!(state.jogoP&&state.jogoQual);
+  for(const e of state.events){
+    if(getStatus(e)!=='aberto')continue;
+    if(canManage(e)&&!isOnline(e)){const ps=chegPedidos(e);if(ps.length)out.push({tipo:'cheg',e,ps,key:'cheg_'+e.id+'_'+ps.join(',')});}
+    if(dentroJogo||!iPode(e))continue;
+    for(const k of (isOnline(e)?F_MESA:F_ORDEM).concat(F_CONV)){
+      const g=fGame(e,k),J=F_JOGOS[k];if(!g||g.st==='jogo'||!g.lat||agora-g.lat>CONV_MS||(g.jog&&g.jog[state.uid]))continue;
+      const jog=fJog(e,g);if(!jog.length||(J.max&&jog.length>=J.max))continue;
+      out.push({tipo:'jogo',e,v:'f:'+k,k,quem:jog.map(m=>fM(m).name),key:fGid(e,k)+'_'+g.lat});
+    }
+    for(const [k,g,vivo] of [['imp',iGame(e),'playing'],['cid',cGame(e),'jogo']]){
+      if(!g||g.status===vivo||!g.lat||agora-g.lat>CONV_MS||(g.jog&&g.jog[state.uid]))continue;
+      const js=iJog(e,g);if(!js.length)continue;
+      out.push({tipo:'jogo',e,v:k,k,quem:js.map(x=>fM(x.mid).name),key:k+'_'+jEsc(e)+'_'+g.lat});
+    }
+  }
+  const fora=state.convFora||{};
+  return out.filter(c=>!fora[c.key]);
+}
+function convHTML(){
+  const cs=convites();state.convVistos=state.convVistos||{};
+  for(const c of cs)if(!state.convVistos[c.key]){
+    state.convVistos[c.key]=1;
+    try{if(navigator.vibrate)navigator.vibrate(120);}catch(x){}
+  }
+  if(!cs.length)return '';
+  return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='cheg'
+    ?'<div class="conv"><span class="convic" aria-hidden="true">🙋</span><div class="grow"><b>'+(c.ps.length===1?'1 pessoa pediu presença':c.ps.length+' pessoas pediram presença')+'</b><span class="small">'+esc(nomesLista(c.ps.map(m=>fM(m).name)))+' · '+esc(c.e.title)+'</span></div><button class="btn primary" data-act="chegVer" data-e="'+esc(c.e.id)+'">Ver</button></div>'
+    :'<div class="conv"><span class="convic" aria-hidden="true">'+(J_IC[c.k]||'🎮')+'</span><div class="grow"><b>'+esc(F_JOGOS[c.k].nome)+' vai começar</b><span class="small">'+esc(nomesLista(c.quem))+' '+(c.quem.length===1?'está':'estão')+' na mesa</span></div><button class="btn primary" data-act="convEntrar" data-e="'+esc(c.e.id)+'" data-v="'+esc(c.v)+'">Entrar</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
+  ).join('')+'</div>';
+}
+/* leitor de QR code dentro do app: assim ninguém precisa sair para a câmera do celular nem digitar o código */
+let qrStream=null;
+async function qrLer(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Este celular não deixa abrir a câmera aqui. Toque em Cheguei ou digite o código.');
+  const ov=document.createElement('div');ov.className='qrov';
+  ov.innerHTML='<b style="font-size:18px">Aponte para o QR code do líder</b><div class="qrcx"><video playsinline muted autoplay></video><div class="qrmira"></div></div><span class="small" style="opacity:.8">A presença confirma sozinha quando ler.</span><button class="btn">Cancelar</button>';
+  document.body.appendChild(ov);
+  let aberto=true;
+  const fecha=()=>{aberto=false;try{if(qrStream)qrStream.getTracks().forEach(t=>t.stop());}catch(x){}qrStream=null;ov.remove();};
+  ov.querySelector('button').onclick=fecha;
+  try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});}
+  catch(x){fecha();return toast('Não consegui abrir a câmera. Libere a câmera para o app, toque em Cheguei ou digite o código.');}
+  if(!aberto){try{qrStream.getTracks().forEach(t=>t.stop());}catch(x){}qrStream=null;return;}
+  const v=ov.querySelector('video');v.srcObject=qrStream;try{await v.play();}catch(x){}
+  let det=null;if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']});}catch(x){det=null;}}
+  if(!det&&!window.jsQR)await new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';s.onload=r;s.onerror=r;document.head.appendChild(s);});
+  if(!aberto)return;
+  if(!det&&!window.jsQR){fecha();return toast('Não consegui ligar o leitor. Toque em Cheguei ou digite o código.');}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  const passo=async()=>{
+    if(!aberto)return;let txt='';
+    try{
+      if(v.readyState>=2&&v.videoWidth){
+        if(det){const r=await det.detect(v);if(r&&r[0])txt=r[0].rawValue||'';}
+        else{const s=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));cv.width=Math.round(v.videoWidth*s);cv.height=Math.round(v.videoHeight*s);cx.drawImage(v,0,0,cv.width,cv.height);const im=cx.getImageData(0,0,cv.width,cv.height),r=window.jsQR(im.data,im.width,im.height,{inversionAttempts:'dontInvert'});if(r)txt=r.data||'';}
+      }
+    }catch(x){}
+    const m=/#v-([a-z0-9]+)-([A-Za-z0-9]+)/i.exec(txt);
+    if(m){fecha();const e=state.events.find(x=>x.id===m[1]);if(e)validate(e,m[2]);else toast('Esse QR code não é de um evento deste grupo.');return;}
+    setTimeout(passo,200);
+  };
+  passo();
+}
 function jogosMenu(e){
   /* menu em grade: um cartão por jogo, com ícone, nome, quantas pessoas precisa e se já tem partida.
      A explicação, os pré-requisitos e o "Como funciona" ficam na entrada de cada jogo, antes de começar. */
@@ -2261,7 +2366,7 @@ function fAcao(act,d,evn){
   if(act==='fStoPag'){state.stoCat=Math.max(0,parseInt(d.v,10)||0);render();return;}
   if(!evn||!J||!fValido(evn,k)||!iPode(evn))return;
   const g=fGame(evn,k)||{},me=myMember(),rod=g.rod||[];
-  if(act==='fEntrar'){if(!me)return;if(J.max&&fJog(evn,g).length>=J.max&&!(g.jog&&g.jog[state.uid]))return toast('A mesa deste jogo está cheia.');fSet(evn,k,{jog:{[state.uid]:me.id}});return;}
+  if(act==='fEntrar'){if(!me)return;if(J.max&&fJog(evn,g).length>=J.max&&!(g.jog&&g.jog[state.uid]))return toast('A mesa deste jogo está cheia.');fSet(evn,k,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
   if(act==='fNp'&&k==='lud'){if(g.st!=='jogo'&&g.jog&&g.jog[state.uid])fSet(evn,k,{np:d.v==='2'?2:4});return;}
   if(act==='fG'){if(F_MESA.includes(k))gAcao(evn,k,g,d);return;}
   if(act==='fSair'){fSet(evn,k,{jog:{[state.uid]:null}});return;}
@@ -3043,6 +3148,7 @@ function roomScreen(e){
   h+='<h2 style="margin:4px 0">'+esc(e.title)+'</h2>'+(jogo?jogo+roomHTML(e)+reactBar(e):roomHTML(e)+(isOnline(e)?onlineHTML(e)+reactBar(e):''));
   if(iPode(e))h+='<button class="btn primary" data-act="jogosP" data-e="'+esc(e.id)+'">Jogos</button>';
   if(!isOnline(e)&&(adm()||myMember()))h+='<button class="btn" data-act="evAbrir" data-e="'+esc(e.id)+'">Funções do evento</button>';
+  if(canManage(e)&&!readOnly()&&!isOnline(e)&&st==='aberto')h+=chegCardHTML(e);
   if(canManage(e)&&!readOnly()){
     const head0='<div class="card">'+(isOnline(e)?'':'<h3>QR code</h3>');let box=head0;
     if(st==='agendado')box+='<button class="btn primary" data-act="open" data-e="'+esc(e.id)+'">Iniciar evento</button>';
@@ -3770,7 +3876,15 @@ function eventosHTML(){
     }
     let codeBox='';
     if(isOnline(e)){if(st==='aberto'&&me&&!present&&!readOnly()&&!adm()&&!isLeader(e))codeBox='<button class="btn primary" data-act="joinOnline" data-e="'+esc(e.id)+'">Entrar na sala online</button>';}
-    else if(st==='aberto'&&me&&!present&&!isLeader(e)&&!readOnly())codeBox='<div class="small muted">Escaneie o QR code do líder com a câmera do celular. Se não conseguir, digite o código:</div><div class="row"><input id="code_'+esc(e.id)+'" class="grow" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="Código de 6 letras" value="'+esc(val('code_'+e.id))+'"><button class="btn primary" data-act="validate" data-e="'+esc(e.id)+'">Validar</button></div>';
+    else if(st==='aberto'&&me&&!present&&!isLeader(e)&&!readOnly()){
+      /* três jeitos de marcar presença, do mais fácil ao reserva: ler o QR aqui mesmo, pedir ao líder com "Cheguei" ou digitar o código */
+      const ch=(state.avatars[state.uid]||{}).cheg,nao=((state.ctl[e.id]||{}).chegNao||{})[me.id]||0;
+      const pedi=!!(ch&&ch.e===e.id&&Date.now()-(ch.at||0)<CHEG_MS),recusou=pedi&&nao>=(ch.at||0);
+      const num=/^\d+$/.test(e.code||''),tam=(e.code||'').length||6;
+      codeBox='<div class="entrar3"><button class="btn primary" data-act="qrLer" data-e="'+esc(e.id)+'">📷 Ler o QR</button><button class="btn'+(pedi&&!recusou?' good':'')+'" data-act="cheg" data-e="'+esc(e.id)+'">'+(pedi&&!recusou?'✓ Pedido enviado':'🙋 Cheguei')+'</button></div>'+
+        '<div class="small muted">'+(recusou?'O líder não confirmou o seu pedido. Fale com ele ou peça de novo.':pedi?'Aguarde: o líder confirma no celular dele.':'Ler o QR: aponte para o celular do líder. Cheguei: o líder confirma pelo celular dele.')+'</div>'+
+        '<div class="row" style="flex-wrap:nowrap"><input id="code_'+esc(e.id)+'" class="grow" inputmode="'+(num?'numeric':'latin')+'"'+(num?' pattern="[0-9]*"':' autocapitalize="characters"')+' autocomplete="off" maxlength="'+tam+'" placeholder="Ou digite o código ('+tam+(num?' números':' letras')+')" value="'+esc(val('code_'+e.id))+'"><button class="btn" style="flex:none" data-act="validate" data-e="'+esc(e.id)+'">OK</button></div>';
+    }
     const dt=new Date(e.date+'T12:00:00'),falta=evTime(e)-Date.now();
     const quando=st==='agendado'&&falta>0?(falta>=864e5?'Faltam '+Math.floor(falta/864e5)+(Math.floor(falta/864e5)===1?' dia':' dias'):(falta>=36e5?'Começa em '+Math.floor(falta/36e5)+' h':'Começa em '+Math.max(1,Math.ceil(falta/6e4))+' min')):'';
     return '<div class="item ev evt-'+(isOnline(e)?'online':themeOf(e))+(st==='encerrado'?' fim':'')+'"><div class="evtop"><div class="evdata" aria-hidden="true"><b>'+pad(dt.getDate())+'</b><span>'+dt.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+'</span></div><div class="grow"><h3>'+esc(e.title)+'</h3>'+
@@ -3946,7 +4060,7 @@ function render(){
     const sala0=state.events.find(x=>x.id===state.room);
     /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
     const fa=document.activeElement,faId=fa&&fa.id&&/^(sto_|des_txt$)/.test(fa.id)?fa.id:'';
-    h=(isOnline(sala0)?'':h)+roomScreen(sala0);app.innerHTML=h;desFixa();
+    h=(isOnline(sala0)?'':h)+convHTML()+roomScreen(sala0);app.innerHTML=h;desFixa();
     if(faId){const nf=document.getElementById(faId);if(nf){try{nf.focus({preventScroll:true});const n=nf.value.length;nf.setSelectionRange(n,n);}catch(x){}}}
     const q0=document.getElementById('qr');
     if(q0&&window.QRCode){try{new QRCode(q0,{text:q0.dataset.text,width:176,height:176,correctLevel:QRCode.CorrectLevel.M});}catch(e){q0.textContent='Não foi possível gerar o QR code.';}}
@@ -3954,7 +4068,7 @@ function render(){
   }
   if(pushPede()){app.innerHTML=h+pushPedeHTML();return;}
   h+=tabsHTML();
-  h+='<div class="tela'+(Date.now()-state.telaAt<450&&state.tab!=='chat'?' entra':'')+'">'+({faltas:faltasHTML,eventos:eventosHTML,chat:chatHTML,alertas:alertasHTML,avatar:()=>avatarHTML()||'<div class="card"><div class="empty">Entre como membro para montar o seu avatar.</div></div>',admin:adminHTML}[state.tab]||faltasHTML)()+'</div>';
+  h+='<div class="tela'+(Date.now()-state.telaAt<450&&state.tab!=='chat'?' entra':'')+'">'+(state.tab==='chat'?'':convHTML())+({faltas:faltasHTML,eventos:eventosHTML,chat:chatHTML,alertas:alertasHTML,avatar:()=>avatarHTML()||'<div class="card"><div class="empty">Entre como membro para montar o seu avatar.</div></div>',admin:adminHTML}[state.tab]||faltasHTML)()+'</div>';
   app.innerHTML=h;
   if(window.QRCode)app.querySelectorAll('.qrpix').forEach(el=>{try{new QRCode(el,{text:el.dataset.text,width:168,height:168,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='Use o botão de copiar.';}});
   const q=document.getElementById('qr');
@@ -4261,6 +4375,32 @@ app.addEventListener('click',async ev=>{
     /* saiu da tela da chamada sem estar na ligação de voz: sai da chamada (se era a última pessoa, a chamada encerra sozinha) */
     if(er&&isOnline(er)&&er.chamada){const eu=myMember(),k=eu&&er.id+'_'+eu.id,c=k&&state.checkins[k];if(rtc.on&&rtc.eid===er.id){try{hangup(false);}catch(x){}}
       if(c&&!c.fora){state.checkins[k]={...c,fora:true,table:null,call:false,rtc:{}};db.doc('checkins/'+k).update({fora:true,table:null,call:false,rtc:{}}).catch(()=>{});setTimeout(ligFecha,400);setTimeout(ligFecha,16000);}}state.tab=er&&isOnline(er)?'chat':'eventos';if(state.tab==='chat'){state.chamada=false;setTimeout(chatFim,80);}}state.jogoP=null;state.room=null;state.reactOpen=false;state.painel=0;render();return;}
+  /* presença sem código: ler o QR aqui dentro ou pedir ao líder */
+  if(act==='qrLer'){qrLer();return;}
+  if(act==='cheg'&&evn){
+    const me=myMember();if(!me||readOnly())return;
+    if(getStatus(evn)!=='aberto')return toast('A presença deste evento não está aberta.');
+    const a=analyze(me);if(a.suspenso)return toast('Você está suspenso até '+fmtShort(a.until)+'.');
+    const ch=(state.avatars[state.uid]||{}).cheg,nao=((state.ctl[evn.id]||{}).chegNao||{})[me.id]||0;
+    if(ch&&ch.e===evn.id&&Date.now()-(ch.at||0)<5*60000&&nao<(ch.at||0))return toast('Pedido já enviado. O líder confirma no celular dele.');
+    const cheg={e:evn.id,at:Date.now()};state.avatars[state.uid]={...(state.avatars[state.uid]||{}),cheg};render();
+    if(await w(()=>db.doc('avatars/'+state.uid).set({cheg},{merge:true}),'Pedido enviado ao líder.')&&evn.leaderId&&evn.leaderId!==me.id)avisar([evn.leaderId],'Pedido de presença',me.name+' chegou em '+evn.title+'. Toque para confirmar.',evn.id);
+    return;}
+  if(act==='chegSim'&&evn){if(!canManage(evn))return;const key=evn.id+'_'+d.m;await w(()=>db.doc('checkins/'+key).set({eventId:evn.id,memberId:d.m,at:Date.now(),by:'lider'}),'Presença confirmada.');return;}
+  if(act==='chegNao'&&evn){if(!canManage(evn))return;await w(()=>db.doc('ctl/'+evn.id).set({chegNao:{[d.m]:Date.now()}},{merge:true}),'Pedido recusado.');return;}
+  if(act==='chegVer'&&evn){state.room=evn.id;state.jogoP=null;state.jogoQual='';render();setTimeout(()=>{const c=document.getElementById('chegcard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},60);return;}
+  /* convite de jogo: um toque abre o jogo e já senta na mesa */
+  if(act==='convFora'){state.convFora=state.convFora||{};state.convFora[d.k]=1;render();return;}
+  if(act==='convEntrar'&&evn){
+    const me=myMember(),v=String(d.v||'');if(!me)return;
+    if(!iPode(evn))return toast('Entre na sala do evento primeiro.');
+    state.room=evn.id;state.jogoP=evn.id;state.fRegras=null;state.fPronto=null;state.fAdd=null;state.impVer=false;state.cidVer=false;
+    if(v==='imp'){state.jogoQual='imp';iSalvar(evn,{jog:{[state.uid]:me.id},lat:Date.now()});}
+    else if(v==='cid'){state.jogoQual='cid';cEntrar(evn,true);}
+    else if(v.startsWith('f:')&&fValido(evn,v.slice(2))){const k=v.slice(2),J=F_JOGOS[k],g=fGame(evn,k)||{};state.jogoQual=v;
+      if(J.max&&fJog(evn,g).length>=J.max)toast('A mesa deste jogo está cheia.');else fSet(evn,k,{jog:{[state.uid]:me.id},lat:Date.now()});}
+    else state.jogoQual='';
+    render();window.scrollTo(0,0);return;}
   if(act==='jogosP'&&evn){const cg=cGame(evn),eu=myMember();state.jogoQual=!isOnline(evn)&&cg&&cg.status==='jogo'&&eu&&(cg.rod||[]).includes(eu.id)?'cid':'';state.jogoP=evn.id;state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   if(/^f[A-Z]/.test(act)){fAcao(act,d,evn);return;}
   if(act==='jogoQual'){state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=d.v==='cid'?'cid':d.v==='imp'?'imp':d.v==='tru'?'tru':(String(d.v).startsWith('f:')&&(F_CONV.includes(String(d.v).slice(2))||F_ORDEM.includes(String(d.v).slice(2))||F_MESA.includes(String(d.v).slice(2))))?d.v:'';state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
@@ -4302,7 +4442,7 @@ app.addEventListener('click',async ev=>{
     return;
   }
   if(act==='jogosPSair'){state.jogoP=null;state.impVer=false;render();return;}
-  if(act==='iEntrar'&&evn){const me=myMember();if(!me||!iPode(evn))return;iSalvar(evn,{jog:{[state.uid]:me.id}});return;}
+  if(act==='iEntrar'&&evn){const me=myMember();if(!me||!iPode(evn))return;iSalvar(evn,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
   if(act==='iSair'&&evn){state.impVer=false;iSalvar(evn,{jog:{[state.uid]:null}},'Você saiu do jogo.');return;}
   if(act==='iTema'&&evn){if(!IMP_TEMAS[d.v]||(iGame(evn)||{}).status==='playing')return;iSalvar(evn,{tema:d.v});return;}
   if(act==='iComecar'&&evn){iComecar(evn);return;}
@@ -4492,6 +4632,9 @@ app.addEventListener('pointerup',ev=>{
 },true);
 app.addEventListener('click',ev=>{if(Date.now()-swAt<350){ev.stopPropagation();ev.preventDefault();}},true);
 app.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='chat_txt'){ev.preventDefault();chatEnviarTexto();}});
+/* código do evento: valida sozinho quando a pessoa termina de digitar, sem precisar tocar em OK */
+app.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.id||!t.id.startsWith('code_'))return;const e=state.events.find(x=>x.id===t.id.slice(5));
+  const v=String(t.value||'').trim().toUpperCase();if(e&&e.code&&v.length===e.code.length){t.blur();validate(e,v);}});
 app.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id==='chat_txt'){const br=t.closest('.chat-bar');if(br)br.classList.toggle('tem',!!t.value.trim());}});
 /* tocar no botão de enviar não tira o foco do campo (o teclado continua aberto, como nos apps de conversa) */
 app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-act=chatEnviar]');if(b)ev.preventDefault();});
@@ -4666,7 +4809,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214112000';
+const VER='20261214111856';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
