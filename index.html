@@ -1094,7 +1094,16 @@ function claimHTML(){
     '<button class="btn primary" data-act="'+(own?'ownerNew':'requestNew')+'">'+(own?'Entrar com este nome':'Pedir acesso com este nome')+'</button>'+
     (own?'<button class="btn" data-act="skipClaim">Entrar só como administrador</button>':'')+'</div>';
 }
-function pendingReqs(){return Object.entries(state.claims).filter(([u])=>{const a=state.approvals[u];return !(a&&a.status==='aprovado');});}
+function pendingReqs(){return Object.entries(state.claims).filter(([u])=>!state.approvals[u]);}
+function refusedReqs(){return Object.entries(state.claims).filter(([u])=>{const a=state.approvals[u];return a&&a.status==='recusado';});}
+/* recusados: saem da lista; ficam guardados num botão pequeno, para desfazer um engano */
+function recusHTML(){
+  const rr=refusedReqs();if(!rr.length)return '';
+  let h='<button class="chip mop'+(state.verRecus?' on':'')+'" data-act="verRecus" aria-expanded="'+!!state.verRecus+'">'+(state.verRecus?'Esconder recusados':'Ver recusados ('+rr.length+')')+'</button>';
+  if(state.verRecus)h+='<div class="list">'+rr.map(([u,r])=>{const mem=r.memberId?state.members.find(m=>m.id===r.memberId):null;
+    return '<div class="item"><div class="row between"><h3>'+esc(mem?mem.name:(r.novoNome||'Sem nome'))+'</h3><span class="chip bad">Recusado</span></div><div class="small muted">Conta Google: '+esc(state.names[u]||'nome não disponível')+'</div><div class="row"><button class="btn good" data-act="approve" data-u="'+esc(u)+'">Aprovar mesmo assim</button></div></div>';}).join('')+'</div>';
+  return h;
+}
 function pendHTML(){
   const rs=pendingReqs();let h='';
   if(!myMember())h+='<div class="card"><h2>Participar das presenças</h2><p class="muted" style="margin:0">Você ainda não está na lista de membros. Entre para aparecer na sala e ter presença e faltas como os outros.</p><button class="btn primary" data-act="joinMe">Entrar como membro</button></div>';
@@ -1108,7 +1117,7 @@ function pendHTML(){
       '<div class="small muted">Conta Google: '+esc(state.names[u]||'nome não disponível')+'</div>'+
       (busy?'<div class="small"><span class="chip bad">Esse nome já está com outra conta</span></div>':'')+
       '<div class="row"><button class="btn good" data-act="approve" data-u="'+esc(u)+'"'+(busy?' disabled':'')+'>Aprovar</button>'+(refused?'':'<button class="btn danger" data-act="refuse" data-u="'+esc(u)+'">Recusar</button>')+'</div></div>';
-  }).join('')+'</div>':'<div class="empty">Nenhum pedido esperando.</div>')+'</div>';
+  }).join('')+'</div>':'<div class="empty">Nenhum pedido esperando.</div>')+recusHTML()+'</div>';
   return h;
 }
 const guestsOf=e=>state.guests.filter(g=>g.guestOf===e.id);
@@ -3850,7 +3859,7 @@ function perfilHTML(r,mes){
     '<div class="pnums"><div><b>'+a.mes+'<small> de '+lim+'</small></b><span>faltas no mês</span></div><div><b>'+r.evs.length+'</b><span>'+(mes?'presenças no mês':'presenças no total')+'</span></div><div><b>'+statsDe(m).seq+'</b><span>seguidas agora</span></div></div>'+
     conquistasHTML(m)+
     '<div class="dots" aria-label="Últimos eventos">'+(a.hist.slice(-12).map(h=>'<span class="dot '+h.s+'" title="'+esc(h.e.title)+'"></span>').join('')||'<span class="muted small">Sem eventos encerrados.</span>')+'</div>'+
-    '<div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span></div>'+
+    '<div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span></div>'+abonosDe(m)+
     (r.evs.length?'<div class="list">'+r.evs.map(e=>'<div class="small">'+esc(e.title)+' <span class="muted">- '+esc(fmtDay(e.date))+(e.local?' - '+esc(e.local):'')+'</span></div>').join('')+'</div>':'<div class="small muted">'+(mes?'Nenhuma presença neste mês.':'Nenhuma presença ainda.')+'</div>')+'</div>';
 }
 function placarHTML(){
@@ -3871,7 +3880,10 @@ function abonoHTML(){
     const mine=analyze(me).hist.filter(h=>h.s==='falta'&&!state.justifs[h.e.id+'_'+me.id]);
     if(mine.length)pedir='<h3>Suas faltas sem justificativa</h3>'+'<div class="list">'+mine.map(h=>'<div class="item"><b>'+esc(h.e.title)+'</b><span class="small muted">'+esc(fmtDay(h.e.date))+'</span><label>Motivo<textarea id="jt_'+esc(h.e.id)+'" placeholder="Explique o que aconteceu">'+esc(val('jt_'+h.e.id))+'</textarea></label><button class="btn primary" data-act="sendJ" data-e="'+esc(h.e.id)+'">Enviar pedido</button></div>').join('')+'</div>';
   }
-  const js=Object.entries(state.justifs).map(([k,j])=>({k,j})).sort((a,b)=>(b.j.at||0)-(a.j.at||0));
+  const todos=Object.entries(state.justifs).map(([k,j])=>({k,j})).sort((a,b)=>(b.j.at||0)-(a.j.at||0));
+  /* decididos saem da lista (ficam no perfil da pessoa); o administrador ainda pode abrir para mudar a decisão */
+  const nDec=todos.filter(x=>x.j.decision).length,js=todos.filter(x=>!x.j.decision||(state.verDecid&&adm()));
+  const verDec=adm()&&nDec?'<button class="chip mop'+(state.verDecid?' on':'')+'" data-act="verDecid" aria-expanded="'+!!state.verDecid+'">'+(state.verDecid?'Esconder os já decididos':'Ver os já decididos ('+nDec+')')+'</button>':'';
   return '<div class="card"><h2>Abono de faltas</h2>'+pedir+(js.length?(pedir?'<h3>Pedidos do grupo</h3>':'')+'<div class="list">'+js.map(({k,j})=>{
     const ev=state.events.find(e=>e.id===j.eventId),mem=state.members.find(m=>m.id===j.memberId);if(!ev||!mem)return '';
     const votes=Object.values(j.votes||{}),sim=votes.filter(v=>v==='sim').length,nao=votes.filter(v=>v==='nao').length,mine=(j.votes||{})[state.uid];
@@ -3881,7 +3893,13 @@ function abonoHTML(){
     if(!dec&&me&&j.memberId!==me.id&&!readOnly())h+='<div class="row"><button class="btn'+(mine==='sim'?' primary':'')+'" data-act="vote" data-k="'+esc(k)+'" data-v="sim">Votar a favor</button><button class="btn'+(mine==='nao'?' primary':'')+'" data-act="vote" data-k="'+esc(k)+'" data-v="nao">Votar contra</button></div>';
     if((adm()||isLeader(ev))&&!readOnly()&&(!dec||adm()))h+='<div class="row"><span class="small muted">'+(isLeader(ev)?'Você é o líder deste evento:':'Decisão do administrador:')+'</span><button class="btn good" data-act="decide" data-k="'+esc(k)+'" data-v="abonada">Abonar</button><button class="btn danger" data-act="decide" data-k="'+esc(k)+'" data-v="negada">Negar</button></div>';
     return h+'</div>';
-  }).join('')+'</div>':(pedir?'':'<div class="empty">Nenhum pedido de abono.</div>'))+'</div>';
+  }).join('')+'</div>':(pedir?'':'<div class="empty">Nenhum pedido de abono esperando.</div>'))+verDec+'</div>';
+}
+/* histórico de abonos da pessoa, no perfil dela */
+function abonosDe(m){
+  const js=Object.values(state.justifs).filter(j=>j.memberId===m.id&&j.decision==='abonada').map(j=>({j,e:state.events.find(e=>e.id===j.eventId)})).filter(x=>x.e).sort((a,b)=>evTime(b.e)-evTime(a.e));
+  if(!js.length)return '';
+  return '<div class="list"><b class="small">Faltas abonadas</b>'+js.map(({j,e})=>'<div class="small">'+esc(e.title)+' <span class="muted">- '+esc(fmtDay(e.date))+(j.decidedAt?' - abonada em '+esc(fmtShort(j.decidedAt)):'')+'</span>'+(j.text?'<div class="muted">Motivo: '+esc(j.text)+'</div>':'')+'</div>').join('')+'</div>';
 }
 function adminHTML(){
   if(!adm())return '<div class="card"><div class="empty">Só o administrador vê esta aba.</div></div>';
@@ -4186,6 +4204,8 @@ app.addEventListener('click',async ev=>{
   if(act==='avEsp'){const v=parseInt(d.v,10)||0,eu=myMember();if(!eu||!state.uid)return;
     if(v&&!espLiberados(eu)[v-1])return toast('Bloqueado. Para liberar: '+CONQ[v-1][2]+'.');
     const cur=state.avatars[state.uid]||{};state.avatars[state.uid]={...cur,esp:v};render();await w(()=>db.doc('avatars/'+state.uid).set({...cur,esp:v}),v?'Avatar especial: '+ESPS[v-1]+'.':'Voltou para o avatar normal.');return;}
+  if(act==='verRecus'){state.verRecus=!state.verRecus;render();return;}
+  if(act==='verDecid'){state.verDecid=!state.verDecid;render();return;}
   if(act==='mAbre'){state.mAb=state.mAb===d.m?null:d.m;render();return;}
   if(act==='nivAbre'){state.nivAb=!state.nivAb;render();return;}
   if(act==='chatEnqAbre'){state.chatEnqAb=state.chatEnqAb===d.id?null:d.id;render();return;}
@@ -4648,7 +4668,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214105319';
+const VER='20261214105734';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
