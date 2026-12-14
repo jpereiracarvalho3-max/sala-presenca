@@ -3858,9 +3858,7 @@ function perfilHTML(r,mes){
   return '<div class="perfil"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div class="row" style="align-items:center;flex-wrap:nowrap;min-width:0"><span class="pav">'+fig(m)+'</span><div><h3 style="margin:0">'+esc(m.name)+'</h3>'+chip+'</div></div><button class="ticon" data-act="perfil" data-m="'+esc(m.id)+'" aria-label="Fechar">✕</button></div>'+
     '<div class="pnums"><div><b>'+a.mes+'<small> de '+lim+'</small></b><span>faltas no mês</span></div><div><b>'+r.evs.length+'</b><span>'+(mes?'presenças no mês':'presenças no total')+'</span></div><div><b>'+statsDe(m).seq+'</b><span>seguidas agora</span></div></div>'+
     conquistasHTML(m)+
-    '<div class="dots" aria-label="Últimos eventos">'+(a.hist.slice(-12).map(h=>'<span class="dot '+h.s+'" title="'+esc(h.e.title)+'"></span>').join('')||'<span class="muted small">Sem eventos encerrados.</span>')+'</div>'+
-    '<div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span></div>'+abonosDe(m)+
-    (r.evs.length?'<div class="list">'+r.evs.map(e=>'<div class="small">'+esc(e.title)+' <span class="muted">- '+esc(fmtDay(e.date))+(e.local?' - '+esc(e.local):'')+'</span></div>').join('')+'</div>':'<div class="small muted">'+(mes?'Nenhuma presença neste mês.':'Nenhuma presença ainda.')+'</div>')+'</div>';
+    abonosDe(m,true)+'</div>';
 }
 function placarHTML(){
   if(!state.members.length)return '<div class="card"><div class="empty">Nenhum membro cadastrado.</div></div>';
@@ -3896,9 +3894,9 @@ function abonoHTML(){
   }).join('')+'</div>':(pedir?'':'<div class="empty">Nenhum pedido de abono esperando.</div>'))+verDec+'</div>';
 }
 /* histórico de abonos da pessoa, no perfil dela */
-function abonosDe(m){
+function abonosDe(m,vazio){
   const js=Object.values(state.justifs).filter(j=>j.memberId===m.id&&j.decision==='abonada').map(j=>({j,e:state.events.find(e=>e.id===j.eventId)})).filter(x=>x.e).sort((a,b)=>evTime(b.e)-evTime(a.e));
-  if(!js.length)return '';
+  if(!js.length)return vazio?'<div class="small muted">Nenhuma falta abonada.</div>':'';
   return '<div class="list"><b class="small">Faltas abonadas</b>'+js.map(({j,e})=>'<div class="small">'+esc(e.title)+' <span class="muted">- '+esc(fmtDay(e.date))+(j.decidedAt?' - abonada em '+esc(fmtShort(j.decidedAt)):'')+'</span>'+(j.text?'<div class="muted">Motivo: '+esc(j.text)+'</div>':'')+'</div>').join('')+'</div>';
 }
 function adminHTML(){
@@ -4668,7 +4666,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214105734';
+const VER='20261214112000';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
