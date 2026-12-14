@@ -2234,7 +2234,7 @@ function contagem(fim,titulo){
 function fRel(e,k,g){
   state.fIni=state.fIni||{};const id=fGid(e,k),L=state.fIni[id];
   if(!L||L.n!==g.n){const velho=g.at&&Date.now()-g.at>20000;state.fIni[id]={n:g.n,t:velho?Date.now()-600000:Date.now(),est:-1,mandou:false,velho:!!velho};
-    if(!velho&&g.st==='jogo'&&(k==='sto'||(k==='des'&&(g.rd||1)<=1))&&(g.rod||[]).includes((myMember()||{}).id)&&!document.hidden)contagem(Date.now()+CONT_MS,k==='sto'?'A rodada começa em':'O jogo começa em');}
+    if(!velho&&g.st==='jogo'&&(g.rd||1)<=1&&(k==='sto'||k==='des')&&(g.rod||[]).includes((myMember()||{}).id)&&!document.hidden)contagem(Date.now()+CONT_MS,'O jogo começa em');}
   return state.fIni[id];
 }
 function fRegrasHTML(k){
@@ -2478,7 +2478,7 @@ function fAcao(act,d,evn){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
     if(jog.length<J.min)return toast('Este jogo precisa de pelo menos '+J.min+' pessoas.');
     if(J.max&&jog.length>J.max)return toast('Este jogo aceita no máximo '+J.max+' pessoas.');
-    state.fPronto=null;avisaInicio(evn,k,jog);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'?CONT_MS:0),host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
+    state.fPronto=null;avisaInicio(evn,k,jog);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'&&(g.fimP||!(g.rd>0))?CONT_MS:0),host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
   }
   if(g.st!=='jogo')return;
   const L=fRel(evn,k,g),el=Date.now()-L.t;
@@ -2570,7 +2570,7 @@ function stoTick(e,k,g,L){
     const rod=g.rod||[],pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
     if(!g.fimP&&!L.mandou&&g.host===state.uid&&fones.length>=2&&fones.every(m=>pr[m]===true)){
       L.mandou=true;const jog=fJog(e,g);
-      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+CONT_MS,host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
+      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(g.fimP?CONT_MS:0),host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
     }
     return;
   }
@@ -4965,7 +4965,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214121425';
+const VER='20261214145000';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
