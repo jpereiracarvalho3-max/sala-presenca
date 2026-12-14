@@ -436,6 +436,10 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @media (prefers-reduced-motion:reduce){.tela.entra,.tjog.nova{animation:none!important}}
 .hero{background:linear-gradient(135deg,#2D2520,#3B2B14);border-color:#5A4424}
 .hav svg{width:74px;height:103px;overflow:visible;display:block}
+.hero.rolando .hav{flex:none}
+.hero.rolando .hav svg{width:40px;height:56px}
+.rolbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-width:0;line-height:1.25}
+.rolbtn b{font-size:17px;overflow-wrap:anywhere}
 .pista{background:#B5533C;border-radius:14px;padding:4px 0;display:flex;flex-direction:column;overflow:hidden}
 .raia{display:grid;grid-template-columns:86px minmax(0,1fr) 22px;align-items:center;gap:6px;border:0;border-bottom:1px dashed rgba(255,255,255,.5);background:transparent;padding:0 8px;height:56px;cursor:pointer;color:#fff;text-align:left;font:inherit;touch-action:manipulation}
 .raia:last-child{border-bottom:0}
@@ -1926,8 +1930,19 @@ function convites(){
   const fora=state.convFora||{};
   return out.filter(c=>!fora[c.key]);
 }
-function convHTML(){
-  const cs=convites();state.convVistos=state.convVistos||{};
+/* quem senta primeiro numa mesa vazia avisa a turma que já validou a presença; vale uma vez a cada 10 minutos por jogo */
+function avisaJogo(e,k,vazia){
+  if(!e||isOnline(e)||!vazia||!F_JOGOS[k])return;
+  state.avJogo=state.avJogo||{};const ch=e.id+'_'+k;
+  if(Date.now()-(state.avJogo[ch]||0)<600000)return;
+  const me=myMember();if(!me)return;
+  const para=state.members.filter(m=>m.id!==me.id&&state.checkins[e.id+'_'+m.id]).map(m=>m.id);
+  if(!para.length)return;
+  state.avJogo[ch]=Date.now();
+  avisar(para,F_JOGOS[k].nome+' vai começar',me.name+' está na mesa. Toque para entrar.',e.id,'');
+}
+function convHTML(naSala){
+  const cs=convites().filter(c=>naSala||c.tipo!=='jogo');state.convVistos=state.convVistos||{};
   for(const c of cs)if(!state.convVistos[c.key]){
     state.convVistos[c.key]=1;
     try{if(navigator.vibrate)navigator.vibrate(120);}catch(x){}
@@ -2397,7 +2412,7 @@ function fAcao(act,d,evn){
   if(act==='fStoPag'){state.stoCat=Math.max(0,parseInt(d.v,10)||0);render();return;}
   if(!evn||!J||!fValido(evn,k)||!iPode(evn))return;
   const g=fGame(evn,k)||{},me=myMember(),rod=g.rod||[];
-  if(act==='fEntrar'){if(!me)return;if(J.max&&fJog(evn,g).length>=J.max&&!(g.jog&&g.jog[state.uid]))return toast('A mesa deste jogo está cheia.');fSet(evn,k,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
+  if(act==='fEntrar'){if(!me)return;if(J.max&&fJog(evn,g).length>=J.max&&!(g.jog&&g.jog[state.uid]))return toast('A mesa deste jogo está cheia.');if(g.st!=='jogo')avisaJogo(evn,k,fJog(evn,g).length===0);fSet(evn,k,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
   if(act==='fNp'&&k==='lud'){if(g.st!=='jogo'&&g.jog&&g.jog[state.uid])fSet(evn,k,{np:d.v==='2'?2:4});return;}
   if(act==='fG'){if(F_MESA.includes(k))gAcao(evn,k,g,d);return;}
   if(act==='fSair'){fSet(evn,k,{jog:{[state.uid]:null}});return;}
@@ -2603,6 +2618,7 @@ function stoRodada(e,k,g,x){
 function stoAcao(act,d,evn,k,g,me,rod){
   const dentro=!!(g.jog&&g.jog[state.uid]);
   /* entrada do jogo: categorias, tempo e placar */
+  if(act==='salaIr'&&evn){state.room=evn.id;state.jogoP=null;state.jogoQual='';render();return;}
   if(act==='noiteVer'){state.noiteAberto=!state.noiteAberto;render();return;}
   if(act==='fAjusta'){state.fAj=state.fAj||{};state.fAj[d.k]=!state.fAj[d.k];render();return;}
   if(act==='fStoTema'){if(g.st==='jogo'||!dentro||!STO_CATS.includes(d.v))return;const l=stoLobbyCats(g).slice(),i=l.indexOf(d.v);
@@ -3258,7 +3274,9 @@ function faltasHTML(){
   if(me){
     const a=analyze(me),lim=state.rules.limite;
     const chip=a.suspenso?'<span class="chip bad">Suspenso até '+fmtShort(a.until)+'</span>':'<span class="chip ok">Em dia</span>';
-    out+='<div class="card hero"><div class="hbts"><button class="chip" data-act="rachaIr" aria-expanded="'+!!state.rachaNovo+'">Racha</button></div><div class="row" style="align-items:center;flex-wrap:nowrap"><span class="hav">'+fig(me)+'</span><div class="grow"><div class="small muted">Olá,</div><h2 style="margin:0 0 4px">'+esc(me.name)+'</h2>'+chip+'</div></div><div>Faltas neste mês: <b>'+a.mes+' de '+lim+'</b></div><div class="small muted">'+lim+' faltas no mês = '+state.rules.dias+' dias de suspensão</div><div class="dots">'+(a.hist.slice(-12).map(h=>'<span class="dot '+h.s+'" title="'+esc(h.e.title)+'"></span>').join('')||'<span class="muted small">Sem eventos encerrados.</span>')+'</div></div>';
+    const rolando=state.events.find(x=>!isOnline(x)&&getStatus(x)==='aberto'&&!readOnly()&&(state.checkins[x.id+'_'+me.id]||isLeader(x)));
+    if(rolando)out+='<div class="card hero rolando"><div class="hbts"><button class="chip" data-act="rachaIr" aria-expanded="'+!!state.rachaNovo+'">Racha</button></div><div class="row" style="align-items:center;flex-wrap:nowrap;gap:12px"><button class="btn primary rolbtn grow" data-act="salaIr" data-e="'+esc(rolando.id)+'"><span class="small">🎉 Evento acontecendo</span><b>'+esc(rolando.title||'Evento')+'</b><span class="small">Toque para entrar na sala</span></button><span class="hav" aria-hidden="true">'+fig(me)+'</span></div><div class="small muted">Faltas neste mês: <b>'+a.mes+' de '+lim+'</b> · '+(a.suspenso?'suspenso':'em dia')+'</div></div>';
+    else out+='<div class="card hero"><div class="hbts"><button class="chip" data-act="rachaIr" aria-expanded="'+!!state.rachaNovo+'">Racha</button></div><div class="row" style="align-items:center;flex-wrap:nowrap"><span class="hav">'+fig(me)+'</span><div class="grow"><div class="small muted">Olá,</div><h2 style="margin:0 0 4px">'+esc(me.name)+'</h2>'+chip+'</div></div><div>Faltas neste mês: <b>'+a.mes+' de '+lim+'</b></div><div class="small muted">'+lim+' faltas no mês = '+state.rules.dias+' dias de suspensão</div><div class="dots">'+(a.hist.slice(-12).map(h=>'<span class="dot '+h.s+'" title="'+esc(h.e.title)+'"></span>').join('')||'<span class="muted small">Sem eventos encerrados.</span>')+'</div></div>';
     if(state.rachaNovo)out+='<div class="card"><h2 style="margin:0">Novo racha</h2>'+rachaForm(null)+'</div>';
 
   }
@@ -4148,7 +4166,7 @@ function render(){
     const sala0=state.events.find(x=>x.id===state.room);
     /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
     const fa=document.activeElement,faId=fa&&fa.id&&/^(sto_|des_txt$)/.test(fa.id)?fa.id:'';
-    h=(isOnline(sala0)?'':h)+convHTML()+roomScreen(sala0);app.innerHTML=h;desFixa();
+    h=(isOnline(sala0)?'':h)+convHTML(true)+roomScreen(sala0);app.innerHTML=h;desFixa();
     if(faId){const nf=document.getElementById(faId);if(nf){try{nf.focus({preventScroll:true});const n=nf.value.length;nf.setSelectionRange(n,n);}catch(x){}}}
     const q0=document.getElementById('qr');
     if(q0&&window.QRCode){try{new QRCode(q0,{text:q0.dataset.text,width:176,height:176,correctLevel:QRCode.CorrectLevel.M});}catch(e){q0.textContent='Não foi possível gerar o QR code.';}}
@@ -4494,7 +4512,7 @@ app.addEventListener('click',async ev=>{
   if(/^f[A-Z]/.test(act)){fAcao(act,d,evn);return;}
   if(act==='jogoQual'){state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=d.v==='cid'?'cid':d.v==='imp'?'imp':d.v==='tru'?'tru':(String(d.v).startsWith('f:')&&(F_CONV.includes(String(d.v).slice(2))||F_ORDEM.includes(String(d.v).slice(2))||F_MESA.includes(String(d.v).slice(2))))?d.v:'';state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   /* A Cidade Dorme */
-  if(act==='cEntrar'&&evn){if(iPode(evn))cEntrar(evn,true);return;}
+  if(act==='cEntrar'&&evn){if(iPode(evn)){const gc=cGame(evn)||{};if(gc.status!=='jogo')avisaJogo(evn,'cid',iJog(evn,gc).length===0);cEntrar(evn,true);}return;}
   if(act==='cSair'&&evn){cEntrar(evn,false);return;}
   if(act==='cVoz'){cFalar('Teste de voz. A cidade dorme.');toast('Se você ouviu a frase, a narração funciona neste celular.');return;}
   if(act==='cComecar'&&evn){cComecar(evn);return;}
@@ -4531,7 +4549,7 @@ app.addEventListener('click',async ev=>{
     return;
   }
   if(act==='jogosPSair'){state.jogoP=null;state.impVer=false;render();return;}
-  if(act==='iEntrar'&&evn){const me=myMember();if(!me||!iPode(evn))return;iSalvar(evn,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
+  if(act==='iEntrar'&&evn){const me=myMember();if(!me||!iPode(evn))return;{const gi=iGame(evn)||{};if(gi.status!=='playing')avisaJogo(evn,'imp',iJog(evn,gi).length===0);}iSalvar(evn,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
   if(act==='iSair'&&evn){state.impVer=false;iSalvar(evn,{jog:{[state.uid]:null}},'Você saiu do jogo.');return;}
   if(act==='iTema'&&evn){if(!IMP_TEMAS[d.v]||(iGame(evn)||{}).status==='playing')return;iSalvar(evn,{tema:d.v});return;}
   if(act==='iComecar'&&evn){iComecar(evn);return;}
