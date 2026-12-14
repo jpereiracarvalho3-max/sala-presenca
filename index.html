@@ -4600,9 +4600,9 @@ app.addEventListener('click',async ev=>{
   if(act==='jogosP'&&evn){const cg=cGame(evn),eu=myMember();state.jogoQual=!isOnline(evn)&&cg&&cg.status==='jogo'&&eu&&(cg.rod||[]).includes(eu.id)?'cid':'';state.jogoP=evn.id;state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   if(/^f[A-Z]/.test(act)){fAcao(act,d,evn);return;}
   /* Voltar aos jogos na Cidade Dorme e no Impostor: a pessoa também sai da mesa, com a partida rodando ou não */
-  if(act==='jogoQual'&&(d.v===''||d.v==null)&&evn&&(state.jogoQual==='cid'||state.jogoQual==='imp')){
-    const me0=myMember(),gx=state.jogoQual==='cid'?cGame(evn):iGame(evn);
-    if(me0&&gx&&gx.jog&&gx.jog[state.uid]){try{jTirar(evn,state.jogoQual,state.uid,me0.id);}catch(x){}}
+  if(act==='jogoQual'&&(d.v===''||d.v==null)&&(state.jogoQual==='cid'||state.jogoQual==='imp')){
+    const ev0=evn||state.events.find(x=>x.id===state.jogoP),me0=myMember(),gx=ev0&&(state.jogoQual==='cid'?cGame(ev0):iGame(ev0));
+    if(me0&&gx&&gx.jog&&gx.jog[state.uid]){try{jTirar(ev0,state.jogoQual,state.uid,me0.id);}catch(x){}}
   }
   if(act==='jogoQual'){state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=d.v==='cid'?'cid':d.v==='imp'?'imp':d.v==='tru'?'tru':(String(d.v).startsWith('f:')&&(F_CONV.includes(String(d.v).slice(2))||F_ORDEM.includes(String(d.v).slice(2))||F_MESA.includes(String(d.v).slice(2))))?d.v:'';state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   /* A Cidade Dorme */
@@ -5010,7 +5010,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214123151';
+const VER='20261214123423';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
