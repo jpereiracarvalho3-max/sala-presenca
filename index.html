@@ -566,6 +566,7 @@ button.fas{cursor:pointer}
 .destam i{display:block;border-radius:50%;background:var(--ink)}
 .destam[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .desesc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;text-align:center}
+.desbar{height:6px;border-radius:99px;background:var(--line,#3a322a);overflow:hidden}.desbar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px;transition:width .3s linear}.desbar.bad i{background:#ef5350}
 .deschutes{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
 .btn.desop{min-height:54px;font-size:20px}
 .pkmesa{border-radius:60px;background:radial-gradient(ellipse at center,#1f7a4d,#12492f);border:6px solid #3d2511;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -2096,7 +2097,7 @@ function fVotoHTML(e,k,g,rod,opcoes){
 function fScreen(e,k){
   const J=F_JOGOS[k],g=fGame(e,k)||{},me=myMember(),E=esc(e.id),jog=fJog(e,g),dentro=!!(g.jog&&g.jog[state.uid]),attr=' data-e="'+E+'" data-k="'+k+'"';
   const podeAdd=g.st!=='jogo'&&dentro&&J.um&&!isOnline(e)&&fPresentes(e).some(m=>!fProprios(e,g).includes(m));
-  let h='<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">'+J.nome+'</span></div><div class="card"><div class="row between" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">'+J.nome+'</h2>'+(g.st==='jogo'?'<span class="chip ok">Rodada '+(k==='sto'&&g.rd?g.rd+(stoRod(g)?' de '+stoRod(g):''):(g.n||1))+'</span>':podeAdd?'<button class="chip" data-act="fAdd" data-v="'+k+'" aria-expanded="'+(state.fAdd===k)+'" style="cursor:pointer;flex-shrink:0;padding:6px 12px;color:var(--accent);border-color:var(--accent)">+ Pessoa</button>':'')+'</div>';
+  let h='<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">'+J.nome+'</span></div><div class="card"><div class="row between" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">'+J.nome+'</h2>'+(g.st==='jogo'?'<span class="chip ok">Rodada '+(k==='sto'&&g.rd?g.rd+(stoRod(g)?' de '+stoRod(g):''):k==='des'&&g.rd?'Desenho '+g.rd+(desVoltas(g)?' de '+desVoltas(g)*(g.rod||[]).length:''):(g.n||1))+'</span>':podeAdd?'<button class="chip" data-act="fAdd" data-v="'+k+'" aria-expanded="'+(state.fAdd===k)+'" style="cursor:pointer;flex-shrink:0;padding:6px 12px;color:var(--accent);border-color:var(--accent)">+ Pessoa</button>':'')+'</div>';
   if(state.gamesErr)return h+'<span class="chip warn">Os jogos ainda não foram liberados no banco. Peça ao administrador para atualizar as regras do Firebase.</span></div>';
   if(g.st!=='jogo'){
     h+='<div class="small muted">'+J.desc+'</div>'+fReqHTML(k,e)+fRegrasHTML(k);
@@ -2519,6 +2520,8 @@ const DES_PAL={
   dificil:['buraco negro','gravidade','eco','saudade','internet','wi-fi','sombra','eclipse','arco-íris','terremoto','tsunami','furacão','fotossíntese','preguiça','ciúme','sonho','pesadelo','alergia','febre','raio-x','DNA','ímã','labirinto','miragem','holograma','réveillon','déjà vu','inflação','fuso horário','gêmeos','espelho','reciclagem']
 };
 const DES_TEMPOS=[60,90,120];
+const DES_VOLTAS=[0,1,2,3];
+const desVoltas=g=>{const v=g&&g.voltas;return DES_VOLTAS.includes(v)?v:2;};
 /* cores do lápis; a última é a borracha (o fundo é branco) */
 const DES_COR=['#16181d','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#8d6e63','#f48fb1','#ffffff'],DES_BORRACHA=9;
 /* espessuras: 0 a 2 do lápis, 3 a 5 da borracha */
@@ -2533,7 +2536,8 @@ function desOpcoes(g,fora){
 }
 function desNova(g,rod){
   const n=rod.length,ant=rod.indexOf(g.des),i=ant>=0?(ant+1)%n:g.des?0:fSorteia([...Array(n).keys()]);
-  return {fase:'esc',des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
+  const novo=g.fimP;
+  return {fase:'esc',rd:novo?1:(g.rd||0)+1,fimP:false,prontos:{},...(novo?{pts:{}}:{}),des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
 }
 const desLetras=p=>[...String(p||'')].map((c,i)=>/[0-9A-Za-zÀ-ÿ]/.test(c)?i:-1).filter(i=>i>=0);
 /* letras que viram dica: a primeira e, em palavra com 5 letras ou mais, uma sorteada */
@@ -2559,7 +2563,8 @@ function desFimDados(G,motivo,rod){
   ac.forEach((m,i)=>{rp[m]=DES_PTS[i]||5;});
   if(ac.length&&motivo!=='pulou'&&motivo!=='saiu'&&rod.includes(G.des))rp[G.des]=Math.min(10,3*ac.length);
   const pts={...(G.pts||{})};Object.keys(rp).forEach(m=>{pts[m]=(pts[m]||0)+rp[m];});
-  return {fase:'fim',fimPor:motivo,rp,pts,cur:''};
+  const lim=desVoltas(G)*rod.length;
+  return {fase:'fim',fimPor:motivo,rp,pts,cur:'',prontos:{},fimP:lim>0&&(G.rd||1)>=lim};
 }
 const desRef=e=>db.doc('games/'+fGid(e,'des'));
 function desFecha(e,n,motivo){
@@ -2641,9 +2646,18 @@ function desTick(e,k,g,L,el){
     if(el>=DES_ESC_MS&&!L.mandou&&!L.velho&&(fPosso(g,g.des)||(g.host===state.uid&&el>=DES_ESC_MS+4000)||el>=DES_ESC_MS+9000)){L.mandou=true;desEscolhe(e,g,0);}
     return;
   }
+  if(fase==='fim'){
+    const rod=g.rod||[],pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
+    if(!g.fimP&&!L.mandou&&g.host===state.uid&&fones.length>=2&&fones.every(m=>pr[m]===true)){
+      L.mandou=true;const jog=fJog(e,g);
+      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now(),host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
+    }
+    return;
+  }
   if(fase!=='des')return;
   const de=desEl(e,g),T=(g.dur||90)*1000,s=Math.max(0,Math.ceil((T-de)/1000)),r=document.getElementById('desRel');
   if(r){r.textContent=s+' s';r.classList.toggle('bad',s<=10);}
+  const br=document.getElementById('desBar');if(br){br.style.width=Math.max(0,Math.min(100,100*(T-de)/T)).toFixed(1)+'%';br.parentNode.classList.toggle('bad',s<=10);}
   const nd=desDica(g,de);if(L.dica!==nd){const ja=L.dica!=null;L.dica=nd;if(ja)scheduleRender();}
   if(de>=T&&!L.fecha&&(fPosso(g,g.des)||(g.host===state.uid&&de>=T+3000)||de>=T+8000)){L.fecha=true;desFecha(e,g.n,'tempo');}
   if(!document.getElementById('desCanvas'))return;desPinta(g,state.desCv&&state.desCv.isConnected?state.desCv:null);
@@ -2652,6 +2666,7 @@ function desLobbyHTML(e,g,attr){
   const tema=DES_TEMAS[g.tema]?g.tema:'tudo',t=DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dic=g.dicas!==false,pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
   return '<div class="item"><b>Tema das palavras</b><div class="avrow">'+Object.keys(DES_TEMAS).map(x=>'<button class="stl" data-act="fDesTema"'+attr+' data-v="'+x+'" aria-pressed="'+(tema===x)+'">'+DES_TEMAS[x]+'</button>').join('')+'</div></div>'+
     '<div class="item"><b>Tempo para desenhar</b><div class="seg2" style="grid-template-columns:repeat(3,1fr)">'+DES_TEMPOS.map(s=>'<button data-act="fDesTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+({60:'1 min',90:'1 min e meio',120:'2 min'})[s]+'</button>').join('')+'</div></div>'+
+    '<div class="item"><b>Voltas da partida</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+DES_VOLTAS.map(v=>'<button data-act="fDesVoltas"'+attr+' data-v="'+v+'" aria-pressed="'+(desVoltas(g)===v)+'">'+(v?v:'Sem fim')+'</button>').join('')+'</div><span class="small muted">'+(desVoltas(g)?'Cada um desenha '+desVoltas(g)+(desVoltas(g)===1?' vez':' vezes')+'. No fim aparece quem venceu.':'A partida continua até vocês pararem.')+'</span></div>'+
     '<div class="item"><b>Dicas de letras</b><div class="seg2"><button data-act="fDesDica"'+attr+' data-v="1" aria-pressed="'+dic+'">Com dicas</button><button data-act="fDesDica"'+attr+' data-v="0" aria-pressed="'+(!dic)+'">Sem dicas</button></div><span class="small muted">'+(dic?'Na metade do tempo aparece a primeira letra e, perto do fim, mais uma.':'Só aparecem os tracinhos com o número de letras.')+'</span></div>'+
     (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fDesZera"'+attr+'>'+(state.draft['desz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
 }
@@ -2677,12 +2692,22 @@ function desRodada(e,k,g,x){
     if(bebe)h+=fBebe([g.des]);
     const ord=rod.slice().sort((a,b)=>(pts[b]||0)-(pts[a]||0)||(rp[b]||0)-(rp[a]||0));
     h+='<div class="list" style="gap:6px">'+ord.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+(m===g.des?' ✏️':'')+'</span><span class="row" style="gap:6px;flex-wrap:nowrap">'+(rp[m]?'<span class="chip ok">+'+rp[m]+'</span>':'')+'<b style="min-width:40px;text-align:right">'+(pts[m]||0)+'</b></span></div>').join('')+'</div>';
+    if(g.fimP){
+      const campeao=ord.filter(m=>(pts[m]||0)===(pts[ord[0]]||0)),ult=ord.filter(m=>ord.length>1&&(pts[m]||0)===(pts[ord[ord.length-1]]||0)&&(pts[ord[0]]||0)>(pts[ord[ord.length-1]]||0));
+      h+='<div class="cidfala">🏆 Fim da partida! '+(campeao.length>1?'Empate entre ':'Quem venceu: ')+'<b>'+esc(campeao.map(iNome).join(', '))+'</b> com '+(pts[ord[0]]||0)+' pontos.</div>';
+      if(ult.length)h+=fBebe(ult);
+      return h+x.denovo('Nova partida');
+    }
     const ix=rod.indexOf(g.des),prox=rod.length?rod[ix>=0?(ix+1)%rod.length:0]:'';
     if(prox)h+='<div class="small muted" style="text-align:center">Próximo a desenhar: <b>'+esc(iNome(prox))+'</b></div>';
-    return h+x.denovo('Próximo desenho');
+    const pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
+    if(eu)h+='<button class="btn primary" data-act="fDesPronto"'+attr+'>'+(pr[eu]===true?'Pronto ✓ (toque para desfazer)':'Estou pronto')+'</button>';
+    h+='<div class="avrow" style="gap:6px;justify-content:center">'+fones.map(m=>'<span class="chip'+(pr[m]===true?' ok':'')+'">'+(pr[m]===true?'✓ ':'')+esc(iNome(m))+'</span>').join('')+'</div><div class="small muted" style="text-align:center">O próximo desenho começa quando todos estiverem prontos.</div>';
+    return h+x.denovo('Começar já o próximo desenho').replace('btn primary','tfim');
   }
   const de=desEl(e,g),T=(g.dur||90)*1000,rest=Math.max(0,Math.ceil((T-de)/1000)),mostra=(Array.isArray(g.rv)?g.rv:[]).slice(0,desDica(g,de)),nl=desLetras(p).length;
   let h='<div class="row between"><span class="small muted">✏️ '+(sou?'<b>Você desenha</b>':'<b>'+nome+'</b> desenha')+'</span><span class="chip warn'+(rest<=10?' bad':'')+'" id="desRel">'+rest+' s</span></div>';
+  h+='<div class="desbar'+(rest<=10?' bad':'')+'" aria-hidden="true"><i id="desBar" style="width:'+Math.max(0,Math.min(100,100*(T-de)/T)).toFixed(1)+'%"></i></div>';
   if(sou)h+='<div class="cidfala">Desenhe: <b>'+esc(p)+'</b></div>';
   else if(eu&&ac.includes(eu))h+='<div class="cidfala">Você acertou: <b>'+esc(p)+'</b>! Não conte para ninguém.</div>';
   else h+='<div class="despal" aria-label="Palavra com '+nl+' letras">'+desPadrao(p,mostra)+'<small>'+nl+' letras'+(p.includes(' ')?', mais de uma palavra':'')+'</small></div>';
@@ -2708,8 +2733,10 @@ function desAcao(act,d,evn,k,g,me,rod){
   if(act==='fDesBor'){state.desBor=!state.desBor;render();return;}
   if(act==='fDesTema'){if(g.st!=='jogo'&&dentro&&DES_TEMAS[d.v])fSet(evn,k,{tema:d.v});return;}
   if(act==='fDesTempo'){const t=parseInt(d.v,10);if(g.st!=='jogo'&&dentro&&DES_TEMPOS.includes(t))fSet(evn,k,{tempo:t});return;}
+  if(act==='fDesVoltas'){const v=parseInt(d.v,10);if(g.st!=='jogo'&&dentro&&DES_VOLTAS.includes(v))fSet(evn,k,{voltas:v});return;}
+  if(act==='fDesPronto'){if(g.st==='jogo'&&g.fase==='fim'&&!g.fimP&&me&&rod.includes(me.id))fUp(evn,k,{['prontos.'+me.id]:!((g.prontos||{})[me.id]===true)});return;}
   if(act==='fDesDica'){if(g.st!=='jogo'&&dentro)fSet(evn,k,{dicas:d.v==='1'});return;}
-  if(act==='fDesZera'){if(g.st!=='jogo'&&dentro)duplo('desz_'+evn.id,()=>fUp(evn,k,{pts:{}}));return;}
+  if(act==='fDesZera'){if(g.st!=='jogo'&&dentro)duplo('desz_'+evn.id,()=>fUp(evn,k,{pts:{},rd:0,fimP:false}));return;}
   if(g.st!=='jogo')return;
   const fase=g.fase||'esc',sou=fPosso(g,g.des),eu=me&&rod.includes(me.id)?me.id:null;
   if(act==='fDesEsc'&&fase==='esc'&&sou){desEscolhe(evn,g,parseInt(d.v,10)||0);return;}
