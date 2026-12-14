@@ -1810,7 +1810,7 @@ function cComecar(e){
 /* ---------- narração (só no celular narrador) ---------- */
 const cidLoc={gid:'',fn:-1,ini:0,falaFim:0,rand:0,indo:false,tok:0,tf:null,texto:''};
 /* no iPhone a voz só fala fora de um toque depois que o celular já falou uma vez por um toque: "destrava" no primeiro toque na tela */
-(function(){let ok=false;const un=()=>{if(ok)return;ok=true;try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.resume();speechSynthesis.speak(u);}}catch(e){}};
+(function(){let ok=false;const un=()=>{if(ok)return;ok=true;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.resume();speechSynthesis.speak(u);}}catch(e){}};
   ['touchend','pointerup','click'].forEach(t=>document.addEventListener(t,un,{once:true,passive:true}));
   try{speechSynthesis.getVoices();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{try{speechSynthesis.getVoices();}catch(e){}});}catch(e){}})();
 function cFalar(txt){
@@ -5010,7 +5010,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214123423';
+const VER='20261214123616';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
