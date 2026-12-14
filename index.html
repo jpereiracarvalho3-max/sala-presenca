@@ -1923,7 +1923,7 @@ function convites(){
     if(iPode(e))for(const k of (isOnline(e)?F_MESA:F_ORDEM).concat(F_CONV)){
       const g=fGame(e,k);
       if(!g||g.st!=='jogo'||!(g.jog&&g.jog[state.uid])||!fValido(e,k)||!F_JOGOS[k])continue;
-      if((g.rd||1)>1)continue;
+      if(g.cont!==true)continue;
       if(state.jogoP===e.id&&state.jogoQual==='f:'+k)continue;
       /* o aviso dura só a contagem (3 s, no relógio deste celular): depois disso não dá mais para entrar na partida */
       const jk='ji_'+fGid(e,k)+'_'+g.n;state.jiVisto=state.jiVisto||{};
@@ -2234,7 +2234,7 @@ function contagem(fim,titulo){
 function fRel(e,k,g){
   state.fIni=state.fIni||{};const id=fGid(e,k),L=state.fIni[id];
   if(!L||L.n!==g.n){const velho=g.at&&Date.now()-g.at>20000;state.fIni[id]={n:g.n,t:velho?Date.now()-600000:Date.now(),est:-1,mandou:false,velho:!!velho};
-    if(!velho&&g.st==='jogo'&&(g.rd||1)<=1&&(k==='sto'||k==='des')&&(g.rod||[]).includes((myMember()||{}).id)&&!document.hidden)contagem(Date.now()+CONT_MS,'O jogo começa em');}
+    if(!velho&&g.st==='jogo'&&g.cont===true&&(g.rod||[]).includes((myMember()||{}).id)&&!document.hidden){state.fIni[id].t=Date.now()+CONT_MS;contagem(Date.now()+CONT_MS,'O jogo começa em');}}
   return state.fIni[id];
 }
 function fRegrasHTML(k){
@@ -2318,7 +2318,7 @@ function fScreen(e,k){
     if(dentro)h+='<button class="tfim" data-act="fSair"'+attr+'>Sair da mesa</button>';
     return h+'</div>';
   }
-  const rod=(Array.isArray(g.rod)?g.rod:[]),L=fRel(e,k,g),el=Date.now()-L.t,et=fEtapa(k,g,el);L.est=et;
+  const rod=(Array.isArray(g.rod)?g.rod:[]),L=fRel(e,k,g),el=Math.max(0,Date.now()-L.t),et=fEtapa(k,g,el);L.est=et;
   const denovo=t=>(dentro?'<button class="btn primary" data-act="fStart"'+attr+'>'+t+'</button>':'')+'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>';
   if(k==='sto')return h+stoRodada(e,k,g,{rod,me,dentro,attr,denovo})+'</div>';
   if(k==='des')return h+desRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
@@ -2423,7 +2423,7 @@ function fTick(){
   if(!state.jogoP||!String(state.jogoQual||'').startsWith('f:'))return;
   const k=state.jogoQual.slice(2),e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,k);
   if(!g||g.st!=='jogo')return;
-  const L=fRel(e,k,g),el=Date.now()-L.t,rod=g.rod||[];
+  const L=fRel(e,k,g),el=Math.max(0,Date.now()-L.t),rod=g.rod||[];
   if(k==='cav'){
     const t=el-F_CAV_ESPERA,ordem=g.ordem||rod,pista=document.querySelector('.fpista');
     if(pista){const larg=pista.clientWidth-96;document.querySelectorAll('.fcav').forEach(elc=>{
@@ -2478,10 +2478,10 @@ function fAcao(act,d,evn){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
     if(jog.length<J.min)return toast('Este jogo precisa de pelo menos '+J.min+' pessoas.');
     if(J.max&&jog.length>J.max)return toast('Este jogo aceita no máximo '+J.max+' pessoas.');
-    state.fPronto=null;avisaInicio(evn,k,jog);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'&&(g.fimP||!(g.rd>0))?CONT_MS:0),host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
+    state.fPronto=null;const cont=(g.st!=='jogo'||!!g.fimP);if(cont)avisaInicio(evn,k,jog);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'&&cont?CONT_MS:0),cont,host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
   }
   if(g.st!=='jogo')return;
-  const L=fRel(evn,k,g),el=Date.now()-L.t;
+  const L=fRel(evn,k,g),el=Math.max(0,Date.now()-L.t);
   if(act==='fVodEsc'&&k==='vod'&&!g.esc&&fPosso(g,g.alvo)){fUp(evn,k,{esc:d.v==='d'?'d':'v',sug:-1});return;}
   if(act==='fVodSug'&&k==='vod'&&g.esc){const l=g.esc==='v'?F_VERDADES:F_DESAFIOS;fUp(evn,k,{sug:fSorteia(l.map((x,i)=>i).filter(i=>i!==g.sug))});return;}
   if(act==='fBomPassa'&&k==='bom'&&!g.est&&fPosso(g,g.com)&&rod.includes(d.m)&&d.m!==g.com){fUp(evn,k,{com:d.m});return;}
@@ -2570,7 +2570,7 @@ function stoTick(e,k,g,L){
     const rod=g.rod||[],pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
     if(!g.fimP&&!L.mandou&&g.host===state.uid&&fones.length>=2&&fones.every(m=>pr[m]===true)){
       L.mandou=true;const jog=fJog(e,g);
-      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(g.fimP?CONT_MS:0),host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
+      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(g.fimP?CONT_MS:0),cont:!!g.fimP,host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
     }
     return;
   }
@@ -2875,7 +2875,7 @@ function desTick(e,k,g,L,el){
     const rod=g.rod||[],pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
     if(!g.fimP&&!L.mandou&&g.host===state.uid&&fones.length>=2&&fones.every(m=>pr[m]===true)){
       L.mandou=true;const jog=fJog(e,g);
-      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now(),host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
+      if(jog.length>=2)fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now(),cont:!!g.fimP,host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});
     }
     return;
   }
@@ -4965,7 +4965,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214145000';
+const VER='20261214151500';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
