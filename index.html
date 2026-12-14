@@ -577,6 +577,42 @@ button.ludp.pode::after{content:'';position:absolute;left:50%;top:50%;width:38px
 .flado{border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .flado b{font-family:var(--font-head);font-size:18px}
 .flado.perde{border-color:var(--bad);background:var(--bad-bg)}
+.jvez{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:18px;border:1px solid var(--line);background:var(--soft);transition:border-color .2s,box-shadow .2s}
+.jvez.eu{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.jmeio{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;overflow:hidden}
+.jnome{font-family:var(--font-head);font-size:28px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jvez.jmini .jnome{font-size:22px}
+.jnome.jin{animation:jIn .35s ease}.jnome.jout{animation:jOut .35s ease}
+@keyframes jIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes jOut{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.jseta{flex:none;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .15s}
+.jseta:active{transform:scale(.9);background:var(--accent);color:var(--accent-ink)}
+.jseta:disabled{opacity:.3;cursor:default;transform:none;background:var(--surface);color:var(--accent)}
+.jseta.vazia{visibility:hidden}
+.jpontos{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.jpontos i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .25s}
+.jpontos i.ja{background:var(--muted);opacity:.5}
+.jpontos i.on{width:20px;border-radius:999px;background:var(--accent)}
+.jvez.jmini .jpontos{margin-top:4px}
+.jtog{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation}
+.jtog>span{display:flex;flex-direction:column;gap:2px}
+.jtog i{flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:var(--line);transition:background .2s}
+.jtog i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.jtog[aria-pressed="true"] i{background:var(--accent)}
+.jtog[aria-pressed="true"] i::after{transform:translateX(18px)}
+.jdica{font-size:17px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--surface);color:var(--ink)}
+.jmais{display:flex;flex-direction:column;align-items:center;gap:4px;align-self:stretch}
+.jmbtn{border:1px solid var(--line);background:var(--soft);color:var(--muted);font-size:13px;border-radius:999px;padding:8px 18px;min-height:38px;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .15s}
+.jmbtn:active{transform:scale(.95)}
+.jmais .jlinks{animation:jIn .25s ease}
+.jvez:not(.jmini){touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.jvez:not(.jmini) .jseta:not(:disabled):not(.vazia){animation:jPulso 1.8s ease-in-out infinite}
+@keyframes jPulso{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}}
+.jvez.jbate{animation:jBate .3s ease}
+@keyframes jBate{40%{transform:scale(1.03)}}
+.jlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:0 4px;align-self:stretch}
+.jlinks>.item{flex-basis:100%}
+.jlinks .tfim{padding:11px 9px}
 .tfim{align-self:center;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:11px 16px;min-height:40px;touch-action:manipulation}
 .truco{background:var(--surface)}
 .tmao{display:flex;justify-content:center;gap:10px;min-height:86px;align-items:center}
@@ -1376,6 +1412,159 @@ const IMP_TEMAS={
   objeto:['Celular','Chinelo','Guarda-chuva','Controle remoto','Escova de dentes','Geladeira','Cadeira de praia','Abridor de garrafa','Isopor','Churrasqueira','Violão','Baralho','Óculos escuros','Travesseiro','Carteira','Chave','Relógio','Ventilador','Micro-ondas','Mochila','Espelho','Tesoura','Caixa de som','Copo americano','Panela de pressão','Garrafa térmica','Rede de dormir','Capacete','Bola de futebol','Carregador'],
   animal:['Cachorro','Gato','Galinha','Vaca','Cavalo','Porco','Macaco','Jacaré','Capivara','Onça','Papagaio','Tucano','Tartaruga','Cobra','Sapo','Tubarão','Baleia','Golfinho','Elefante','Girafa','Leão','Pinguim','Coruja','Morcego','Formiga','Abelha','Barata','Mosquito','Tatu','Bicho-preguiça']
 };
+/* dica do impostor (opcional, liga na sala de espera): uma palavra ligada à palavra secreta, sem entregar */
+const IMP_DICA={
+  'Praia':'Férias',
+  'Shopping':'Sábado',
+  'Aeroporto':'Despedida',
+  'Hospital':'Espera',
+  'Escola':'Infância',
+  'Cinema':'Escuro',
+  'Academia':'Rotina',
+  'Igreja':'Domingo',
+  'Estádio':'Multidão',
+  'Fazenda':'Silêncio',
+  'Supermercado':'Sexta',
+  'Padaria':'Cedo',
+  'Farmácia':'Balcão',
+  'Boteco':'Conversa',
+  'Balada':'Madrugada',
+  'Cemitério':'Respeito',
+  'Zoológico':'Curiosidade',
+  'Circo':'Surpresa',
+  'Museu':'Passado',
+  'Biblioteca':'Concentração',
+  'Delegacia':'Tensão',
+  'Posto de gasolina':'Pausa',
+  'Rodoviária':'Movimento',
+  'Barbearia':'Papo',
+  'Feira':'Cheiro',
+  'Parque de diversões':'Adrenalina',
+  'Cachoeira':'Frescor',
+  'Cartório':'Burocracia',
+  'Lava-jato':'Brilho',
+  'Motel':'Discrição',
+  'Pizza':'Compartilhar',
+  'Feijoada':'Demorada',
+  'Churrasco':'Reunião',
+  'Pão de queijo':'Quentinho',
+  'Coxinha':'Aniversário',
+  'Brigadeiro':'Colher',
+  'Lasanha':'Família',
+  'Hambúrguer':'Pressa',
+  'Sushi':'Delicadeza',
+  'Tapioca':'Leve',
+  'Pastel':'Dobrado',
+  'Açaí':'Gelado',
+  'Estrogonofe':'Cremoso',
+  'Macarrão':'Simples',
+  'Farofa':'Acompanhamento',
+  'Torresmo':'Estalo',
+  'Cuscuz':'Massa',
+  'Moqueca':'Panela',
+  'Pamonha':'Junho',
+  'Feijão tropeiro':'Estrada',
+  'Empada':'Pequena',
+  'Cachorro-quente':'Molho',
+  'Batata frita':'Sal',
+  'Panqueca':'Recheio',
+  'Sorvete':'Verão',
+  'Pudim':'Sobremesa',
+  'Paçoca':'Esfarela',
+  'Acarajé':'Tradição',
+  'Vaca atolada':'Panelão',
+  'Miojo':'Três minutos',
+  'Cerveja':'Confraternização',
+  'Cachaça':'Tradição',
+  'Caipirinha':'Amassar',
+  'Vinho':'Paciência',
+  'Whisky':'Dose',
+  'Vodca':'Transparente',
+  'Gin tônica':'Moda',
+  'Tequila':'Coragem',
+  'Chope':'Barril',
+  'Champanhe':'Comemoração',
+  'Café':'Acordar',
+  'Refrigerante':'Bolhas',
+  'Suco de laranja':'Manhã',
+  'Água de coco':'Litoral',
+  'Energético':'Insônia',
+  'Chá gelado':'Tarde',
+  'Leite':'Branco',
+  'Guaraná':'Brasil',
+  'Batida de coco':'Cremosa',
+  'Licor':'Herança',
+  'Conhaque':'Aquece',
+  'Saquê':'Oriente',
+  'Quentão':'Fogueira',
+  'Cerveja sem álcool':'Responsabilidade',
+  'Vitamina':'Saudável',
+  'Milk-shake':'Canudo',
+  'Chimarrão':'Sul',
+  'Limonada':'Refresco',
+  'Catuaba':'Lenda',
+  'Água com gás':'Neutra',
+  'Celular':'Vício',
+  'Chinelo':'Casa',
+  'Guarda-chuva':'Prevenção',
+  'Controle remoto':'Preguiça',
+  'Escova de dentes':'Higiene',
+  'Geladeira':'Zumbido',
+  'Cadeira de praia':'Dobrável',
+  'Abridor de garrafa':'Festa',
+  'Isopor':'Transporte',
+  'Churrasqueira':'Fumaça',
+  'Violão':'Serenata',
+  'Baralho':'Mesa',
+  'Óculos escuros':'Disfarce',
+  'Travesseiro':'Descanso',
+  'Carteira':'Documentos',
+  'Chave':'Segurança',
+  'Relógio':'Tempo',
+  'Ventilador':'Giro',
+  'Micro-ondas':'Apito',
+  'Mochila':'Peso',
+  'Espelho':'Vaidade',
+  'Tesoura':'Cuidado',
+  'Caixa de som':'Bagunça',
+  'Copo americano':'Vidro',
+  'Panela de pressão':'Assobio',
+  'Garrafa térmica':'Manter',
+  'Rede de dormir':'Balanço',
+  'Capacete':'Proteção',
+  'Bola de futebol':'Gomos',
+  'Carregador':'Tomada',
+  'Cachorro':'Companhia',
+  'Gato':'Independente',
+  'Galinha':'Terreiro',
+  'Vaca':'Manso',
+  'Cavalo':'Galope',
+  'Porco':'Sujo',
+  'Macaco':'Esperto',
+  'Jacaré':'Dentes',
+  'Capivara':'Calma',
+  'Onça':'Caçada',
+  'Papagaio':'Repete',
+  'Tucano':'Colorido',
+  'Tartaruga':'Longevidade',
+  'Cobra':'Rastro',
+  'Sapo':'Pulo',
+  'Tubarão':'Medo',
+  'Baleia':'Gigante',
+  'Golfinho':'Brincalhão',
+  'Elefante':'Memória',
+  'Girafa':'Altura',
+  'Leão':'Realeza',
+  'Pinguim':'Gelo',
+  'Coruja':'Sabedoria',
+  'Morcego':'Pendurado',
+  'Formiga':'Equipe',
+  'Abelha':'Colmeia',
+  'Barata':'Nojo',
+  'Mosquito':'Incômodo',
+  'Tatu':'Armadura',
+  'Bicho-preguiça':'Lento',
+};
 /* jogos na chamada online valem por mesa: cada mesa de conversa tem as suas partidas, e só joga quem está sentado nela */
 const jMesa=e=>{const me=myMember(),c=me&&state.checkins[e.id+'_'+me.id];return c?tableOf(e,c):-1;};
 const jEsc=e=>isOnline(e)?e.id+'-m'+jMesa(e):e.id;
@@ -1399,25 +1588,85 @@ function iComecar(e){
   const u=new Uint32Array(js.length+1);crypto.getRandomValues(u);
   const palavra=livres[u[0]%livres.length],ordem=js.map((x,i)=>({mid:x.mid,k:u[i+1]})).sort((a,b)=>a.k-b.k);
   const imps=ordem.slice(0,iQtdImp(js.length)).map(x=>x.mid);
+  /* ordem das dicas: sorteio separado do sorteio do impostor, para a ordem não entregar ninguém */
+  const u2=new Uint32Array(js.length);crypto.getRandomValues(u2);
+  const vez=js.map((x,i)=>({mid:x.mid,k:u2[i]})).sort((a,b)=>a.k-b.k).map(x=>x.mid);
+  /* o impostor nunca começa: se o sorteio pôs um impostor em primeiro, ele troca de lugar com alguém que não é impostor */
+  if(imps.includes(vez[0])){const lugares=vez.map((m,i)=>i).filter(i=>!imps.includes(vez[i]));if(lugares.length){const r=new Uint32Array(1);crypto.getRandomValues(r);const t=lugares[r[0]%lugares.length],tmp=vez[0];vez[0]=vez[t];vez[t]=tmp;}}
   state.impVer=false;
-  return iSalvar(e,{status:'playing',tema,n:(g.n||0)+1,rod:js.map(x=>x.mid),seg:iCod({p:palavra,i:imps}),usadas:usadas.concat(palavra).slice(-40),at:Date.now()},'Rodada começou.');
+  jFalar('Quem começa é '+iNome(vez[0])+'.');
+  const seg={p:palavra,i:imps};if(g.dica)seg.d=IMP_DICA[palavra]||IMP_NOMES[tema];
+  state.impEmp=null;
+  return iSalvar(e,{status:'playing',tema,n:(g.n||0)+1,rod:js.map(x=>x.mid),vez,vi:0,emp:[],seg:iCod(seg),usadas:usadas.concat(palavra).slice(-40),at:Date.now()},'Rodada começou.');
 }
+/* voz simples dos jogos de conversa: fala só no celular de quem tocou no botão */
+function jFalar(txt){try{if(!('speechSynthesis' in window)||window.__cidMudo)return;const u=new SpeechSynthesisUtterance(txt),vs=speechSynthesis.getVoices()||[],v=vs.find(x=>/^pt[-_]BR/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang));u.lang='pt-BR';if(v)u.voice=v;u.rate=0.95;if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{try{speechSynthesis.speak(u);}catch(e){}},150);}else speechSynthesis.speak(u);}catch(e){}}
+/* vez das dicas: vi conta quantas vezes já passou; a pessoa da vez é vez[vi % tamanho] */
+const iVez=g=>{const rod=Array.isArray(g.rod)?g.rod:[],vez=(Array.isArray(g.vez)?g.vez:[]).filter(m=>rod.includes(m)),L=vez.length,vi=Math.max(0,+g.vi||0);return L?{vez,L,pos:vi%L,volta:Math.floor(vi/L)+1,atual:vez[vi%L],prox:vez[(vi+1)%L],vi}:null;};
+/* tirar do jogo quem foi embora: na sala de espera e no meio da partida; pode quem está no jogo, o líder do evento ou o administrador */
+const jPodeTirar=(e,dentro)=>!!(dentro||adm()||isLeader(e));
+function jPartHTML(e,jogo,js,pode){
+  if(!js.length)return '<span class="small muted">Ninguém entrou ainda.</span>';
+  return js.map(x=>pode&&x.uid!==state.uid
+    ?'<button class="chip" data-act="jTirar" data-jogo="'+jogo+'" data-u="'+esc(x.uid)+'" data-m="'+esc(x.mid)+'" data-e="'+esc(e.id)+'" title="Tirar do jogo">'+esc(iNome(x.mid))+' <span aria-hidden="true">✕</span></button>'
+    :'<span class="chip'+(x.uid===state.uid?' info':'')+'">'+esc(iNome(x.mid))+'</span>').join('');
+}
+/* no meio da partida: lista dos que estão jogando, com Tirar, escondida atrás de um botão para não tocar sem querer */
+function jTirarHTML(e,jogo,mids,g){
+  const k='tira_'+jogo+'_'+e.id;
+  if(!state.draft[k])return '<button class="tfim" data-act="jTirarAbre" data-k="'+k+'">Tirar quem saiu</button>';
+  const uidDe=m=>Object.keys(g.jog||{}).find(u=>g.jog[u]===m)||'';
+  return '<div class="item"><span class="small muted">Toque em quem foi embora (toque duas vezes para confirmar).</span><div class="avrow">'+mids.map(m=>'<button class="chip" data-act="jTirar" data-jogo="'+jogo+'" data-u="'+esc(uidDe(m))+'" data-m="'+esc(m)+'" data-e="'+esc(e.id)+'">'+esc(iNome(m))+' <span aria-hidden="true">✕</span></button>').join('')+'</div><button class="tfim" data-act="jTirarAbre" data-k="'+k+'">Fechar</button></div>';
+}
+/* "Alguém está sem celular?": escolhe quem vai ver a palavra neste celular; quem já viu fica marcado */
+function iEmpHTML(e,rod,g,me){
+  const k='emp_'+e.id,ja=Array.isArray(g.emp)?g.emp:[],outros=rod.filter(m=>!me||m!==me.id);
+  if(!outros.length)return '';
+  if(!state.draft[k])return '<button class="tfim" data-act="jTirarAbre" data-k="'+k+'">Alguém está sem celular?</button>';
+  return '<div class="item"><span class="small muted">Quem vai ver a palavra neste celular? Cada um só pode ver uma vez.</span><div class="avrow">'+outros.map(m=>ja.includes(m)
+    ?'<span class="chip" style="opacity:.5">'+esc(iNome(m))+' · já viu</span>'
+    :'<button class="chip" data-act="iEmpEsc" data-m="'+esc(m)+'" data-e="'+esc(e.id)+'">'+esc(iNome(m))+'</button>').join('')+'</div><button class="tfim" data-act="jTirarAbre" data-k="'+k+'">Fechar</button></div>';
+}
+function jMais(e,inner){const k='mais_'+e.id,on=!!state.draft[k];return '<div class="jmais">'+(on?'<div class="jlinks">'+inner+'</div>':'')+'<button class="jmbtn" data-act="jTirarAbre" data-k="'+k+'" aria-expanded="'+on+'">'+(on?'Fechar':'⋯ Mais opções')+'</button></div>';}
 function impScreen(e){
   const g=iGame(e)||{},st=g.status||'lobby',js=iJog(e,g),me=myMember(),dentro=!!(g.jog&&g.jog[state.uid]),E=esc(e.id),tema=IMP_TEMAS[g.tema]?g.tema:'lugar';
-  if(g.n!==state.impN){state.impN=g.n;state.impVer=false;}
+  if(g.n!==state.impN){state.impN=g.n;state.impVer=false;state.impEmp=null;}
+  if(state.impEmp&&(state.impEmp.e!==e.id||st!=='playing'||state.impEmp.n!==g.n))state.impEmp=null;
   let h=jogosTopo(e,'imp')+'<div class="card"><div class="row between"><h2 style="margin:0">Impostor</h2>'+(st==='playing'?'<span class="chip ok">Rodada '+(g.n||1)+'</span>':'')+'</div>';
   if(state.gamesErr)return h+'<span class="chip warn">Os jogos ainda não foram liberados no banco. Peça ao administrador para atualizar as regras do Firebase.</span></div>';
   if(st==='playing'){
     const rod=Array.isArray(g.rod)?g.rod:[],naRodada=!!me&&rod.includes(me.id),seg=iDec(g.seg)||{p:'?',i:[]},k=seg.i.length;
-    h+='<div class="small muted" style="text-align:center">Tema: <b>'+IMP_NOMES[tema]+'</b> · '+rod.length+' jogadores · '+k+(k===1?' impostor':' impostores')+'</div>';
+    h+='<div class="small muted" style="text-align:center">Tema: <b>'+IMP_NOMES[tema]+'</b> · '+rod.length+' jogadores · '+k+(k===1?' impostor':' impostores')+(seg.d?' · com dica':'')+'</div>';
+    /* celular emprestado: tela só com a palavra de quem está sem celular; ao esconder, some e não volta neste celular */
+    const pe=state.impEmp;
+    if(naRodada&&pe){
+      const nm=esc(iNome(pe.mid)),souE=seg.i.includes(pe.mid);
+      h+=pe.ver
+        ?'<button class="segredo aberto'+(souE?' imp':'')+'" data-act="iEmpFim"><span class="small">'+nm+', '+(souE?'você é o':'a palavra é')+'</span><b>'+(souE?'IMPOSTOR':esc(seg.p))+'</b>'+(souE&&seg.d?'<span class="jdica">Dica: '+esc(seg.d)+'</span>':'')+(souE?'<span class="small">Descubra a palavra sem se entregar</span>':'')+'<span class="small muted">Toque para esconder e devolver o celular</span></button>'
+        :'<div class="small muted" style="text-align:center">Entregue o celular para</div><button class="segredo" data-act="iEmpVer" data-e="'+E+'"><b>'+nm+'</b><span class="small">Toque para ver a sua palavra</span><span class="small muted">Só dá para ver uma vez. O dono do celular não olha.</span></button><button class="tfim" data-act="iEmpFim">Cancelar</button>';
+      return h+'</div>';
+    }
     if(naRodada){
       const sou=seg.i.includes(me.id);
       h+=state.impVer
-        ?'<button class="segredo aberto'+(sou?' imp':'')+'" data-act="iVer">'+(sou?'<span class="small">Você é o</span><b>IMPOSTOR</b><span class="small">Descubra a palavra sem se entregar</span>':'<span class="small">A palavra é</span><b>'+esc(seg.p)+'</b>')+'<span class="small muted">Toque para esconder</span></button>'
+        ?'<button class="segredo aberto'+(sou?' imp':'')+'" data-act="iVer">'+(sou?'<span class="small">Você é o</span><b>IMPOSTOR</b>'+(seg.d?'<span class="jdica">Dica: '+esc(seg.d)+'</span>':'')+'<span class="small">Descubra a palavra sem se entregar</span>':'<span class="small">A palavra é</span><b>'+esc(seg.p)+'</b>')+'<span class="small muted">Toque para esconder</span></button>'
         :'<button class="segredo" data-act="iVer"><b>Toque para ver</b><span class="small muted">Não deixe ninguém olhar o seu celular</span></button>';
-      h+='<button class="btn primary" data-act="iRevelar" data-e="'+E+'">Revelar o impostor</button><button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>';
+    }
+    const vz=iVez(g);
+    if(vz){
+      /* setinhas: › passa a vez, ‹ volta se alguém tocou sem querer; o nome entra deslizando */
+      if(state.jAnimVi!==vz.vi){state.jAnimDir=(state.jAnimVi==null||vz.vi>state.jAnimVi)?'jin':'jout';state.jAnimVi=vz.vi;state.jAnimT=Date.now();}
+      const an=Date.now()-(state.jAnimT||0)<450?' '+state.jAnimDir:'',euVez=!!me&&vz.atual===me.id;
+      const seta=(act,txt,rot,off)=>naRodada?'<button class="jseta" data-act="'+act+'" data-e="'+E+'" data-vi="'+vz.vi+'" aria-label="'+rot+'"'+(off?' disabled':'')+'>'+txt+'</button>':'<span class="jseta vazia"></span>';
+      h+='<div class="jvez'+(euVez?' eu':'')+'">'+seta('iVolta','‹','Voltar a vez',vz.vi===0)+
+        '<div class="jmeio"><span class="small muted">'+(vz.vi===0?'Quem começa':'Vez de')+(vz.volta>1?' · volta '+vz.volta:'')+'</span><b class="jnome'+an+'">'+(euVez?'Você':esc(iNome(vz.atual)))+'</b><span class="small muted">Depois: '+(me&&vz.prox===me.id?'você':esc(iNome(vz.prox)))+'</span></div>'+
+        seta('iProx','›','Já falou, passar a vez',false)+'</div>'+
+        '<div class="jpontos" aria-hidden="true">'+vz.vez.map((m,i)=>'<i class="'+(i===vz.pos?'on':i<vz.pos?'ja':'')+'"></i>').join('')+'</div>';
+    }
+    if(naRodada){
+      h+='<button class="btn primary" data-act="iRevelar" data-e="'+E+'">Revelar o impostor</button>'+jMais(e,iEmpHTML(e,rod,g,me)+jTirarHTML(e,'imp',rod,g)+'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>');
     }else{
-      h+='<div class="empty">Rodada em andamento.</div>'+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima rodada.</div><button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>':'<button class="btn primary" data-act="iEntrar" data-e="'+E+'">Participar da próxima rodada</button>');
+      h+='<div class="empty">Rodada em andamento.</div>'+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima rodada.</div>':'<button class="btn primary" data-act="iEntrar" data-e="'+E+'">Participar da próxima rodada</button>')+''+jMais(e,(jPodeTirar(e,dentro)?jTirarHTML(e,'imp',rod,g):'')+(dentro?'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>':''));
     }
     return h+'</div>';
   }
@@ -1426,13 +1675,38 @@ function impScreen(e){
     h+='<div class="segredo aberto" style="cursor:default"><span class="small">A palavra era</span><b>'+esc(seg.p)+'</b><span class="small">'+(seg.i.length>1?'Os impostores eram':'O impostor era')+'</span><b style="color:var(--bad)">'+esc(seg.i.map(iNome).join(' e '))+'</b></div>';
   }
   h+=fReqHTML('imp',e)+fRegrasHTML('imp');
-  h+='<div><div class="small muted">Tema da próxima rodada</div><div class="avrow">'+Object.keys(IMP_NOMES).map(t=>'<button class="stl" data-act="iTema" data-v="'+t+'" data-e="'+E+'" aria-pressed="'+(tema===t)+'">'+IMP_NOMES[t]+'</button>').join('')+'</div></div>';
-  h+='<div><div class="small muted">Participantes ('+js.length+')</div><div class="avrow">'+(js.length?js.map(x=>'<span class="chip'+(x.uid===state.uid?' info':'')+'">'+esc(iNome(x.mid))+'</span>').join(''):'<span class="small muted">Ninguém entrou ainda.</span>')+'</div></div>';
+  const tk=Object.keys(IMP_NOMES),ti=tk.indexOf(tema),tAnt=tk[(ti+tk.length-1)%tk.length],tProx=tk[(ti+1)%tk.length];
+  h+='<div><div class="small muted">Tema da próxima rodada</div><div class="avrow">'+Object.keys(IMP_NOMES).map(t=>'<button class="stl" data-act="iTema" data-v="'+t+'" data-e="'+E+'" aria-pressed="'+(tema===t)+'">'+IMP_NOMES[t]+'</button>').join('')+'</div></div>'+
+    '<button class="jtog" data-act="iDica" data-e="'+E+'" aria-pressed="'+!!g.dica+'"><span><b>Dica para o impostor</b><span class="small muted">'+(g.dica?'O impostor recebe uma palavra parecida':'O impostor joga sem nenhuma pista')+'</span></span><i></i></button>';
+  h+='<div><div class="small muted">Participantes ('+js.length+')'+(jPodeTirar(e,dentro)&&js.length>1?' · ✕ tira quem saiu':'')+'</div><div class="avrow">'+jPartHTML(e,'imp',js,jPodeTirar(e,dentro))+'</div></div>';
   h+=dentro
     ?'<button class="btn primary" data-act="iComecar" data-e="'+E+'"'+(js.length>=3?'':' disabled')+'>'+(st==='revealed'?'Nova rodada':'Começar rodada')+'</button>'+(js.length<3?'<div class="small muted" style="text-align:center">Mínimo de 3 participantes</div>':'<div class="small muted" style="text-align:center">'+iQtdImp(js.length)+(iQtdImp(js.length)===1?' impostor':' impostores')+' nesta rodada</div>')+'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>'
     :'<button class="btn primary" data-act="iEntrar" data-e="'+E+'">Participar</button>';
   return h+'</div>';
 }
+
+function jTirar(e,jogo,uid,mid){
+  const nome=iNome(mid);
+  if(jogo==='imp'){
+    const g=iGame(e)||{},dados={};
+    if(uid)dados.jog={[uid]:null};
+    if(g.status==='playing'){
+      dados.rod=(Array.isArray(g.rod)?g.rod:[]).filter(m=>m!==mid);
+      const vz=iVez(g);
+      if(vz){const nv=vz.vez.filter(m=>m!==mid),L2=nv.length,ix=vz.vez.indexOf(mid);let pos=vz.pos,volta=vz.volta-1;
+        if(ix>=0&&ix<pos)pos--;if(L2&&pos>=L2){pos=0;volta++;}dados.vez=nv;dados.vi=L2?volta*L2+pos:0;}
+    }
+    return iSalvar(e,dados,nome+' saiu do jogo.');
+  }
+  const g=cGame(e)||{};
+  if(g.status!=='jogo'){if(!uid)return;return w(()=>db.doc('games/'+cGid(e)).set({jog:{[uid]:null}},{merge:true}),nome+' saiu do jogo.');}
+  const r=cSeg(g),vivos=(Array.isArray(g.vivos)?g.vivos:[]).filter(m=>m!==mid),dd={vivos,saiu:(Array.isArray(g.saiu)?g.saiu:[]).filter(m=>m!==mid).concat(mid)};
+  if(uid)dd['jog.'+uid]=null;
+  /* se quem saiu decide o jogo (o último assassino, por exemplo), a partida termina e o narrador anuncia */
+  if(g.fase!=='fim'){const venc=cVenc(r,vivos);if(venc){dd.venc=venc;dd.fase='fim';dd.fn=(g.fn||0)+1;dd.ft=Date.now();}}
+  return w(()=>cGrava(e,dd),nome+' saiu do jogo.');
+}
+function cReiniciar(e){try{speechSynthesis.cancel();}catch(x){}cComecar(e);}
 
 /* ===================== A CIDADE DORME (sala presencial, com narração) =====================
    Jogo de roda com papéis secretos: cidadãos, assassino(s), anjo e detetive.
@@ -1462,7 +1736,7 @@ function cComecar(e){
   ordem.forEach((m,i)=>{r[m]=i<na?'a':i===na?'j':i===na+1?'d':'c';});
   state.cidVer=false;
   const L=cidLoc;L.gid=cGid(e);L.fn=(g.fn||0)+1;L.ini=Date.now();L.rand=12000*CID_K;L.indo=false;L.avisou=false;cFalar(cFala({fase:'prep'}));
-  cGrava(e,{status:'jogo',host:state.uid,n:(g.n||0)+1,rod:js.map(x=>x.mid),vivos:js.map(x=>x.mid),seg:iCod({r}),fase:'prep',fn:(g.fn||0)+1,ft:Date.now(),noite:0,visto:{},votos:{},ka:'',pj:'',di:'',up:'',dok:false,forca:false,fechar:false,morto:'',salvo:false,elim:'',empate:false,venc:''}).catch(()=>toast('Não consegui começar a partida.'));
+  cGrava(e,{status:'jogo',host:state.uid,n:(g.n||0)+1,rod:js.map(x=>x.mid),vivos:js.map(x=>x.mid),seg:iCod({r}),fase:'prep',fn:(g.fn||0)+1,ft:Date.now(),noite:0,visto:{},votos:{},ka:'',pj:'',di:'',up:'',dok:false,forca:false,fechar:false,morto:'',salvo:false,elim:'',empate:false,venc:'',saiu:[]}).catch(()=>toast('Não consegui começar a partida.'));
 }
 /* ---------- narração (só no celular narrador) ---------- */
 const cidLoc={gid:'',fn:-1,ini:0,falaFim:0,rand:0,indo:false,tok:0,tf:null,texto:''};
@@ -1569,7 +1843,7 @@ function cidScreen(e){
   if(st!=='jogo'){
     const n=js.length,na=cQtdAss(n);
     h+='<div class="small muted">Jogo de papéis secretos. De noite o assassino ataca, o anjo protege e o detetive investiga, cada um pelo próprio celular. De dia todos conversam e votam em quem eliminar.</div>'+fReqHTML('cid',e)+fRegrasHTML('cid')+
-      '<div><div class="small muted">Participantes ('+n+')</div><div class="avrow">'+(n?js.map(x=>'<span class="chip'+(x.uid===state.uid?' info':'')+'">'+esc(iNome(x.mid))+'</span>').join(''):'<span class="small muted">Ninguém entrou ainda.</span>')+'</div></div>';
+      '<div><div class="small muted">Participantes ('+n+')'+(jPodeTirar(e,dentro)&&n>1?' · ✕ tira quem saiu':'')+'</div><div class="avrow">'+jPartHTML(e,'cid',js,jPodeTirar(e,dentro))+'</div></div>';
     if(dentro){
       h+='<div class="item"><b>O celular de quem começar vira o narrador</b><span class="small muted">Ele fala o jogo em voz alta. Fique com ele na mão, com o som no máximo e a tela ligada. Você joga normalmente.</span><button class="btn" data-act="cVoz">Testar a voz neste celular</button></div>'+
         '<button class="btn primary" data-act="cComecar" data-e="'+E+'"'+(n>=CID_MIN?'':' disabled')+'>Começar partida (este celular narra)</button>'+
@@ -1577,20 +1851,22 @@ function cidScreen(e){
     }else h+='<button class="btn primary" data-act="cEntrar" data-e="'+E+'">Participar</button>';
     return h+'</div>';
   }
-  const r=cSeg(g),rod=Array.isArray(g.rod)?g.rod:[],vivos=Array.isArray(g.vivos)?g.vivos:[],f=g.fase,naRod=!!me&&rod.includes(me.id),vivo=naRod&&vivos.includes(me.id),meu=naRod?(r[me.id]||'c'):'',fala=cFala(g);
-  const vivosHTML='<div><div class="small muted">Na cidade ('+vivos.length+')</div><div class="avrow">'+rod.map(m=>'<span class="chip'+(vivos.includes(m)?'':' cidfora')+'">'+esc(iNome(m))+'</span>').join('')+'</div></div>';
+  const r=cSeg(g),rod=Array.isArray(g.rod)?g.rod:[],vivos=Array.isArray(g.vivos)?g.vivos:[],saiu=Array.isArray(g.saiu)?g.saiu:[],nm=m=>esc(iNome(m))+(saiu.includes(m)?' (saiu)':''),f=g.fase,naRod=!!me&&rod.includes(me.id),vivo=naRod&&vivos.includes(me.id),meu=naRod?(r[me.id]||'c'):'',fala=cFala(g);
+  const vivosHTML='<div><div class="small muted">Na cidade ('+vivos.length+')</div><div class="avrow">'+rod.map(m=>'<span class="chip'+(vivos.includes(m)?'':' cidfora')+'">'+nm(m)+'</span>').join('')+'</div></div>';
   const aviso=t=>'<div class="cidfala">'+esc(t)+'</div>';
   if(f==='fim'){
     h+='<div class="segredo aberto'+(g.venc==='cidade'?'':' imp')+'" style="cursor:default"><span class="small">Fim de jogo</span><b>'+(g.venc==='cidade'?'A cidade venceu':'Os assassinos venceram')+'</b></div>'+
-      '<div class="list" style="gap:6px">'+rod.map(m=>'<div class="row between"><span'+(vivos.includes(m)?'':' class="muted" style="text-decoration:line-through"')+'>'+esc(iNome(m))+'</span><span class="chip'+(r[m]==='a'?' bad':r[m]==='c'?'':' info')+'">'+CID_PAPEL[r[m]||'c']+'</span></div>').join('')+'</div>'+
-      (souHost||dentro?'<button class="btn primary" data-act="cNova" data-e="'+E+'">Nova partida</button>':'');
+      '<div class="list" style="gap:6px">'+rod.map(m=>'<div class="row between"><span'+(vivos.includes(m)?'':' class="muted" style="text-decoration:line-through"')+'>'+nm(m)+'</span><span class="chip'+(r[m]==='a'?' bad':r[m]==='c'?'':' info')+'">'+CID_PAPEL[r[m]||'c']+'</span></div>').join('')+'</div>'+
+      (dentro?'<button class="btn primary" data-act="cReini" data-e="'+E+'" data-ja="1">Jogar de novo (mesma turma)</button>':'')+
+      (souHost||dentro?'<button class="btn" data-act="cNova" data-e="'+E+'">Nova partida (escolher quem joga)</button>':'');
     return h+'</div>';
   }
   if(!naRod){
-    h+='<div class="empty">Partida em andamento.</div>'+(cNoite(f)?'':aviso(fala))+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima partida.</div>':'<button class="btn primary" data-act="cEntrar" data-e="'+E+'">Participar da próxima partida</button>');
+    h+='<div class="empty">Partida em andamento.</div>'+(cNoite(f)?'':aviso(fala))+(jPodeTirar(e,dentro)&&!cNoite(f)?jTirarHTML(e,'cid',vivos,g):'')+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima partida.</div>':'<button class="btn primary" data-act="cEntrar" data-e="'+E+'">Participar da próxima partida</button>');
     return h+'</div>';
   }
-  const rodape=()=>(souHost?'<div class="item"><span class="small muted">Este celular é o narrador. Se a voz não sair, leia em voz alta:</span><b>'+esc(fala)+'</b></div><button class="tfim" data-act="cEncerrar" data-e="'+E+'">Encerrar a partida</button>':'<button class="tfim" data-act="cHost" data-e="'+E+'">O narrador travou? Narrar por este celular</button>');
+  const reini=(souHost||adm()||isLeader(e))&&dentro?'<button class="tfim" data-act="cReini" data-e="'+E+'">↻ Reiniciar</button>':'';
+  const rodape=x=>(souHost?'<div class="item"><span class="small muted">Este celular é o narrador. Se a voz não sair, leia em voz alta:</span><b>'+esc(fala)+'</b></div>':'')+jMais(e,(x||'')+reini+(souHost?'<button class="tfim" data-act="cEncerrar" data-e="'+E+'">Encerrar</button>':'<button class="tfim" data-act="cHost" data-e="'+E+'">O narrador travou? Narrar por este celular</button>'));
   if(f==='prep'){
     h+='<div class="cidnoite" style="min-height:240px"><b>Os papéis serão revelados</b><span class="small">Esconda o seu celular. Ninguém pode ver a sua tela.</span></div>';
     return h+rodape()+'</div>';
@@ -1608,8 +1884,8 @@ function cidScreen(e){
   }
   if(!vivo){
     h+='<div class="empty"><b>Você foi eliminado.</b><br>Fique em silêncio e acompanhe o jogo.</div>'+(cNoite(f)?'':aviso(fala))+
-      '<div class="list" style="gap:6px">'+rod.map(m=>'<div class="row between"><span'+(vivos.includes(m)?'':' class="muted" style="text-decoration:line-through"')+'>'+esc(iNome(m))+'</span><span class="chip'+(r[m]==='a'?' bad':r[m]==='c'?'':' info')+'">'+CID_PAPEL[r[m]||'c']+'</span></div>').join('')+'</div>';
-    return h+rodape()+'</div>';
+      '<div class="list" style="gap:6px">'+rod.map(m=>'<div class="row between"><span'+(vivos.includes(m)?'':' class="muted" style="text-decoration:line-through"')+'>'+nm(m)+'</span><span class="chip'+(r[m]==='a'?' bad':r[m]==='c'?'':' info')+'">'+CID_PAPEL[r[m]||'c']+'</span></div>').join('')+'</div>';
+    return h+rodape(cNoite(f)?'':jTirarHTML(e,'cid',vivos,g))+'</div>';
   }
   if(cNoite(f)){
     const sel=state.cidSel;
@@ -1643,7 +1919,7 @@ function cidScreen(e){
   }
   if(f==='dia'&&souHost)h+='<button class="btn primary" data-act="cVotar" data-e="'+E+'">Abrir a votação</button>';
   h+=vivosHTML;
-  return h+rodape()+'</div>';
+  return h+rodape(jTirarHTML(e,'cid',vivos,g))+'</div>';
 }
 
 /* ===================== JOGOS DE SHOT (sala presencial) =====================
@@ -1692,7 +1968,7 @@ const F_JOGOS={
   tru:{nome:'Truco mineiro',min:2,desc:'O truco do app, no mano a mano ou em duplas.',
     regras:['Joga com 2 ou 4 pessoas sentadas nesta mesa. Com 4, as duplas são sorteadas.','Cada um recebe 3 cartas e joga uma por vez. Quem ganhar duas das três rodadas leva a mão.','Dá para pedir Truco, Seis, Nove e Doze para aumentar o valor da mão. O outro lado aceita, aumenta ou corre.','Vence quem fizer 12 pontos primeiro.']},
   imp:{nome:'Impostor',min:3,desc:'Todos recebem a mesma palavra, menos o impostor. Descubram quem é pela conversa.',
-    regras:['Cada um entra pelo próprio celular e alguém escolhe o tema.','Ao começar, todos veem a mesma palavra, menos o impostor, que só vê que é o impostor.','Em roda, cada um fala uma dica sobre a palavra, sem entregar demais.','O impostor tenta se passar por quem sabe. O grupo tenta descobrir quem é.','Quando decidirem, toquem em Revelar o impostor.']},
+    regras:['Cada um entra pelo próprio celular e alguém escolhe o tema.','Ao começar, todos veem a mesma palavra, menos o impostor, que só vê que é o impostor.','Em roda, cada um fala uma dica sobre a palavra, sem entregar demais.','O app sorteia quem começa e mostra de quem é a vez. Quem falou toca na setinha › para passar a vez.','Com a Dica para o impostor ligada, ele recebe uma palavra parecida para ajudar a disfarçar.','O impostor tenta se passar por quem sabe. O grupo tenta descobrir quem é.','Quando decidirem, toquem em Revelar o impostor.']},
   cid:{nome:'A Cidade Dorme',min:5,desc:'Papéis secretos com narração: de noite o assassino ataca, o anjo protege e o detetive investiga. De dia a cidade vota.',
     regras:['Cada um entra pelo próprio celular. O celular de quem começa vira o narrador e fala o jogo em voz alta.','No começo, o papel de cada um aparece por 10 segundos e some: cidadão, assassino, anjo ou detetive.','De noite todos fecham os olhos. O narrador chama um por vez: o assassino escolhe quem morre, o anjo escolhe quem protege e o detetive investiga uma pessoa.','De manhã o narrador conta o que aconteceu. A cidade conversa e cada um vota no celular em quem eliminar. A noite volta quando todos votam ou em 5 minutos.','A cidade vence se eliminar todos os assassinos. Os assassinos vencem se ficarem em número igual ou maior que os outros.','Quem morre ou é eliminado fica em silêncio até o fim.']}
 };
@@ -3507,6 +3783,16 @@ app.addEventListener('click',async ev=>{
   if(act==='cComecar'&&evn){cComecar(evn);return;}
   if(act==='cVer'){{const er=state.events.find(x=>x.id===state.room),gr=er&&cGame(er);if(gr)state.cidFn=gr.fn;}state.cidVer=!state.cidVer;clearTimeout(state.cidT);if(state.cidVer)state.cidT=setTimeout(()=>{state.cidVer=false;scheduleRender();},8000);render();return;}
   if(act==='cSel'){state.cidSel=d.m;render();return;}
+  if(act==='cReini'&&evn){
+    if(!d.ja){const k='cr_'+evn.id;if(!state.draft[k]){state.draft[k]=1;el.textContent='Toque de novo para reiniciar (papéis novos)';setTimeout(()=>{delete state.draft[k];},6000);return;}delete state.draft[k];}
+    cReiniciar(evn);return;
+  }
+  if(act==='jTirarAbre'){state.draft[d.k]=!state.draft[d.k];render();return;}
+  if(act==='jTirar'&&evn&&(d.jogo==='imp'||d.jogo==='cid')&&d.m){
+    const k='jt_'+d.jogo+'_'+d.m;
+    if(!state.draft[k]){state.draft[k]=1;el.textContent='Tirar '+iNome(d.m)+'? Toque de novo';setTimeout(()=>{delete state.draft[k];},6000);return;}
+    delete state.draft[k];jTirar(evn,d.jogo,d.u,d.m);return;
+  }
   if(['cConf','cDok','cBranco','cFechar','cVotar','cNova','cEncerrar','cHost'].includes(act)&&evn){
     const g=cGame(evn),me=myMember();if(!g||!me)return;
     const r=cSeg(g),vivo=(g.vivos||[]).includes(me.id),meu=r[me.id],sel=state.cidSel,souHost=g.host===state.uid,grava=dd=>cGrava(evn,dd).catch(()=>toast('Não consegui gravar. Confira a internet.'));
@@ -3532,6 +3818,21 @@ app.addEventListener('click',async ev=>{
   if(act==='iSair'&&evn){state.impVer=false;iSalvar(evn,{jog:{[state.uid]:null}},'Você saiu do jogo.');return;}
   if(act==='iTema'&&evn){if(!IMP_TEMAS[d.v]||(iGame(evn)||{}).status==='playing')return;iSalvar(evn,{tema:d.v});return;}
   if(act==='iComecar'&&evn){iComecar(evn);return;}
+  if(act==='iDica'&&evn){const g=iGame(evn)||{};if(g.status==='playing')return;iSalvar(evn,{dica:!g.dica});return;}
+  if(act==='iVolta'&&evn){const g=iGame(evn)||{};if(g.status!=='playing'||String(+g.vi||0)!==String(d.vi))return;const vz=iVez(g);if(!vz||vz.vi<1)return;iSalvar(evn,{vi:vz.vi-1});return;}
+  if(act==='iProx'&&evn){const g=iGame(evn)||{};if(g.status!=='playing'||String(+g.vi||0)!==String(d.vi))return;const vz=iVez(g);if(!vz)return;jFalar('Vez de '+iNome(vz.prox)+'.');iSalvar(evn,{vi:vz.vi+1});return;}
+  /* quem está sem celular vê a palavra no celular de outra pessoa, uma vez só por rodada */
+  if(act==='iEmpEsc'&&evn){const g=iGame(evn)||{},me=myMember(),rod=Array.isArray(g.rod)?g.rod:[],ja=Array.isArray(g.emp)?g.emp:[];
+    if(g.status!=='playing'||!me||!rod.includes(me.id)||d.m===me.id||!rod.includes(d.m))return;
+    if(ja.includes(d.m))return toast(iNome(d.m)+' já viu a palavra.');
+    clearTimeout(state.impT);state.impVer=false;delete state.draft['mais_'+evn.id];delete state.draft['emp_'+evn.id];
+    state.impEmp={e:evn.id,mid:d.m,n:g.n,ver:false};render();window.scrollTo(0,0);return;}
+  if(act==='iEmpVer'&&evn){const g=iGame(evn)||{},p=state.impEmp,ja=Array.isArray(g.emp)?g.emp:[];
+    if(!p||p.e!==evn.id||g.status!=='playing'||p.n!==g.n){state.impEmp=null;render();return;}
+    if(ja.includes(p.mid)){state.impEmp=null;toast(iNome(p.mid)+' já viu a palavra.');render();return;}
+    p.ver=true;clearTimeout(state.impEmpT);state.impEmpT=setTimeout(()=>{if(state.impEmp&&state.impEmp.ver){state.impEmp=null;scheduleRender();}},12000);
+    iSalvar(evn,{emp:ja.concat(p.mid)});return;}
+  if(act==='iEmpFim'){const p=state.impEmp;clearTimeout(state.impEmpT);state.impEmp=null;render();if(p&&p.ver)toast('Pronto. Pode devolver o celular.');return;}
   if(act==='iVer'){state.impVer=!state.impVer;clearTimeout(state.impT);if(state.impVer)state.impT=setTimeout(()=>{state.impVer=false;scheduleRender();},7000);render();return;}
   if(act==='iRevelar'&&evn){if(!state.draft['ir_'+evn.id]){state.draft['ir_'+evn.id]=1;el.textContent='Toque de novo para revelar';return;}delete state.draft['ir_'+evn.id];state.impVer=false;iSalvar(evn,{status:'revealed'});return;}
   if(act==='reactToggle'){state.reactOpen=!state.reactOpen;render();return;}
@@ -3890,6 +4191,13 @@ async function checkVer(){
 checkVer();setInterval(checkVer,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});
 boot();
 })();
+
+/* arrastar o cartao da vez para o lado (como as setinhas): esquerda passa a vez, direita volta */
+(function(){let x0=null,y0=0,alvo=null;
+document.addEventListener('touchstart',ev=>{const c=ev.target.closest&&ev.target.closest('.jvez:not(.jmini)');if(!c){x0=null;return;}alvo=c;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',ev=>{if(x0==null||!alvo)return;const t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;const c=alvo;x0=null;alvo=null;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ const b=c.querySelector('.jseta[data-act="'+(dx<0?'iProx':'iVolta')+'"]');if(b&&!b.disabled){try{navigator.vibrate&&navigator.vibrate(18);}catch(_){}c.classList.add('jbate');b.click();}},{passive:true});})();
 </script>
 </body>
 </html>
