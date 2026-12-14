@@ -1907,6 +1907,7 @@ function convites(){
   for(const e of state.events){
     if(getStatus(e)!=='aberto')continue;
     if(!isOnline(e)&&!isLeader(e)&&!adm()&&!state.checkins[e.id+'_'+me.id])out.push({tipo:'ini',e,key:'ini_'+e.id});
+    if(!isOnline(e)&&isLeader(e))out.push({tipo:'lid',e,key:'lid_'+e.id});
     if(canManage(e)&&!isOnline(e)){const ps=chegPedidos(e);if(ps.length)out.push({tipo:'cheg',e,ps,key:'cheg_'+e.id+'_'+ps.join(',')});}
     if(dentroJogo||!iPode(e))continue;
     for(const k of (isOnline(e)?F_MESA:F_ORDEM).concat(F_CONV)){
@@ -1930,7 +1931,9 @@ function convHTML(){
     try{if(navigator.vibrate)navigator.vibrate(120);}catch(x){}
   }
   if(!cs.length)return '';
-  return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='ini'
+  return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='lid'
+    ?'<div class="conv"><span class="convic" aria-hidden="true">📣</span><div class="grow"><b>Seu evento começou</b><span class="small">'+esc(c.e.title)+' · toque para mostrar o QR</span></div><button class="btn primary" data-act="qrMostrar" data-e="'+esc(c.e.id)+'">Mostrar QR</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
+    :c.tipo==='ini'
     ?'<div class="conv"><span class="convic" aria-hidden="true">📣</span><div class="grow"><b>O evento começou</b><span class="small">'+esc(c.e.title)+' · toque para validar a sua presença</span></div><button class="btn primary" data-act="qrLer" data-e="'+esc(c.e.id)+'">Validar</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
     :c.tipo==='cheg'
     ?'<div class="conv"><span class="convic" aria-hidden="true">🙋</span><div class="grow"><b>'+(c.ps.length===1?'1 pessoa pediu presença':c.ps.length+' pessoas pediram presença')+'</b><span class="small">'+esc(nomesLista(c.ps.map(m=>fM(m).name)))+' · '+esc(c.e.title)+'</span></div><button class="btn primary" data-act="chegVer" data-e="'+esc(c.e.id)+'">Ver</button></div>'
@@ -1938,6 +1941,18 @@ function convHTML(){
   ).join('')+'</div>';
 }
 /* leitor de QR code dentro do app: assim ninguém precisa sair para a câmera do celular nem digitar o código */
+/* QR do líder em tela cheia, com a tela sem apagar, para a turma apontar a câmera */
+let qrWake=null;
+async function qrMostrar(eid){
+  const e=state.events.find(x=>x.id===eid);if(!e||!window.QRCode)return toast('Não consegui mostrar o QR agora.');
+  const link=(state.rules.appLink||(location.origin+location.pathname)).replace(/#.*$/,'');
+  const ov=document.createElement('div');ov.className='qrov';
+  ov.innerHTML='<b style="font-size:18px">'+esc(e.title||'Evento')+'</b><div class="qrwrap"><div id="qrgrande"></div></div><div class="codebox">'+esc(e.code||'')+'</div><span class="small" style="opacity:.8">A turma aponta a câmera do app para este QR.</span><button class="btn">Fechar</button>';
+  document.body.appendChild(ov);
+  try{new QRCode(ov.querySelector('#qrgrande'),{text:link+'#v-'+e.id+'-'+(e.code||''),width:260,height:260,correctLevel:QRCode.CorrectLevel.M});}catch(x){}
+  try{if(navigator.wakeLock)qrWake=await navigator.wakeLock.request('screen');}catch(x){}
+  ov.querySelector('button').onclick=()=>{try{if(qrWake)qrWake.release();}catch(x){}qrWake=null;ov.remove();};
+}
 let qrStream=null;
 async function qrLer(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Este celular não deixa abrir a câmera aqui. Toque em Cheguei ou digite o código.');
@@ -3764,6 +3779,42 @@ function lembretesSync(){
     if(mudou){try{localStorage.setItem('lemb_'+state.uid,JSON.stringify(feito));}catch(e){}}
   },5000);
 }
+/* aviso na hora do início, só para o próprio aparelho: o app de cada um deixa na fila um aviso marcado para o horário do evento.
+   Sai sozinho pelo robô de avisos. Se a pessoa disser "Não vou", ou se o evento mudar ou for apagado, o app tira da fila.
+   Quando a pessoa valida a presença, a notificação que já chegou na tela é fechada. */
+let iniT=null;
+function inicioSync(){
+  clearTimeout(iniT);
+  iniT=setTimeout(async()=>{
+    const me=myMember();
+    if(!db||!state.uid||!me||adm())return;
+    let feito={};try{feito=JSON.parse(localStorage.getItem('ini_'+state.uid)||'{}')||{};}catch(e){}
+    let mudou=false;
+    const ids=new Set(state.events.map(e=>e.id));
+    for(const e of state.events){
+      if(isOnline(e))continue;
+      const id='i_'+e.id+'_'+state.uid,em=evTime(e),lider=isLeader(e);
+      const ch=e.date+'T'+(e.time||'')+'|'+(e.title||'')+'|'+(lider?'L':'P');
+      const nao=(((state.avatars[state.uid]||{}).rsvp||{})[e.id])==='nao';
+      const valido=!!state.checkins[e.id+'_'+me.id];
+      if(valido){
+        try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)(await r.getNotifications({tag:id})).forEach(n=>n.close());}}catch(x){}
+      }
+      if(nao||valido||!(em>Date.now())){
+        if(feito[e.id]&&em>Date.now()){try{await db.doc('outbox/'+id).delete();}catch(x){}}
+        if(feito[e.id]&&(nao||valido||em<=Date.now())){delete feito[e.id];mudou=true;}
+        continue;
+      }
+      if(feito[e.id]===ch)continue;
+      const ref=db.doc('outbox/'+id);
+      try{await ref.delete();}catch(x){}
+      const corpo=String(e.title||'Evento').slice(0,60)+(lider?': toque para mostrar o QR.':': toque para validar a sua presença.');
+      try{await ref.set({uid:state.uid,para:[me.id],titulo:lider?'Seu evento começou':'O evento começou',corpo,eventId:e.id,quando:'',em,teste:true,at:Date.now()});feito[e.id]=ch;mudou=true;}catch(x){}
+    }
+    for(const k of Object.keys(feito)){if(!ids.has(k)){try{await db.doc('outbox/i_'+k+'_'+state.uid).delete();}catch(x){}delete feito[k];mudou=true;}}
+    if(mudou){try{localStorage.setItem('ini_'+state.uid,JSON.stringify(feito));}catch(e){}}
+  },4000);
+}
 /* antes do login, no celular: convida a instalar o app na tela inicial (assim o login fica guardado); dá para pular */
 let instalarEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEv=e;if(state.needLogin)scheduleRender();});
@@ -4380,6 +4431,7 @@ app.addEventListener('click',async ev=>{
       if(c&&!c.fora){state.checkins[k]={...c,fora:true,table:null,call:false,rtc:{}};db.doc('checkins/'+k).update({fora:true,table:null,call:false,rtc:{}}).catch(()=>{});setTimeout(ligFecha,400);setTimeout(ligFecha,16000);}}state.tab=er&&isOnline(er)?'chat':'eventos';if(state.tab==='chat'){state.chamada=false;setTimeout(chatFim,80);}}state.jogoP=null;state.room=null;state.reactOpen=false;state.painel=0;render();return;}
   /* presença sem código: ler o QR aqui dentro ou pedir ao líder */
   if(act==='qrLer'){qrLer();return;}
+  if(act==='qrMostrar'&&evn){qrMostrar(evn.id);return;}
   if(act==='cheg'&&evn){
     const me=myMember();if(!me||readOnly())return;
     if(getStatus(evn)!=='aberto')return toast('A presença deste evento não está aberta.');
@@ -4767,13 +4819,13 @@ async function refreshProfiles(){
 }
 function subscribe(){
   sub('members',db.collection('members'),s=>{const all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(b.name));state.members=all.filter(m=>!m.guestOf);state.guests=all.filter(m=>m.guestOf);});
-  sub('events',db.collection('events'),s=>{state.events=s.docs.map(d=>({id:d.id,...d.data()}));lembretesSync();});
+  sub('events',db.collection('events'),s=>{state.events=s.docs.map(d=>({id:d.id,...d.data()}));lembretesSync();inicioSync();});
   sub('ctl',db.collection('ctl'),s=>{state.ctl=toMap(s);});
-  sub('checkins',db.collection('checkins'),s=>{state.checkins=toMap(s);trackReacts();});
+  sub('checkins',db.collection('checkins'),s=>{state.checkins=toMap(s);trackReacts();inicioSync();});
   sub('justifs',db.collection('justifs'),s=>{state.justifs=toMap(s);});
   sub('claims',db.collection('claims'),s=>{state.claims=toMap(s);refreshProfiles();});
   sub('approvals',db.collection('approvals'),s=>{state.approvals=toMap(s);const a=state.approvals[state.uid];if(state.err&&a&&a.status==='aprovado')location.reload();});
-  sub('avatars',db.collection('avatars'),s=>{state.avatars=toMap(s);nivSync();});
+  sub('avatars',db.collection('avatars'),s=>{state.avatars=toMap(s);nivSync();inicioSync();});
   db.collection('chat').onSnapshot(sn=>{state.chat=toMap(sn);state.chatErr=false;chatLimpa();if(!chatPinta(true))scheduleRender();},()=>{state.chatErr=true;scheduleRender();});
   db.collection('convites').onSnapshot(s=>{state.convites=toMap(s);stSync();scheduleRender();},()=>{});
   ['splits','posts','polls'].forEach(c=>db.collection(c).onSnapshot(s=>{state.feats[c]=toMap(s);state.featErr=false;if(c==='polls')stSync();scheduleRender();},()=>{state.featErr=true;scheduleRender();}));
