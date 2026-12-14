@@ -2703,7 +2703,7 @@ function desRodada(e,k,g,x){
     const pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
     if(eu)h+='<button class="btn primary" data-act="fDesPronto"'+attr+'>'+(pr[eu]===true?'Pronto ✓ (toque para desfazer)':'Estou pronto')+'</button>';
     h+='<div class="avrow" style="gap:6px;justify-content:center">'+fones.map(m=>'<span class="chip'+(pr[m]===true?' ok':'')+'">'+(pr[m]===true?'✓ ':'')+esc(iNome(m))+'</span>').join('')+'</div><div class="small muted" style="text-align:center">O próximo desenho começa quando todos estiverem prontos.</div>';
-    return h+x.denovo('Começar já o próximo desenho').replace('btn primary','tfim');
+    return h+x.denovo('Começar já o próximo desenho').replace('btn primary','tfim')+mais('');
   }
   const de=desEl(e,g),T=(g.dur||90)*1000,rest=Math.max(0,Math.ceil((T-de)/1000)),mostra=(Array.isArray(g.rv)?g.rv:[]).slice(0,desDica(g,de)),nl=desLetras(p).length;
   let h='<div class="row between"><span class="small muted">✏️ '+(sou?'<b>Você desenha</b>':'<b>'+nome+'</b> desenha')+'</span><span class="chip warn'+(rest<=10?' bad':'')+'" id="desRel">'+rest+' s</span></div>';
@@ -4648,7 +4648,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214104306';
+const VER='20261214105319';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
