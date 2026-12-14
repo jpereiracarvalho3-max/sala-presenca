@@ -174,7 +174,7 @@ body:has(.room.grande){padding-top:max(8px,env(safe-area-inset-top,0px));padding
 .conv .convic{font-size:26px;line-height:1;flex:none}
 .conv .grow{min-width:0;display:flex;flex-direction:column}
 .conv .grow b{font-size:15px}
-.conv .grow .small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv .grow .small{color:var(--muted);overflow-wrap:anywhere}
 .conv .btn{flex:none;white-space:nowrap}
 .conv .ticon{flex:none;width:30px;height:30px;font-size:13px}
 @keyframes convIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -1906,6 +1906,7 @@ function convites(){
   const out=[],agora=Date.now(),dentroJogo=!!(state.jogoP&&state.jogoQual);
   for(const e of state.events){
     if(getStatus(e)!=='aberto')continue;
+    if(!isOnline(e)&&!isLeader(e)&&!adm()&&!state.checkins[e.id+'_'+me.id])out.push({tipo:'ini',e,key:'ini_'+e.id});
     if(canManage(e)&&!isOnline(e)){const ps=chegPedidos(e);if(ps.length)out.push({tipo:'cheg',e,ps,key:'cheg_'+e.id+'_'+ps.join(',')});}
     if(dentroJogo||!iPode(e))continue;
     for(const k of (isOnline(e)?F_MESA:F_ORDEM).concat(F_CONV)){
@@ -1929,7 +1930,9 @@ function convHTML(){
     try{if(navigator.vibrate)navigator.vibrate(120);}catch(x){}
   }
   if(!cs.length)return '';
-  return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='cheg'
+  return '<div class="convs">'+cs.slice(0,3).map(c=>c.tipo==='ini'
+    ?'<div class="conv"><span class="convic" aria-hidden="true">📣</span><div class="grow"><b>O evento começou</b><span class="small">'+esc(c.e.title)+' · toque para validar a sua presença</span></div><button class="btn primary" data-act="qrLer" data-e="'+esc(c.e.id)+'">Validar</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
+    :c.tipo==='cheg'
     ?'<div class="conv"><span class="convic" aria-hidden="true">🙋</span><div class="grow"><b>'+(c.ps.length===1?'1 pessoa pediu presença':c.ps.length+' pessoas pediram presença')+'</b><span class="small">'+esc(nomesLista(c.ps.map(m=>fM(m).name)))+' · '+esc(c.e.title)+'</span></div><button class="btn primary" data-act="chegVer" data-e="'+esc(c.e.id)+'">Ver</button></div>'
     :'<div class="conv"><span class="convic" aria-hidden="true">'+(J_IC[c.k]||'🎮')+'</span><div class="grow"><b>'+esc(F_JOGOS[c.k].nome)+' vai começar</b><span class="small">'+esc(nomesLista(c.quem))+' '+(c.quem.length===1?'está':'estão')+' na mesa</span></div><button class="btn primary" data-act="convEntrar" data-e="'+esc(c.e.id)+'" data-v="'+esc(c.v)+'">Entrar</button><button class="ticon" data-act="convFora" data-k="'+esc(c.key)+'" aria-label="Agora não">✕</button></div>'
   ).join('')+'</div>';
@@ -3883,7 +3886,7 @@ function eventosHTML(){
       const num=/^\d+$/.test(e.code||''),tam=(e.code||'').length||6;
       codeBox='<div class="entrar3"><button class="btn primary" data-act="qrLer" data-e="'+esc(e.id)+'">📷 Ler o QR</button><button class="btn'+(pedi&&!recusou?' good':'')+'" data-act="cheg" data-e="'+esc(e.id)+'">'+(pedi&&!recusou?'✓ Pedido enviado':'🙋 Cheguei')+'</button></div>'+
         '<div class="small muted">'+(recusou?'O líder não confirmou o seu pedido. Fale com ele ou peça de novo.':pedi?'Aguarde: o líder confirma no celular dele.':'Ler o QR: aponte para o celular do líder. Cheguei: o líder confirma pelo celular dele.')+'</div>'+
-        '<div class="row" style="flex-wrap:nowrap"><input id="code_'+esc(e.id)+'" class="grow" inputmode="'+(num?'numeric':'latin')+'"'+(num?' pattern="[0-9]*"':' autocapitalize="characters"')+' autocomplete="off" maxlength="'+tam+'" placeholder="Ou digite o código ('+tam+(num?' números':' letras')+')" value="'+esc(val('code_'+e.id))+'"><button class="btn" style="flex:none" data-act="validate" data-e="'+esc(e.id)+'">OK</button></div>';
+        '<div class="row" style="flex-wrap:nowrap"><input id="code_'+esc(e.id)+'" class="grow" inputmode="'+(num?'numeric':'latin')+'"'+(num?' pattern="[0-9]*"':' autocapitalize="characters"')+' autocomplete="off" maxlength="'+tam+'" placeholder="Ou digite: '+tam+(num?' números':' letras')+'" value="'+esc(val('code_'+e.id))+'"><button class="btn" style="flex:none" data-act="validate" data-e="'+esc(e.id)+'">OK</button></div>';
     }
     const dt=new Date(e.date+'T12:00:00'),falta=evTime(e)-Date.now();
     const quando=st==='agendado'&&falta>0?(falta>=864e5?'Faltam '+Math.floor(falta/864e5)+(Math.floor(falta/864e5)===1?' dia':' dias'):(falta>=36e5?'Começa em '+Math.floor(falta/36e5)+' h':'Começa em '+Math.max(1,Math.ceil(falta/6e4))+' min')):'';
