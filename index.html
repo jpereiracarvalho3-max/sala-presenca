@@ -552,7 +552,22 @@ button.fas{cursor:pointer}
 .pp{background:radial-gradient(circle at 35% 30%,#555,#16181d)}
 .damg i.dama{box-shadow:0 0 0 3px var(--accent),0 2px 3px rgba(0,0,0,.5)}
 .desc{width:100%;aspect-ratio:4/3;background:#fff;border-radius:12px;border:2px solid var(--line);display:block}
-.desc.meu{touch-action:none;cursor:crosshair;border-color:var(--accent)}
+.desc.meu{touch-action:none;cursor:crosshair;border-color:var(--accent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.despal{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5px;font-family:var(--font-head);font-size:26px;font-weight:700;padding:4px 0;line-height:1.1}
+.despal span{min-width:16px;text-align:center}
+.despal .desesp{width:14px}
+.despal small{flex-basis:100%;text-align:center;font-size:12px;color:var(--muted);font-family:inherit;font-weight:400}
+.desfer{display:flex;flex-direction:column;gap:8px}
+.descores{display:flex;justify-content:space-between;gap:5px}
+.descor{flex:1;aspect-ratio:1;max-width:36px;min-width:0;padding:0;border-radius:50%;border:2px solid var(--line);cursor:pointer;touch-action:manipulation}
+.descor[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px var(--accent)}
+.desbts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.destam{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;touch-action:manipulation}
+.destam i{display:block;border-radius:50%;background:var(--ink)}
+.destam[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.desesc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;text-align:center}
+.deschutes{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.btn.desop{min-height:54px;font-size:20px}
 .pkmesa{border-radius:60px;background:radial-gradient(ellipse at center,#1f7a4d,#12492f);border:6px solid #3d2511;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .pkpote{color:#eaffef;font-size:14px}
 .pkminha{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -1976,8 +1991,8 @@ const F_JOGOS={
     regras:['Só para 2 pessoas. O resto da mesa assiste.','Cada um posiciona a frota: toque em Embaralhar até gostar e depois em Pronto.','Na sua vez, toque em uma casa do mar do adversário para atirar. Acertou, joga de novo.','Quem afundar todos os navios do outro vence. Quem perdeu, bebe.']},
   dam:{nome:'Damas',min:2,max:2,desc:'Para duas pessoas. Capture todas as peças do adversário.',
     regras:['Só para 2 pessoas. O resto da mesa assiste.','Toque na sua peça e depois na casa de destino. As peças andam na diagonal, para frente.','Para capturar, pule a peça do adversário. A captura é obrigatória e pode ser em sequência. A peça comum também captura para trás.','Chegando na última fileira, a peça vira dama e anda quantas casas quiser na diagonal.','Vence quem capturar todas as peças do outro ou deixá-lo sem jogada. Quem perdeu, bebe.']},
-  des:{nome:'Desenhar e adivinhar',min:2,desc:'Um desenha com o dedo e os outros tentam adivinhar a palavra antes de o tempo acabar.',
-    regras:['Em cada rodada uma pessoa é a desenhista e recebe uma palavra secreta.','Ela desenha com o dedo na tela, sem escrever letras nem números.','Os outros digitam os palpites. O tempo é de 90 segundos.','Quem acertar primeiro ganha 1 ponto, e o desenhista também.','Se ninguém acertar, o desenhista bebe. A vez de desenhar vai passando pela mesa.']},
+  des:{nome:'Desenha e adivinha',min:2,desc:'Um desenha no celular e o desenho aparece ao vivo no celular de todos. Quem adivinhar primeiro ganha mais pontos.',
+    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher o tema das palavras, o tempo e se tem dicas.','A vez de desenhar passa pela mesa. Quem desenha escolhe 1 de 3 palavras secretas (dá para trocar as 3 uma vez).','Desenhe com o dedo, com cores, espessuras, borracha e desfazer. Não vale escrever letras nem números.','O desenho aparece ao vivo no celular dos outros. Chute digitando no seu celular ou fale em voz alta: quem desenha toca no nome de quem acertou falando.','Dicas: aparecem os tracinhos com o número de letras. Na metade do tempo aparece a primeira letra e, perto do fim, mais uma.','Pontos: o 1º a acertar ganha 10, o 2º 8, o 3º 6 e os outros 5. Quem desenha ganha 3 por pessoa que acertou (até 10).','A rodada acaba quando todos acertam ou o tempo acaba. Ninguém acertou, ou quem desenha pulou a vez: quem desenhou bebe.']},
   tru:{nome:'Truco mineiro',min:2,desc:'O truco do app, no mano a mano ou em duplas.',
     regras:['Joga com 2 ou 4 pessoas sentadas nesta mesa. Com 4, as duplas são sorteadas.','Cada um recebe 3 cartas e joga uma por vez. Quem ganhar duas das três rodadas leva a mão.','Dá para pedir Truco, Seis, Nove e Doze para aumentar o valor da mão. O outro lado aceita, aumenta ou corre.','Vence quem fizer 12 pontos primeiro.']},
   imp:{nome:'Impostor',min:3,desc:'Todos recebem a mesma palavra, menos o impostor. Descubram quem é pela conversa.',
@@ -1989,7 +2004,7 @@ const F_JOGOS={
 };
 const F_ORDEM=['cav','rol','vod','bom','car','sin','pro','mai','che'];
 /* jogos de conversa da base dos jogos de shot: valem na sala presencial e na chamada online */
-const F_CONV=['sto'];
+const F_CONV=['sto','des'];
 /* pré-requisito de cada jogo, mostrado no menu e na entrada: quantas pessoas e quantos celulares */
 const fReq=k=>{const J=F_JOGOS[k];return !J.um?'Um celular por pessoa':J.lim?'Até 2 pessoas por celular':'Todos em um celular só';};
 const fReqHTML=(k,e)=>{const on=!!(e&&isOnline(e)),J=F_JOGOS[k];return '<div class="avrow" style="gap:6px;margin:4px 0 2px"><span class="chip">'+(J.max?(J.max===J.min?J.min+' pessoas':'De '+J.min+' a '+J.max+' pessoas'):J.min+'+ pessoas')+'</span><span class="chip'+(on||F_JOGOS[k].um?' info':' warn')+'">'+(on?(k==='tru'?'2 ou 4 nesta mesa':'Só quem está nesta mesa'):fReq(k))+'</span></div>';};
@@ -2054,6 +2069,7 @@ function fNovaRodada(e,k,g,rod){
   if(k==='che'){const l=rod.filter(m=>m!==g.chefe);d.chefe=fSorteia(l.length?l:rod);d.regra=-1;}
   if(k==='sto'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=STO_LETRAS.filter(c=>!us.includes(c));if(!l.length)l=STO_LETRAS;
     d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
+  if(k==='des')Object.assign(d,desNova(g,rod));
   if(F_MESA.includes(k))Object.assign(d,gNovaRodada(e,k,g,rod));
   return d;
 }
@@ -2087,6 +2103,7 @@ function fScreen(e,k){
     const cheia=!!J.max&&jog.length>=J.max;
     if(k==='lud'&&dentro)h+='<div class="seg2"><button data-act="fNp" data-v="4"'+attr+' aria-pressed="'+(g.np!==2)+'">4 peões (clássico)</button><button data-act="fNp" data-v="2"'+attr+' aria-pressed="'+(g.np===2)+'">2 peões (rápido)</button></div>';
     if(k==='sto'&&dentro)h+=stoLobbyHTML(e,g,attr);
+    if(k==='des'&&dentro)h+=desLobbyHTML(e,g,attr);
     if(!dentro&&cheia)h+='<div class="empty">A mesa deste jogo está cheia. Você pode assistir quando começar.</div>';
     else if(!dentro)h+='<button class="btn primary" data-act="fEntrar"'+attr+'>Sentar na mesa</button>'+(J.um&&!isOnline(e)?'<div class="small muted" style="text-align:center">Está sem celular? Peça para alguém que já sentou tocar em + Pessoa e colocar você no celular dela.</div>':'');
     else if(J.um){
@@ -2100,6 +2117,7 @@ function fScreen(e,k){
   const rod=(Array.isArray(g.rod)?g.rod:[]),L=fRel(e,k,g),el=Date.now()-L.t,et=fEtapa(k,g,el);L.est=et;
   const denovo=t=>(dentro?'<button class="btn primary" data-act="fStart"'+attr+'>'+t+'</button>':'')+'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>';
   if(k==='sto')return h+stoRodada(e,k,g,{rod,me,dentro,attr,denovo})+'</div>';
+  if(k==='des')return h+desRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(F_MESA.includes(k))return h+gRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(k==='cav'){
     const ordem=g.ordem||rod;
@@ -2220,6 +2238,7 @@ function fTick(){
     if((todos||el>=(g.esp||0)+5000)&&!L.mandou&&!L.velho&&(g.host===state.uid||el>=(g.esp||0)+8000)){L.mandou=true;fUp(e,k,{fim:true});}
   }
   if(k==='sto')stoTick(e,k,g,L);
+  if(k==='des')desTick(e,k,g,L,el);
   if(F_MESA.includes(k))gTick(e,k,g,L,el);
   const et=fEtapa(k,g,el);if(et!==L.est){L.est=et;scheduleRender();}
 }
@@ -2245,6 +2264,8 @@ function fAcao(act,d,evn){
     fSet(evn,k,{conv:{[d.m]:state.uid}});return;
   }
   if(k==='sto'&&/^fSto/.test(act)){stoAcao(act,d,evn,k,g,me,rod);return;}
+  if(k==='des'&&/^fDes/.test(act)){desAcao(act,d,evn,k,g,me,rod);return;}
+  if(act==='fTira'){fTira(evn,k,g,d.m);return;}
   if(act==='fLobby'){fUp(evn,k,{st:'lobby'});return;}
   if(act==='fStart'){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
@@ -2326,7 +2347,7 @@ function stoLobbyHTML(e,g,attr){
 }
 function stoRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,cs=stoCats(g),eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',resp=g.resp||{};
-  const sair=x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'';
+  const sair=jPodeTirar(e,x.dentro)?jMais(e,fTiraHTML(e,k,g,rod)+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'')):'';
   let h='<div class="stoletra"><span class="small muted">Letra</span><b>'+esc(g.letra||'?')+'</b></div>';
   if(fase==='esc'){
     if(+g.tempo>0)h+='<div class="row between"><span class="small muted">Tempo</span><span class="chip warn" id="stoRel">'+Math.floor(g.tempo/60)+':00</span></div>';
@@ -2389,12 +2410,264 @@ function stoAcao(act,d,evn,k,g,me,rod){
       const r=Array.isArray(G.rod)?G.rod:[],c=stoConta(G,r),tot={...(G.pts||{})};r.forEach(m=>{tot[m]=(tot[m]||0)+c.pts[m];});t.update(ref,{fase:'res',rp:c.pts,pts:tot});
     }).catch(()=>toast('Não consegui gravar. Confira a internet.'));return;}
 }
+/* tirar do jogo quem foi embora (jogos da base dos jogos de shot: Stop e Desenha e adivinha) */
+function fTiraHTML(e,k,g,rod){
+  const kk='ftira_'+k+'_'+e.id;
+  if(!rod.length)return '';
+  if(!state.draft[kk])return '<button class="tfim" data-act="jTirarAbre" data-k="'+kk+'">Tirar quem saiu</button>';
+  return '<div class="item"><span class="small muted">Toque em quem foi embora (toque duas vezes para confirmar).</span><div class="avrow">'+rod.map(m=>'<button class="chip" data-act="fTira" data-e="'+esc(e.id)+'" data-k="'+k+'" data-m="'+esc(m)+'">'+esc(iNome(m))+' <span aria-hidden="true">✕</span></button>').join('')+'</div><button class="tfim" data-act="jTirarAbre" data-k="'+kk+'">Fechar</button></div>';
+}
+function fTira(evn,k,g,m){
+  if(!m||!jPodeTirar(evn,!!(g.jog&&g.jog[state.uid])))return;
+  const kk='ft_'+k+'_'+m;
+  if(!state.draft[kk]){state.draft[kk]=1;toast('Toque de novo para tirar '+iNome(m)+' do jogo.');setTimeout(()=>{delete state.draft[kk];},6000);return;}
+  delete state.draft[kk];
+  const uid=Object.keys(g.jog||{}).find(u=>g.jog[u]===m),dd={};
+  if(uid)dd.jog={[uid]:null};if(fConv(g)[m])dd.conv={[m]:null};
+  if(g.st==='jogo'){
+    const rod=(Array.isArray(g.rod)?g.rod:[]).filter(x=>x!==m);dd.rod=rod;
+    if(k==='des'&&(g.fase==='esc'||g.fase==='des')){
+      if(m===g.des)Object.assign(dd,desFimDados(g,'saiu',rod));
+      else if(g.fase==='des'){const ac=(Array.isArray(g.ac)?g.ac:[]).filter(x=>x!==m);dd.ac=ac;
+        if(ac.length&&rod.filter(x=>x!==g.des).every(x=>ac.includes(x)))Object.assign(dd,desFimDados({...g,ac},'todos',rod));}
+    }
+  }
+  fSet(evn,k,dd);toast(iNome(m)+' saiu do jogo.');
+}
+
+/* ===================== DESENHA E ADIVINHA (presencial e na chamada) =====================
+   Usa a base dos jogos de shot (games/{evento}_fdes), como o Stop. Modelo do Gartic e do skribbl.io, adaptado para a roda:
+   a vez de desenhar passa pela mesa; quem desenha escolhe 1 de 3 palavras (pode trocar as 3 uma vez; seg guarda as opções
+   e depois a palavra, embaralhadas como no Impostor). O traço vai ao vivo para os outros (cur, a cada meio segundo) e fica
+   gravado em tr quando o dedo levanta ("cor|espessura|x,y;x,y", de 0 a 1000). Os outros chutam no celular (transação:
+   ac guarda a ordem de quem acertou) ou falam em voz alta, e quem desenha toca no nome de quem acertou.
+   Dicas: tracinhos com o número de letras; na metade do tempo aparece a primeira letra e com 3/4 do tempo mais uma.
+   Pontos: 1º 10, 2º 8, 3º 6, depois 5; quem desenha ganha 3 por acerto (até 10). Ninguém acertou ou pulou: quem desenhou bebe. */
+const DES_TEMAS={tudo:'Tudo misturado',bichos:'Bichos',comida:'Comida e bebida',coisas:'Objetos',lugares:'Lugares',acoes:'Ações',role:'Rolê e festa',prof:'Profissões',dificil:'Difícil'};
+const DES_PAL={
+  bichos:['cachorro','gato','galinha','vaca','cavalo','porco','cobra','aranha','borboleta','tartaruga','elefante','girafa','macaco','tubarão','baleia','caranguejo','coruja','pinguim','polvo','sapo','leão','zebra','jacaré','abelha','formiga','minhoca','caracol','pato','rato','coelho','camelo','canguru','morcego','peixe','papagaio','joaninha','dinossauro','urso','porco-espinho','girino','flamingo','pavão','tatu','capivara'],
+  comida:['pizza','hambúrguer','cachorro-quente','pipoca','sorvete','bolo','brigadeiro','pastel','coxinha','banana','maçã','abacaxi','melancia','uva','cenoura','ovo frito','queijo','pão','sushi','espaguete','churrasco','café','cerveja','vinho','refrigerante','água de coco','milho','pimenta','cebola','morango','limão','chocolate','panqueca','açaí','tapioca','picolé','pão de queijo','batata frita','pirulito','algodão-doce'],
+  coisas:['casa','carro','avião','barco','bicicleta','guitarra','violão','copo','garrafa','chapéu','óculos','relógio','celular','televisão','cadeira','cama','chave','porta','janela','escada','guarda-chuva','vela','tesoura','martelo','escova de dentes','sapato','meia','mochila','livro','lápis','lâmpada','ventilador','geladeira','controle remoto','fone de ouvido','mala','balão','pipa','câmera','microfone','travesseiro','vassoura','cadeado','âncora','foguete','robô','coroa','espada','skate','patins'],
+  lugares:['praia','montanha','ponte','igreja','hospital','escola','cinema','piscina','fazenda','estádio','aeroporto','farmácia','padaria','academia','shopping','castelo','ilha','deserto','vulcão','cachoeira','floresta','parque','rodoviária','posto de gasolina','supermercado','circo','prisão','zoológico','farol','biblioteca'],
+  acoes:['dormir','correr','nadar','dançar','cantar','chorar','rir','pular','pescar','cozinhar','dirigir','voar','ler','tomar banho','escovar os dentes','beijar','abraçar','espirrar','bocejar','chutar','surfar','andar de skate','tirar selfie','jogar bola','pintar','sonhar','roncar','pedalar','malhar','plantar','empinar pipa','fazer xixi','tropeçar','acenar'],
+  role:['churrasqueira','caipirinha','ressaca','boteco','karaokê','balada','DJ','fogos de artifício','bolo de aniversário','chapéu de festa','sinuca','truco','dominó','cooler','gelo','open bar','pulseira','fila','camarote','sertanejo','rodeio','carnaval','confete','máscara','fantasia','bexiga','garçom','pix','brinde','show','palco','ingresso','Uber','vômito','beer pong','narguilé'],
+  prof:['médico','bombeiro','policial','professor','cozinheiro','dentista','pintor','astronauta','piloto','motorista','palhaço','mágico','pedreiro','jardineiro','pescador','padeiro','enfermeiro','cirurgião','juiz','cantor','jogador de futebol','fotógrafo','barbeiro','carteiro','salva-vidas','mecânico','fazendeiro','veterinário','pirata','detetive'],
+  dificil:['buraco negro','gravidade','eco','saudade','internet','wi-fi','sombra','eclipse','arco-íris','terremoto','tsunami','furacão','fotossíntese','preguiça','ciúme','sonho','pesadelo','alergia','febre','raio-x','DNA','ímã','labirinto','miragem','holograma','réveillon','déjà vu','inflação','fuso horário','gêmeos','espelho','reciclagem']
+};
+const DES_TEMPOS=[60,90,120];
+/* cores do lápis; a última é a borracha (o fundo é branco) */
+const DES_COR=['#16181d','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#8d6e63','#f48fb1','#ffffff'],DES_BORRACHA=9;
+/* espessuras: 0 a 2 do lápis, 3 a 5 da borracha */
+const DES_TAM=[4,9,20,12,26,54];
+const DES_ESC_MS=25000,DES_PTS=[10,8,6];
+const desNorm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const desLista=t=>[...new Set(t!=='tudo'&&DES_PAL[t]?DES_PAL[t]:Object.keys(DES_PAL).filter(x=>x!=='dificil').reduce((a,x)=>a.concat(DES_PAL[x]),[]))];
+function desOpcoes(g,fora){
+  fora=fora||[];const l0=desLista(g.tema),us=(Array.isArray(g.usadas)?g.usadas:[]).concat(fora);
+  let l=l0.filter(p=>!us.includes(p));if(l.length<3)l=l0.filter(p=>!fora.includes(p));if(l.length<3)l=l0;
+  return fEmbaralha(l).slice(0,3);
+}
+function desNova(g,rod){
+  const n=rod.length,ant=rod.indexOf(g.des),i=ant>=0?(ant+1)%n:g.des?0:fSorteia([...Array(n).keys()]);
+  return {fase:'esc',des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
+}
+const desLetras=p=>[...String(p||'')].map((c,i)=>/[0-9A-Za-zÀ-ÿ]/.test(c)?i:-1).filter(i=>i>=0);
+/* letras que viram dica: a primeira e, em palavra com 5 letras ou mais, uma sorteada */
+function desRv(p){const L=desLetras(p);if(L.length<3)return [];const out=[L[0]],resto=L.slice(1);if(L.length>=5)out.push(fSorteia(resto));return out;}
+const desDica=(g,el)=>g.dicas===false?0:(Array.isArray(g.rv)?g.rv:[]).filter((x,i)=>el>=(g.dur||90)*1000*(i===0?.5:.75)).length;
+const desPadrao=(p,mostra)=>[...String(p||'')].map((c,i)=>c===' '?'<i class="desesp"></i>':/[0-9A-Za-zÀ-ÿ]/.test(c)?'<span>'+(mostra.includes(i)?esc(c.toUpperCase()):'_')+'</span>':'<span>'+esc(c)+'</span>').join('');
+/* relógio do desenho: quando este aparelho viu o desenho começar (quem entra atrasado usa o relógio de quem escolheu) */
+function desEl(e,g){
+  state.desVi=state.desVi||{};const id=fGid(e,'des')+'_'+g.n;let t=state.desVi[id];
+  if(t==null){t=Date.now();if(g.t0){const atraso=Date.now()-g.t0;if(atraso>2500&&atraso<(g.dur||90)*1000+120000)t=g.t0;}state.desVi[id]=t;}
+  return Date.now()-t;
+}
+/* "quase": a palavra chutada está a 1 letra (2 nas palavras longas) da certa */
+function desQuase(a,b){
+  a=desNorm(a);b=desNorm(b);if(b.length<4||Math.abs(a.length-b.length)>2)return false;
+  const d=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){let prev=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const tmp=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=tmp;}}
+  return d[b.length]<=(b.length>=8?2:1);
+}
+function desFimDados(G,motivo,rod){
+  rod=rod||(Array.isArray(G.rod)?G.rod:[]);
+  const ac=(Array.isArray(G.ac)?G.ac:[]).filter(m=>rod.includes(m)&&m!==G.des),rp={};
+  ac.forEach((m,i)=>{rp[m]=DES_PTS[i]||5;});
+  if(ac.length&&motivo!=='pulou'&&motivo!=='saiu'&&rod.includes(G.des))rp[G.des]=Math.min(10,3*ac.length);
+  const pts={...(G.pts||{})};Object.keys(rp).forEach(m=>{pts[m]=(pts[m]||0)+rp[m];});
+  return {fase:'fim',fimPor:motivo,rp,pts,cur:''};
+}
+const desRef=e=>db.doc('games/'+fGid(e,'des'));
+function desFecha(e,n,motivo){
+  const ref=desRef(e);
+  return db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||G.n!==n||(G.fase!=='des'&&G.fase!=='esc'))return;t.update(ref,desFimDados(G,motivo));})
+    .catch(()=>toast('Não consegui gravar. Confira a internet.'));
+}
+function desEscolhe(e,g,i){
+  const o=(iDec(g.seg)||{}).o||[],p=o[i]||o[0];if(!p)return;const ref=desRef(e);
+  db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||G.n!==g.n||G.fase!=='esc')return;
+    t.update(ref,{fase:'des',seg:iCod({p}),t0:Date.now(),rv:desRv(p),usadas:(Array.isArray(G.usadas)?G.usadas:[]).concat(p).slice(-150),tr:[],cur:'',ac:[],chutes:[]});
+  }).catch(()=>toast('Não consegui gravar. Confira a internet.'));
+}
+/* chute digitado (txt) ou acerto falado (txt null, marcado por quem desenha; tocar de novo desmarca) */
+function desAcerto(e,n,quem,txt){
+  const ref=desRef(e);
+  return db.runTransaction(async t=>{
+    const s=await t.get(ref),G=s.data()||{},rod=Array.isArray(G.rod)?G.rod:[],ac=Array.isArray(G.ac)?G.ac:[];
+    if(G.st!=='jogo'||G.n!==n||G.fase!=='des'||quem===G.des||!rod.includes(quem))return '';
+    if(txt==null){if(ac.includes(quem)){t.update(ref,{ac:ac.filter(m=>m!==quem)});return 'tirou';}}
+    else{
+      if(ac.includes(quem))return '';
+      const p=(iDec(G.seg)||{}).p||'';
+      if(desNorm(txt)!==desNorm(p)){t.update(ref,{chutes:(Array.isArray(G.chutes)?G.chutes:[]).concat({m:quem,t:txt}).slice(-12)});return desQuase(txt,p)?'quase':'erro';}
+    }
+    const nac=ac.concat(quem),falta=rod.filter(m=>m!==G.des&&!nac.includes(m));
+    t.update(ref,falta.length?{ac:nac}:{ac:nac,...desFimDados({...G,ac:nac},'todos')});return 'ok';
+  }).catch(()=>{toast('Não consegui gravar. Confira a internet.');return '';});
+}
+/* ---------- desenho ---------- */
+const desStr=a=>a.c+'|'+a.t+'|'+a.p.map(p=>p.join(',')).join(';');
+function desTraco(s){s=String(s||'');let c=0,t=1,pts=s;if(s.includes('|')){const q=s.split('|');c=+q[0]||0;t=+q[1];if(!(t>=0))t=1;pts=q[2]||'';}return {c,t,p:pts?pts.split(';').map(x=>x.split(',').map(Number)):[]};}
+function desRisca(ctx,o,W,H){
+  const p=o.p;if(!p.length)return;
+  ctx.strokeStyle=DES_COR[o.c]||DES_COR[0];ctx.lineWidth=(DES_TAM[o.t]||DES_TAM[1])*W/600;ctx.beginPath();ctx.moveTo(p[0][0]*W/1000,p[0][1]*H/1000);
+  if(p.length===1)ctx.lineTo(p[0][0]*W/1000+.1,p[0][1]*H/1000);
+  for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0]*W/1000,p[i][1]*H/1000);ctx.stroke();
+}
+function desPinta(g,cv){
+  cv=cv||document.getElementById('desCanvas');if(!cv||!g)return;
+  const a=state.desAtual&&state.desAtual.n===g.n?state.desAtual:null,tr=Array.isArray(g.tr)?g.tr:[],cur=a?'':String(g.cur||'');
+  const sig=g.n+'|'+tr.length+'|'+(tr.length?String(tr[tr.length-1]).length:0)+'|'+cur.length+'|'+(a?a.p.length:-1);
+  if(cv.dataset.sig===sig)return;cv.dataset.sig=sig;
+  const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+  tr.forEach(s=>desRisca(c,desTraco(s),W,H));if(cur)desRisca(c,desTraco(cur),W,H);if(a)desRisca(c,a,W,H);
+}
+/* a tela redesenha toda hora (chutes, traço ao vivo): o quadro antigo volta para o lugar, para o dedo não perder o traço */
+function desFixa(){
+  const novo=document.getElementById('desCanvas');if(!novo)return;const v=state.desCv;
+  if(v&&v!==novo&&v.dataset.k===novo.dataset.k){v.className=novo.className;novo.replaceWith(v);}else state.desCv=novo;
+  const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'des');if(g)desPinta(g,state.desCv);
+}
+function desPonto(ev,cv){const r=cv.getBoundingClientRect();if(!r.width)return null;return [Math.round(Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*1000),Math.round(Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height))*1000)];}
+function desCtx(){if(!state.jogoP||state.jogoQual!=='f:des')return null;const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'des');return g&&g.st==='jogo'&&g.fase==='des'&&fPosso(g,g.des)?{e,g}:null;}
+function desGrava(a){const x=desCtx();if(!x||x.g.n!==a.n||!a.p.length)return;const tr=(Array.isArray(x.g.tr)?x.g.tr:[]).concat(desStr(a)).slice(-150);x.g.tr=tr;x.g.cur='';fUp(x.e,'des',{tr,cur:''});}
+document.addEventListener('pointerdown',ev=>{
+  const cv=ev.target;if(!cv||cv.id!=='desCanvas')return;const x=desCtx();if(!x)return;ev.preventDefault();
+  try{cv.setPointerCapture(ev.pointerId);}catch(er){}
+  const p=desPonto(ev,cv);if(!p)return;const bor=!!state.desBor,tam=state.desTam==null?1:state.desTam;
+  state.desAtual={n:x.g.n,c:bor?DES_BORRACHA:(state.desCor|0),t:bor?tam+3:tam,p:[p],env:Date.now(),cv,id:ev.pointerId};desPinta(x.g,cv);
+});
+document.addEventListener('pointermove',ev=>{
+  const a=state.desAtual;if(!a||ev.pointerId!==a.id)return;const p=desPonto(ev,a.cv);if(!p)return;
+  const u=a.p[a.p.length-1];if(Math.abs(u[0]-p[0])+Math.abs(u[1]-p[1])<5)return;a.p.push(p);
+  /* traço muito comprido: grava o pedaço e continua de onde parou */
+  if(a.p.length>=300){desGrava(a);a.p=[p];}
+  if(!state.desRaf)state.desRaf=requestAnimationFrame(()=>{state.desRaf=0;const x=desCtx();if(x)desPinta(x.g,state.desAtual?state.desAtual.cv:null);});
+  if(Date.now()-a.env>500){a.env=Date.now();const x=desCtx();if(x)fUp(x.e,'des',{cur:desStr(a)});}
+});
+const desSolta=ev=>{const a=state.desAtual;if(!a||(ev&&ev.pointerId!==a.id))return;state.desAtual=null;desGrava(a);};
+document.addEventListener('pointerup',desSolta);document.addEventListener('pointercancel',desSolta);
+/* Enter no campo do chute manda o chute; tocar em Chutar não fecha o teclado */
+app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id==='des_txt'){ev.preventDefault();const b=document.querySelector('[data-act=fDesChuta]');if(b)b.click();}});
+app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-act=fDesChuta]');if(b)ev.preventDefault();});
+function desTick(e,k,g,L,el){
+  const fase=g.fase||'esc';
+  if(fase==='esc'){
+    const r=document.getElementById('desRel');if(r)r.textContent=Math.max(0,Math.ceil((DES_ESC_MS-el)/1000))+' s';
+    if(el>=DES_ESC_MS&&!L.mandou&&!L.velho&&(fPosso(g,g.des)||(g.host===state.uid&&el>=DES_ESC_MS+4000)||el>=DES_ESC_MS+9000)){L.mandou=true;desEscolhe(e,g,0);}
+    return;
+  }
+  if(fase!=='des')return;
+  const de=desEl(e,g),T=(g.dur||90)*1000,s=Math.max(0,Math.ceil((T-de)/1000)),r=document.getElementById('desRel');
+  if(r){r.textContent=s+' s';r.classList.toggle('bad',s<=10);}
+  const nd=desDica(g,de);if(L.dica!==nd){const ja=L.dica!=null;L.dica=nd;if(ja)scheduleRender();}
+  if(de>=T&&!L.fecha&&(fPosso(g,g.des)||(g.host===state.uid&&de>=T+3000)||de>=T+8000)){L.fecha=true;desFecha(e,g.n,'tempo');}
+  if(!document.getElementById('desCanvas'))return;desPinta(g,state.desCv&&state.desCv.isConnected?state.desCv:null);
+}
+function desLobbyHTML(e,g,attr){
+  const tema=DES_TEMAS[g.tema]?g.tema:'tudo',t=DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dic=g.dicas!==false,pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
+  return '<div class="item"><b>Tema das palavras</b><div class="avrow">'+Object.keys(DES_TEMAS).map(x=>'<button class="stl" data-act="fDesTema"'+attr+' data-v="'+x+'" aria-pressed="'+(tema===x)+'">'+DES_TEMAS[x]+'</button>').join('')+'</div></div>'+
+    '<div class="item"><b>Tempo para desenhar</b><div class="seg2" style="grid-template-columns:repeat(3,1fr)">'+DES_TEMPOS.map(s=>'<button data-act="fDesTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+({60:'1 min',90:'1 min e meio',120:'2 min'})[s]+'</button>').join('')+'</div></div>'+
+    '<div class="item"><b>Dicas de letras</b><div class="seg2"><button data-act="fDesDica"'+attr+' data-v="1" aria-pressed="'+dic+'">Com dicas</button><button data-act="fDesDica"'+attr+' data-v="0" aria-pressed="'+(!dic)+'">Sem dicas</button></div><span class="small muted">'+(dic?'Na metade do tempo aparece a primeira letra e, perto do fim, mais uma.':'Só aparecem os tracinhos com o número de letras.')+'</span></div>'+
+    (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fDesZera"'+attr+'>'+(state.draft['desz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
+}
+function desRodada(e,k,g,x){
+  const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',sou=fPosso(g,g.des),seg=iDec(g.seg)||{},pts=g.pts||{},ac=Array.isArray(g.ac)?g.ac:[];
+  const nome=esc(iNome(g.des)),pular=sou?'<button class="tfim" data-act="fDesPula"'+attr+'>'+(state.draft['desp_'+g.n]?'Toque de novo para pular (você bebe)':'Pular a minha vez')+'</button>':'';
+  const mais=inner=>jMais(e,inner+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
+  const placar='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(m===g.des?' info':ac.includes(m)?' ok':'')+'">'+(m===g.des?'✏️ ':ac.includes(m)?'✓ ':'')+esc(iNome(m))+' '+(pts[m]||0)+'</span>').join('')+'</div>';
+  if(fase==='esc'){
+    let h='<div class="row between"><span class="small muted">'+(sou?'<b>Sua vez de desenhar</b>':'Vez de <b>'+nome+'</b> desenhar')+'</span><span class="chip warn" id="desRel">'+Math.ceil(DES_ESC_MS/1000)+' s</span></div>';
+    if(sou)h+='<div class="cidfala">Escolha o que vai desenhar. Só você vê.</div><div class="list" style="gap:8px">'+(seg.o||[]).map((p,i)=>'<button class="btn primary desop" data-act="fDesEsc"'+attr+' data-v="'+i+'">'+esc(p)+'</button>').join('')+'</div>'+
+      (g.troca?'':'<button class="btn" data-act="fDesTroca"'+attr+'>Trocar as 3 palavras</button>')+'<div class="small muted" style="text-align:center">Se não escolher a tempo, vale a primeira.</div>';
+    else h+='<div class="desesc"><span style="font-size:42px" aria-hidden="true">✏️</span><b>'+nome+' está escolhendo a palavra...</b><span class="small muted">Prepare-se para adivinhar.</span></div>';
+    return h+placar+mais(pular);
+  }
+  const p=seg.p||'',fim=fase==='fim';
+  const cv='<canvas id="desCanvas" class="desc'+(sou&&!fim?' meu':'')+'" width="600" height="450" data-k="'+esc(fGid(e,k)+'_'+g.n)+'"></canvas>';
+  if(fim){
+    const rp=g.rp||{},bebe=rod.includes(g.des)&&(g.fimPor==='pulou'||(g.fimPor==='tempo'&&!ac.length));
+    const motivo=({todos:'Todo mundo acertou!',tempo:ac.length?'O tempo acabou.':'O tempo acabou e ninguém acertou.',pulou:nome+' pulou a vez.',saiu:nome+' saiu do jogo.',encerrada:'A rodada foi encerrada.'})[g.fimPor]||'';
+    let h='<div class="segredo aberto'+(bebe?' imp':'')+'" style="cursor:default;min-height:100px">'+(p?'<span class="small">A palavra era</span><b>'+esc(p)+'</b>':'<b>Sem desenho</b>')+'<span class="small">'+motivo+'</span></div>';
+    if(p)h+=cv;
+    if(bebe)h+=fBebe([g.des]);
+    const ord=rod.slice().sort((a,b)=>(pts[b]||0)-(pts[a]||0)||(rp[b]||0)-(rp[a]||0));
+    h+='<div class="list" style="gap:6px">'+ord.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+(m===g.des?' ✏️':'')+'</span><span class="row" style="gap:6px;flex-wrap:nowrap">'+(rp[m]?'<span class="chip ok">+'+rp[m]+'</span>':'')+'<b style="min-width:40px;text-align:right">'+(pts[m]||0)+'</b></span></div>').join('')+'</div>';
+    const ix=rod.indexOf(g.des),prox=rod.length?rod[ix>=0?(ix+1)%rod.length:0]:'';
+    if(prox)h+='<div class="small muted" style="text-align:center">Próximo a desenhar: <b>'+esc(iNome(prox))+'</b></div>';
+    return h+x.denovo('Próximo desenho');
+  }
+  const de=desEl(e,g),T=(g.dur||90)*1000,rest=Math.max(0,Math.ceil((T-de)/1000)),mostra=(Array.isArray(g.rv)?g.rv:[]).slice(0,desDica(g,de)),nl=desLetras(p).length;
+  let h='<div class="row between"><span class="small muted">✏️ '+(sou?'<b>Você desenha</b>':'<b>'+nome+'</b> desenha')+'</span><span class="chip warn'+(rest<=10?' bad':'')+'" id="desRel">'+rest+' s</span></div>';
+  if(sou)h+='<div class="cidfala">Desenhe: <b>'+esc(p)+'</b></div>';
+  else if(eu&&ac.includes(eu))h+='<div class="cidfala">Você acertou: <b>'+esc(p)+'</b>! Não conte para ninguém.</div>';
+  else h+='<div class="despal" aria-label="Palavra com '+nl+' letras">'+desPadrao(p,mostra)+'<small>'+nl+' letras'+(p.includes(' ')?', mais de uma palavra':'')+'</small></div>';
+  h+=cv;
+  if(sou){
+    const cor=state.desCor|0,bor=!!state.desBor,tam=state.desTam==null?1:state.desTam;
+    h+='<div class="desfer"><div class="descores">'+DES_COR.slice(0,DES_BORRACHA).map((c,i)=>'<button class="descor" data-act="fDesCor"'+attr+' data-v="'+i+'" style="background:'+c+'" aria-label="Cor '+(i+1)+'" aria-pressed="'+(!bor&&cor===i)+'"></button>').join('')+'</div>'+
+      '<div class="desbts">'+[0,1,2].map(i=>'<button class="destam" data-act="fDesTam"'+attr+' data-v="'+i+'" aria-label="Espessura '+(i+1)+'" aria-pressed="'+(tam===i)+'"><i style="width:'+(5+i*6)+'px;height:'+(5+i*6)+'px"></i></button>').join('')+
+      '<button class="stl" data-act="fDesBor"'+attr+' aria-pressed="'+bor+'">Borracha</button><button class="stl" data-act="fDesDesfaz"'+attr+'>Desfazer</button><button class="stl" data-act="fDesLimpa"'+attr+'>'+(state.draft['desl_'+g.n]?'Limpar mesmo?':'Limpar')+'</button></div></div>';
+    const outros=rod.filter(m=>m!==g.des);
+    h+='<div class="item"><b>Acertaram falando?</b><span class="small muted">Toque no nome de quem acertou em voz alta. Tocou errado? Toque de novo para tirar.</span><div class="avrow">'+outros.map(m=>'<button class="stl" data-act="fDesFalou"'+attr+' data-m="'+esc(m)+'" aria-pressed="'+ac.includes(m)+'">'+(ac.includes(m)?'✓ ':'')+esc(iNome(m))+'</button>').join('')+'</div></div>';
+  }else if(eu&&!ac.includes(eu))h+='<div class="row" style="flex-wrap:nowrap"><input id="des_txt" class="grow" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="O que é isso? Chute aqui" value="'+esc(val('des_txt',''))+'"><button class="btn primary" data-act="fDesChuta"'+attr+'>Chutar</button></div>';
+  else if(!eu)h+='<div class="small muted" style="text-align:center">Você está assistindo esta rodada.</div>';
+  const ch=(Array.isArray(g.chutes)?g.chutes:[]).slice(-5).reverse();
+  if(ch.length)h+='<div class="deschutes">'+ch.map(c=>'<span><b>'+esc(iNome(c.m))+':</b> '+esc(c.t)+'</span>').join('')+'</div>';
+  return h+placar+mais(pular+'<button class="tfim" data-act="fDesFim"'+attr+'>'+(state.draft['desf_'+g.n]?'Toque de novo para encerrar':'Encerrar esta rodada')+'</button>');
+}
+function desAcao(act,d,evn,k,g,me,rod){
+  const dentro=!!(g.jog&&g.jog[state.uid]);
+  const duplo=(kk,fn)=>{if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}delete state.draft[kk];fn();};
+  if(act==='fDesCor'){state.desCor=Math.max(0,Math.min(DES_BORRACHA-1,parseInt(d.v,10)||0));state.desBor=false;render();return;}
+  if(act==='fDesTam'){state.desTam=Math.max(0,Math.min(2,parseInt(d.v,10)||0));render();return;}
+  if(act==='fDesBor'){state.desBor=!state.desBor;render();return;}
+  if(act==='fDesTema'){if(g.st!=='jogo'&&dentro&&DES_TEMAS[d.v])fSet(evn,k,{tema:d.v});return;}
+  if(act==='fDesTempo'){const t=parseInt(d.v,10);if(g.st!=='jogo'&&dentro&&DES_TEMPOS.includes(t))fSet(evn,k,{tempo:t});return;}
+  if(act==='fDesDica'){if(g.st!=='jogo'&&dentro)fSet(evn,k,{dicas:d.v==='1'});return;}
+  if(act==='fDesZera'){if(g.st!=='jogo'&&dentro)duplo('desz_'+evn.id,()=>fUp(evn,k,{pts:{}}));return;}
+  if(g.st!=='jogo')return;
+  const fase=g.fase||'esc',sou=fPosso(g,g.des),eu=me&&rod.includes(me.id)?me.id:null;
+  if(act==='fDesEsc'&&fase==='esc'&&sou){desEscolhe(evn,g,parseInt(d.v,10)||0);return;}
+  if(act==='fDesTroca'&&fase==='esc'&&sou&&!g.troca){fUp(evn,k,{seg:iCod({o:desOpcoes(g,(iDec(g.seg)||{}).o||[])}),troca:true});return;}
+  if(act==='fDesPula'&&(fase==='esc'||fase==='des')&&sou){duplo('desp_'+g.n,()=>desFecha(evn,g.n,'pulou'));return;}
+  if(act==='fDesFim'&&(fase==='esc'||fase==='des')&&(eu||dentro||adm()||isLeader(evn))){duplo('desf_'+g.n,()=>desFecha(evn,g.n,'encerrada'));return;}
+  if(fase!=='des')return;
+  if(act==='fDesDesfaz'&&sou){const tr=(Array.isArray(g.tr)?g.tr:[]).slice(0,-1);g.tr=tr;fUp(evn,k,{tr,cur:''});return;}
+  if(act==='fDesLimpa'&&sou){duplo('desl_'+g.n,()=>{state.desAtual=null;g.tr=[];fUp(evn,k,{tr:[],cur:''});});return;}
+  if(act==='fDesFalou'&&sou&&rod.includes(d.m)&&d.m!==g.des){desAcerto(evn,g.n,d.m,null);return;}
+  if(act==='fDesChuta'&&eu&&eu!==g.des&&!(g.ac||[]).includes(eu)){
+    const el=document.getElementById('des_txt'),t=((el&&el.value)||'').trim().slice(0,30);if(!t)return;
+    delete state.draft.des_txt;if(el){el.value='';try{el.focus({preventScroll:true});}catch(er){}}
+    desAcerto(evn,g.n,eu,t).then(r=>{if(r==='ok')toast('Acertou! 🎉');else if(r==='quase')toast('Quase! Está bem perto.');});return;
+  }
+}
 
 /* ===================== JOGOS DE MESA DA CHAMADA ONLINE =====================
    Bingo, vinte e um, batalha naval, damas, desenhar e adivinhar, poker e ludo. Usam a mesma entrada dos jogos de shot
    (sentar na mesa, começar) e valem para a mesa da chamada em que a pessoa está. Cada um joga no próprio celular.
    Cartas e tabuleiros secretos ficam embaralhados no banco (como no Impostor), não trancados. */
-const F_MESA=['lud','pok','bin','vin','nav','dam','des'];
+const F_MESA=['lud','pok','bin','vin','nav','dam'];
 const gNome=m=>iNome(m);
 const gProx=(rod,m,ok)=>{const n=rod.length,i=rod.indexOf(m);for(let j=1;j<=n;j++){const x=rod[(i+j)%n];if(!ok||ok(x))return x;}return '';};
 const gBaralho=seed=>{const r=fRnd(seed),d=[];for(let s=0;s<4;s++)for(let v=1;v<=13;v++)d.push({v,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=d[i];d[i]=d[j];d[j]=t;}return d;};
@@ -2432,10 +2705,6 @@ const damPecas=(tab,cor)=>[...Array(64).keys()].filter(i=>tab[i]!=='.'&&damDe(ta
 const damTemCome=(tab,cor)=>damPecas(tab,cor).some(i=>damMov(tab,i,cor).some(m=>m.come>=0));
 /* jogadas permitidas de uma peça: se existe captura para o jogador, só captura vale; no meio de uma captura em sequência, só a mesma peça */
 function damLegais(g,sq,cor){const tab=g.tab||DAM_INI;if(g.cont>=0&&g.cont!==sq)return [];const ms=damMov(tab,sq,cor),obr=g.cont>=0||damTemCome(tab,cor);return obr?ms.filter(m=>m.come>=0):ms;}
-/* ---------- desenhar e adivinhar ---------- */
-const DES_MS=90000;
-const DES_PALAVRAS=['casa','cachorro','gato','sol','lua','árvore','carro','avião','barco','peixe','flor','coração','estrela','bola','bicicleta','guitarra','violão','pizza','cerveja','copo','garrafa','chapéu','óculos','relógio','celular','televisão','cadeira','mesa','cama','chave','porta','janela','escada','ponte','montanha','praia','chuva','guarda-chuva','nuvem','raio','fogo','vela','bolo','sorvete','banana','maçã','abacaxi','melancia','cenoura','ovo','galinha','vaca','cavalo','porco','cobra','aranha','borboleta','tartaruga','elefante','girafa','macaco','tubarão','baleia','caranguejo','foguete','robô','fantasma','caveira','coroa','espada','martelo','tesoura','escova de dentes','sapato','meia','calça','vestido','mochila','livro','lápis','futebol','churrasqueira','caipirinha','ressaca','boteco','karaokê','selfie','beijo','aliança','mala'];
-const desNorm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 /* ---------- poker ---------- */
 const PK_INI=1000,PK_SB=10,PK_BB=20,PK_MAOS=['Carta alta','Par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush'];
 function pkVal(cs){
@@ -2496,8 +2765,6 @@ function gNovaRodada(e,k,g,rod){
   if(k==='vin'){const maos={};rod.forEach((m,i)=>{maos[m]=[2*i,2*i+1];});d.seed=seed;d.maos=maos;d.prox=2*rod.length;d.parou={};d.vez=rod[0];d.fim=false;}
   if(k==='nav'){d.tab={};d.tiros={[rod[0]]:[],[rod[1]]:[]};d.vez='';d.venc='';}
   if(k==='dam'){d.tab=DAM_INI;d.vez=rod[0];d.cont=-1;d.venc='';}
-  if(k==='des'){const i=((g.desI==null?-1:g.desI)+1)%rod.length,us=Array.isArray(g.usadas)?g.usadas:[];let l=DES_PALAVRAS.map((x,j)=>j).filter(j=>!us.includes(j));if(!l.length)l=DES_PALAVRAS.map((x,j)=>j);const w=fSorteia(l);
-    d.desI=i;d.des=rod[i];d.seg=iCod({p:DES_PALAVRAS[w]});d.usadas=us.concat(w).slice(-60);d.tr=[];d.chutes=[];d.acertou='';d.fim=false;d.pts=g.pts||{};}
   if(k==='pok'){const n=rod.length,fichas={},rec=[];rod.forEach(m=>{const f=(g.fichas||{})[m];if(f==null)fichas[m]=PK_INI;else if(f<=0){fichas[m]=PK_INI;rec.push(m);}else fichas[m]=f;});
     const btn=((g.btn==null?-1:g.btn)+1)%n,sb=n===2?btn:(btn+1)%n,bb=(sb+1)%n,tot={},ap={};
     const paga=(i,v)=>{const m=rod[i],x=Math.min(v,fichas[m]);fichas[m]-=x;tot[m]=(tot[m]||0)+x;ap[m]=(ap[m]||0)+x;};paga(sb,PK_SB);paga(bb,PK_BB);
@@ -2560,18 +2827,6 @@ function gRodada(e,k,g,x){
       '<div class="row between small"><span><i class="damleg pb"></i> '+esc(gNome(A))+' ('+damPecas(tab,'b').length+')</span><span><i class="damleg pp"></i> '+esc(gNome(B))+' ('+damPecas(tab,'p').length+')</span></div>'+
       (g.venc?x.denovo('Nova partida'):(obr?'<div class="small muted" style="text-align:center">Captura obrigatória.</div>':'')+(x.dentro?sair:''));
     return h;
-  }
-  if(k==='des'){
-    const pal=(iDec(g.seg)||{}).p||'',sou=eu&&g.des===eu,fim=g.fim||!!g.acertou,pts=g.pts||{},rest=Math.max(0,Math.ceil((DES_MS-x.el)/1000));
-    h+='<div class="row between"><span class="small muted">Desenha: <b>'+esc(gNome(g.des))+'</b></span>'+(fim?'':'<span class="chip warn">'+rest+' s</span>')+'</div>';
-    if(fim){h+='<div class="segredo aberto'+(g.acertou?'':' imp')+'" style="cursor:default;min-height:100px"><span class="small">A palavra era</span><b>'+esc(pal)+'</b><span class="small">'+(g.acertou?esc(gNome(g.acertou))+' acertou!':'Ninguém acertou.')+'</span></div>'+(g.acertou?'':fBebe([g.des]));}
-    else if(sou)h+='<div class="cidfala">Desenhe: <b>'+esc(pal)+'</b></div>';
-    h+='<canvas id="desCanvas" class="desc'+(sou&&!fim?' meu':'')+'" width="600" height="450" data-e="'+esc(e.id)+'"></canvas>';
-    if(!fim&&sou)h+=b('desLimpa','Limpar o desenho');
-    if(!fim&&!sou&&eu)h+='<div class="row" style="flex-wrap:nowrap"><input id="des_txt" class="grow" maxlength="30" autocomplete="off" placeholder="O que é isso?" value="'+esc(val('des_txt',''))+'">'+b('desChuta','Chutar','','primary')+'</div>';
-    const ch=(g.chutes||[]).slice(-6);if(ch.length)h+='<div class="list" style="gap:2px">'+ch.map(c=>'<div class="small muted">'+esc(gNome(c.m))+': '+esc(c.t)+'</div>').join('')+'</div>';
-    h+='<div class="avrow" style="gap:6px">'+rod.map(m=>'<span class="chip'+(m===g.des?' info':'')+'">'+esc(gNome(m))+' '+(pts[m]||0)+'</span>').join('')+'</div>';
-    return h+(fim?x.denovo('Próximo desenho'):(x.dentro?sair:''));
   }
   if(k==='pok'){
     const fichas=g.fichas||{},fora=g.fora||{},tot=g.tot||{},ap=g.ap||{},pote=Object.values(tot).reduce((s,v)=>s+v,0),mesa=pkMesa(g),nv=pkVisiveis(g),res=g.res,rec=g.rec||[];
@@ -2638,14 +2893,6 @@ function gAcao(e,k,g,d){
       state.damSel=null;up({tab:nt,cont:segue?sq:-1,vez:semJogada?'':segue?eu:op,venc:semJogada?eu:''});return;}
     return;
   }
-  if(k==='des'){
-    if(a==='desLimpa'&&g.des===eu&&!g.fim&&!g.acertou){state.desAtual=null;up({tr:[]});return;}
-    if(a==='desChuta'&&g.des!==eu&&!g.fim&&!g.acertou){const el=document.getElementById('des_txt'),t=((el&&el.value)||'').trim().slice(0,30);if(!t)return;delete state.draft.des_txt;if(el)el.value='';
-      const pal=(iDec(g.seg)||{}).p||'';
-      if(desNorm(t)===desNorm(pal)){const pts={...(g.pts||{})};pts[eu]=(pts[eu]||0)+1;pts[g.des]=(pts[g.des]||0)+1;up({acertou:eu,pts});}
-      else up({chutes:(g.chutes||[]).concat({m:eu,t}).slice(-12)});return;}
-    return;
-  }
   if(k==='pok'&&vez&&!g.fimMao){
     const dd={fichas:{...g.fichas},tot:{...g.tot},ap:{...g.ap},fora:{...g.fora},agiu:{...g.agiu},fase:g.fase,maior:g.maior||0,nr:g.nr||0},dev=Math.max(0,dd.maior-(dd.ap[eu]||0));
     const paga=v=>{const x=Math.min(v,dd.fichas[eu]||0);dd.fichas[eu]-=x;dd.tot[eu]=(dd.tot[eu]||0)+x;dd.ap[eu]=(dd.ap[eu]||0)+x;};
@@ -2672,27 +2919,7 @@ function gTick(e,k,g,L,el){
   const rod=g.rod||[];
   if(k==='bin'&&!Object.keys(g.venc||{}).length){const n=(g.bolas||[]).length;
     if(n<75&&el>=1500+n*BIN_MS&&L.bola!==n&&!L.velho&&(g.host===state.uid||el>=1500+n*BIN_MS+6000)){L.bola=n;fUp(e,k,{bolas:binOrdem(g.seed).slice(0,n+1)});}}
-  if(k==='des'){
-    if(!g.fim&&!g.acertou&&el>=DES_MS&&!L.mandou&&!L.velho&&(g.host===state.uid||el>=DES_MS+5000)){L.mandou=true;fUp(e,k,{fim:true});}
-    const s=Math.ceil((DES_MS-el)/1000);if(!g.fim&&!g.acertou&&s!==L.seg&&s>=0){L.seg=s;const c=document.querySelector('.card .chip.warn');if(c&&/ s$/.test(c.textContent))c.textContent=s+' s';}
-    desPinta(g);
-  }
 }
-function desPinta(g){
-  const cv=document.getElementById('desCanvas');if(!cv)return;
-  const tr=g.tr||[],atual=state.desAtual&&state.desAtual.n===g.n?state.desAtual.p:null,sig=tr.length+'|'+(atual?atual.length:0)+'|'+g.n;
-  if(cv.dataset.sig===sig)return;cv.dataset.sig=sig;
-  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#16181d';
-  const risca=pts=>{if(!pts.length)return;c.beginPath();c.moveTo(pts[0][0]*.6,pts[0][1]*.45);if(pts.length===1)c.lineTo(pts[0][0]*.6+.1,pts[0][1]*.45);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0]*.6,pts[i][1]*.45);c.stroke();};
-  tr.forEach(s=>risca(String(s).split(';').map(p=>p.split(',').map(Number))));if(atual)risca(atual);
-}
-/* desenho com o dedo: só para quem está desenhando; cada traço é gravado quando o dedo levanta */
-function desPonto(ev){const cv=document.getElementById('desCanvas');if(!cv)return null;const r=cv.getBoundingClientRect();return [Math.round(Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*1000),Math.round(Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height))*1000)];}
-function desCtx(){if(!state.jogoP||state.jogoQual!=='f:des')return null;const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'des'),me=myMember();return g&&g.st==='jogo'&&me&&g.des===me.id&&!g.fim&&!g.acertou?{e,g}:null;}
-document.addEventListener('pointerdown',ev=>{if(!ev.target||ev.target.id!=='desCanvas')return;const x=desCtx();if(!x)return;ev.preventDefault();const p=desPonto(ev);if(p)state.desAtual={n:x.g.n,p:[p]};});
-document.addEventListener('pointermove',ev=>{const a=state.desAtual;if(!a)return;const p=desPonto(ev);if(p&&a.p.length<400){const u=a.p[a.p.length-1];if(Math.abs(u[0]-p[0])+Math.abs(u[1]-p[1])>6)a.p.push(p);}});
-const desSolta=()=>{const a=state.desAtual;if(!a)return;const x=desCtx();if(!x||x.g.n!==a.n){state.desAtual=null;return;}const tr=(x.g.tr||[]).concat(a.p.map(p=>p.join(',')).join(';')).slice(-120);state.desAtual=null;x.g.tr=tr;fUp(x.e,'des',{tr});};
-document.addEventListener('pointerup',desSolta);document.addEventListener('pointercancel',desSolta);
 
 function truScreen(e){return '<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">Truco mineiro</span></div>'+(trucoHTML(e)||'<div class="card"><div class="empty">Sente em uma mesa para jogar.</div></div>');}
 function roomScreen(e){
@@ -3611,8 +3838,8 @@ function render(){
   if(state.room){
     const sala0=state.events.find(x=>x.id===state.room);
     /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
-    const fa=document.activeElement,faId=fa&&fa.id&&/^sto_/.test(fa.id)?fa.id:'';
-    h=(isOnline(sala0)?'':h)+roomScreen(sala0);app.innerHTML=h;
+    const fa=document.activeElement,faId=fa&&fa.id&&/^(sto_|des_txt$)/.test(fa.id)?fa.id:'';
+    h=(isOnline(sala0)?'':h)+roomScreen(sala0);app.innerHTML=h;desFixa();
     if(faId){const nf=document.getElementById(faId);if(nf){try{nf.focus({preventScroll:true});const n=nf.value.length;nf.setSelectionRange(n,n);}catch(x){}}}
     const q0=document.getElementById('qr');
     if(q0&&window.QRCode){try{new QRCode(q0,{text:q0.dataset.text,width:176,height:176,correctLevel:QRCode.CorrectLevel.M});}catch(e){q0.textContent='Não foi possível gerar o QR code.';}}
