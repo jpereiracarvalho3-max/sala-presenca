@@ -2000,7 +2000,7 @@ const F_JOGOS={
   cid:{nome:'A Cidade Dorme',min:5,desc:'Papéis secretos com narração: de noite o assassino ataca, o anjo protege e o detetive investiga. De dia a cidade vota.',
     regras:['Cada um entra pelo próprio celular. O celular de quem começa vira o narrador e fala o jogo em voz alta.','No começo, o papel de cada um aparece por 10 segundos e some: cidadão, assassino, anjo ou detetive.','De noite todos fecham os olhos. O narrador chama um por vez: o assassino escolhe quem morre, o anjo escolhe quem protege e o detetive investiga uma pessoa.','De manhã o narrador conta o que aconteceu. A cidade conversa e cada um vota no celular em quem eliminar. A noite volta quando todos votam ou em 5 minutos.','A cidade vence se eliminar todos os assassinos. Os assassinos vencem se ficarem em número igual ou maior que os outros.','Quem morre ou é eliminado fica em silêncio até o fim.']},
   sto:{nome:'Stop',min:2,desc:'Sai uma letra e cada um preenche as categorias no celular. Quem completar tudo primeiro grita STOP.',
-    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos. Achou uma resposta errada? Toque no ✗. Com metade ou mais dos outros marcando, ela é anulada.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.']}
+    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos, e tudo começa válido. Achou uma resposta errada? Toque no ✗. Depois toque em Avaliar. Dá para tocar de novo e mudar seus votos. Os pontos saem quando todos avaliarem ou em 1 minuto.','Uma resposta é anulada quando a maioria de quem avaliou marca ✗. Quem não avalia não vota. Se todos só validarem a própria resposta, a rodada é anulada e ninguém pontua.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.']}
 };
 const F_ORDEM=['cav','rol','vod','bom','car','sin','pro','mai','che'];
 /* jogos de conversa da base dos jogos de shot: valem na sala presencial e na chamada online */
@@ -2068,7 +2068,7 @@ function fNovaRodada(e,k,g,rod){
   if(k==='mai'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=F_ESCOLHAS.map((x,i)=>i).filter(i=>!us.includes(i));if(!l.length)l=F_ESCOLHAS.map((x,i)=>i);d.q=fSorteia(l);d.usadas=us.concat(d.q).slice(-24);d.votos={};d.rev=false;}
   if(k==='che'){const l=rod.filter(m=>m!==g.chefe);d.chefe=fSorteia(l.length?l:rod);d.regra=-1;}
   if(k==='sto'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=STO_LETRAS.filter(c=>!us.includes(c));if(!l.length)l=STO_LETRAS;
-    d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
+    d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.ok={};d.cfT0=0;d.anul=false;d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
   if(k==='des')Object.assign(d,desNova(g,rod));
   if(F_MESA.includes(k))Object.assign(d,gNovaRodada(e,k,g,rod));
   return d;
@@ -2302,16 +2302,25 @@ const stoLobbyCats=g=>{const l=Array.isArray(g&&g.cats)?g.cats.filter(c=>STO_CAT
 const stoCats=g=>Array.isArray(g&&g.cs)&&g.cs.length?g.cs:stoLobbyCats(g);
 const stoMinhas=g=>stoCats(g).map((c,i)=>String(val('sto_'+g.n+'_'+i,'')).trim().slice(0,30));
 /* conta os pontos da rodada a partir das respostas e das marcações de ✗ */
-function stoConta(g,rod){
-  const cs=stoCats(g),L=stoNorm(g.letra),resp=g.resp||{},inv=g.inval||{},need=Math.max(1,Math.ceil((rod.length-1)/2)),pts={},det={};
+function stoConta(g,rod,final){
+  /* final = fechamento: só valem os votos de quem tocou em Avaliar (g.ok). Antes disso, a prévia conta todas as marcações. */
+  const cs=stoCats(g),L=stoNorm(g.letra),resp=g.resp||{},inv=g.inval||{},ok=g.ok||{},need=Math.max(1,Math.ceil((rod.length-1)/2)),pts={},det={};
+  const avs=final?rod.filter(v=>ok[v]===true):rod;
   rod.forEach(m=>{pts[m]=0;det[m]=[];});
+  let cabe=0;const marcou={};
   cs.forEach((c,i)=>{
     const o={};
-    rod.forEach(m=>{const t=stoNorm((resp[m]||[])[i]),mk=inv['c'+i+'_'+m]||{},votos=Object.keys(mk).filter(v=>mk[v]===true&&v!==m&&rod.includes(v)).length;
-      o[m]={t,votos,st:!t?'vazia':t[0]!==L?'letra':votos>=need?'anulada':'ok'};});
+    rod.forEach(m=>{const t=stoNorm((resp[m]||[])[i]),mk=inv['c'+i+'_'+m]||{},votos=avs.filter(v=>mk[v]===true&&v!==m).length,
+      nm=Math.max(1,Math.ceil(avs.filter(v=>v!==m).length/2));
+      o[m]={t,votos,st:!t?'vazia':t[0]!==L?'letra':votos>=nm?'anulada':'ok'};
+      if(t&&t[0]===L)avs.forEach(v=>{if(v!==m){cabe++;if(mk[v]===true)marcou[v]=(marcou[v]||0)+1;}});});
     rod.forEach(m=>{const x=o[m];x.p=x.st!=='ok'?0:rod.some(y=>y!==m&&o[y].st==='ok'&&o[y].t===x.t)?5:10;pts[m]+=x.p;det[m][i]=x;});
   });
-  return {pts,det,need};
+  /* todos avaliaram dizendo que só a própria resposta vale: a rodada é anulada */
+  const total=v=>rod.filter(m=>m!==v).reduce((a,m)=>a+cs.filter((_,i)=>{const t=stoNorm((resp[m]||[])[i]);return t&&t[0]===L;}).length,0);
+  const anul=!!(final&&avs.length>=2&&cabe>0&&avs.every(v=>total(v)>0&&(marcou[v]||0)===total(v)));
+  if(anul)rod.forEach(m=>{pts[m]=0;});
+  return {pts,det,need,anul};
 }
 /* grava as respostas de quem está digitando (com uma pequena espera, para não gravar a cada letra) */
 let stoT=null;
@@ -2329,14 +2338,30 @@ app.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id&&t.id.startsWith(
 app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id&&t.id.startsWith('sto_')){ev.preventDefault();const p=t.id.split('_'),nx=document.getElementById('sto_'+p[1]+'_'+(+p[2]+1));if(nx)nx.focus();else t.blur();}});
 /* tocar no STOP com o teclado aberto não tira o foco antes do toque valer */
 app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-act=fStoStop]');if(b)ev.preventDefault();});
+const STO_CONF_S=60;
+function stoFecha(evn,k,gid,N){
+  /* soma numa transação: se dois celulares tocarem juntos, os pontos entram uma vez só */
+  const ref=db.doc('games/'+gid);
+  return db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||(G.fase||'esc')!=='conf'||G.n!==N)return;
+    const r=Array.isArray(G.rod)?G.rod:[],c=stoConta(G,r,true),tot={...(G.pts||{})};r.forEach(m=>{tot[m]=(tot[m]||0)+c.pts[m];});t.update(ref,{fase:'res',rp:c.pts,pts:tot,anul:c.anul});
+  }).catch(()=>toast('Não consegui gravar. Confira a internet.'));
+}
 function stoTick(e,k,g,L){
   const a=document.activeElement,foco=!!(a&&a.id&&a.id.startsWith('sto_'));
-  /* alguém deu STOP: grava o que eu já escrevi e fecha o teclado para a tela de conferência aparecer */
-  if((g.fase||'esc')!=='esc'){if(foco){stoSalva(true);a.blur();}return;}
+  const fase=g.fase||'esc';
+  if(fase==='conf'){
+    if(foco){stoSalva(true);a.blur();}
+    const rod=g.rod||[],ok=g.ok||{},ini=+g.cfT0||(L.cf0=L.cf0||Date.now()),rest=STO_CONF_S*1000-(Date.now()-ini),r=document.getElementById('stoConfRel');
+    if(r){const s=Math.max(0,Math.ceil(rest/1000));r.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');r.classList.toggle('bad',s<=10);}
+    const fones=rod.filter(m=>Object.values(g.jog||{}).includes(m)),todos=fones.length>0&&fones.every(m=>ok[m]===true);
+    if(!L.mandou&&((todos&&g.host===state.uid)||(rest<=0&&(g.host===state.uid||rest<=-4000)))){L.mandou=true;stoFecha(e,k,fGid(e,k),g.n);}
+    return;
+  }
+  if(fase!=='esc')return;
   if(+g.tempo>0){
     const rest=g.tempo*1000-(Date.now()-(g.at||Date.now())),r=document.getElementById('stoRel');
     if(r){const s=Math.max(0,Math.ceil(rest/1000));r.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');r.classList.toggle('bad',s<=10);}
-    if(rest<=0&&!L.mandou&&(g.host===state.uid||rest<=-4000)){L.mandou=true;stoSalva(true);fUp(e,k,{fase:'conf',stopPor:''});}
+    if(rest<=0&&!L.mandou&&(g.host===state.uid||rest<=-4000)){L.mandou=true;stoSalva(true);fUp(e,k,{fase:'conf',stopPor:'',cfT0:Date.now(),ok:{}});}
   }
 }
 function stoLobbyHTML(e,g,attr){
@@ -2363,6 +2388,8 @@ function stoRodada(e,k,g,x){
     if(state.stoCatN!==g.n){state.stoCatN=g.n;state.stoCat=0;}
     const n=cs.length,i=Math.min(Math.max(0,state.stoCat||0),n-1),inv=g.inval||{};
     h+='<div class="cidfala">'+(g.stopPor?'<b>'+esc(iNome(g.stopPor))+'</b> deu STOP!':'O tempo acabou!')+' Confiram as respostas.</div>';
+    const okm=g.ok||{},avaliei=!!(eu&&okm[eu]===true);
+    h+='<div class="row between"><span class="small muted">Tempo para avaliar</span><span class="chip warn" id="stoConfRel">'+Math.floor(STO_CONF_S/60)+':'+String(STO_CONF_S%60).padStart(2,'0')+'</span></div>';
     h+='<div class="jvez jmini"><button class="jseta" data-act="fStoPag" data-v="'+(i-1)+'"'+attr+' aria-label="Categoria anterior"'+(i===0?' disabled':'')+'>‹</button><div class="jmeio"><span class="small muted">Categoria '+(i+1)+' de '+n+'</span><b class="jnome">'+esc(cs[i])+'</b></div><button class="jseta" data-act="fStoPag" data-v="'+(i+1)+'"'+attr+' aria-label="Próxima categoria"'+(i===n-1?' disabled':'')+'>›</button></div>';
     h+='<div class="jpontos" aria-hidden="true">'+cs.map((_,j)=>'<i class="'+(j===i?'on':j<i?'ja':'')+'"></i>').join('')+'</div>';
     h+='<div class="list" style="gap:6px">'+rod.map(m=>{
@@ -2371,17 +2398,20 @@ function stoRodada(e,k,g,x){
       const marca=eu&&!meu&&o.t&&o.st!=='letra'?'<button class="stox" data-act="fStoInv"'+attr+' data-m="'+esc(m)+'" data-v="'+i+'" aria-pressed="'+votei+'" aria-label="Marcar como errada">✗'+(o.votos?' '+o.votos:'')+'</button>':(o.votos?'<span class="small muted">✗ '+o.votos+'</span>':'');
       return '<div class="storesp'+(o.st==='letra'||o.st==='anulada'?' fora':o.st==='vazia'?' vaz':'')+'"><span class="stoq">'+(meu?'Você':esc(iNome(m)))+'</span><b>'+(txt?esc(txt):'—')+'</b>'+chip+marca+'</div>';
     }).join('')+'</div>';
-    h+='<div class="small muted" style="text-align:center">Resposta errada? Toque no ✗. Com '+c.need+(c.need===1?' marcação':' marcações')+' ela é anulada. Única vale 10, repetida vale 5.</div>';
-    if(eu||x.dentro)h+='<button class="btn primary" data-act="fStoFecha"'+attr+'>'+(state.draft['stof_'+g.n]?'Toque de novo para somar os pontos':'Somar os pontos da rodada')+'</button>';
+    h+='<div class="small muted" style="text-align:center">Tudo começa válido. Resposta errada? Toque no ✗. Quando a maioria de quem avaliou marca ✗, ela é anulada. Única vale 10, repetida vale 5. Se todos só validarem a própria resposta, a rodada é anulada.</div>';
+    if(eu)h+='<button class="btn primary" data-act="fStoAval"'+attr+'>'+(avaliei?'Avaliado ✓ (toque para mudar seus votos)':'Avaliar')+'</button>';
+    h+='<div class="avrow" style="gap:6px;justify-content:center">'+rod.filter(m=>Object.values(g.jog||{}).includes(m)).map(m=>'<span class="chip'+(okm[m]===true?' ok':'')+'">'+(okm[m]===true?'✓ ':'')+esc(iNome(m))+'</span>').join('')+'</div>';
+    h+='<div class="small muted" style="text-align:center">Os pontos saem quando todos avaliarem ou o tempo acabar.</div>';
+    if(eu||x.dentro)h+='<button class="tfim" data-act="fStoFecha"'+attr+'>'+(state.draft['stof_'+g.n]?'Toque de novo para fechar já':'Fechar agora e somar os pontos')+'</button>';
     return h+sair;
   }
   /* resultado da rodada */
   const rp=g.rp&&Object.keys(g.rp).length?g.rp:c.pts,tot=g.pts||{},vals=rod.map(m=>rp[m]||0),mn=Math.min(...vals),mx=Math.max(...vals);
   const bebem=rod.length>1&&mn<mx?rod.filter(m=>(rp[m]||0)===mn):[];
   const ord=rod.slice().sort((a,b)=>(tot[b]||0)-(tot[a]||0)||(rp[b]||0)-(rp[a]||0));
-  h+=bebem.length?fBebe(bebem):'<div class="empty">Empatou todo mundo. Ninguém bebe.</div>';
+  h+=g.anul?'<div class="empty">Rodada anulada: todos só validaram a própria resposta. Ninguém pontua e ninguém bebe.</div>':bebem.length?fBebe(bebem):'<div class="empty">Empatou todo mundo. Ninguém bebe.</div>';
   h+='<div class="list" style="gap:6px">'+ord.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+'</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip ok">+'+(rp[m]||0)+'</span><b style="min-width:40px;text-align:right">'+(tot[m]||0)+'</b></span></div>').join('')+'</div>';
-  if(eu)h+='<div class="small muted" style="text-align:center">Seus pontos: '+cs.map((cn,i)=>esc(cn)+' '+(((c.det[eu]||[])[i]||{}).p||0)).join(' · ')+'</div>';
+  if(eu&&!g.anul)h+='<div class="small muted" style="text-align:center">Seus pontos: '+cs.map((cn,i)=>esc(cn)+' '+(((c.det[eu]||[])[i]||{}).p||0)).join(' · ')+'</div>';
   return h+x.denovo('Próxima letra');
 }
 function stoAcao(act,d,evn,k,g,me,rod){
@@ -2398,17 +2428,16 @@ function stoAcao(act,d,evn,k,g,me,rod){
     const arr=stoMinhas(g),falta=arr.findIndex(s=>!s);
     if(falta>=0){const el=document.getElementById('sto_'+g.n+'_'+falta);if(el)el.focus();return toast('Preencha todas as categorias para dar STOP.');}
     clearTimeout(stoT);const a=document.activeElement;if(a&&a.blur)a.blur();
-    fUp(evn,k,{['resp.'+me.id]:arr,fase:'conf',stopPor:me.id});return;}
+    fUp(evn,k,{['resp.'+me.id]:arr,fase:'conf',stopPor:me.id,cfT0:Date.now(),ok:{}});return;}
   if(act==='fStoInv'&&fase==='conf'&&me&&rod.includes(me.id)&&rod.includes(d.m)&&d.m!==me.id){
     const i=parseInt(d.v,10);if(!(i>=0&&i<stoCats(g).length))return;const key='c'+i+'_'+d.m,ja=((g.inval||{})[key]||{})[me.id]===true;
     fUp(evn,k,{['inval.'+key+'.'+me.id]:!ja});return;}
   if(act==='fStoFecha'&&fase==='conf'&&((me&&rod.includes(me.id))||dentro)){
     const kk='stof_'+g.n;if(!state.draft[kk]){state.draft[kk]=1;render();return;}delete state.draft[kk];
-    /* soma numa transação: se dois celulares tocarem juntos, os pontos entram uma vez só */
-    const ref=db.doc('games/'+fGid(evn,k));
-    db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||(G.fase||'esc')!=='conf'||G.n!==g.n)return;
-      const r=Array.isArray(G.rod)?G.rod:[],c=stoConta(G,r),tot={...(G.pts||{})};r.forEach(m=>{tot[m]=(tot[m]||0)+c.pts[m];});t.update(ref,{fase:'res',rp:c.pts,pts:tot});
-    }).catch(()=>toast('Não consegui gravar. Confira a internet.'));return;}
+    stoFecha(evn,k,fGid(evn,k),g.n);return;}
+  /* Avaliar: confirma os meus votos; tocar de novo reabre para mudar (revalidar) */
+  if(act==='fStoAval'&&fase==='conf'&&me&&rod.includes(me.id)){
+    fUp(evn,k,{['ok.'+me.id]:!((g.ok||{})[me.id]===true)});return;}
 }
 /* tirar do jogo quem foi embora (jogos da base dos jogos de shot: Stop e Desenha e adivinha) */
 function fTiraHTML(e,k,g,rod){
