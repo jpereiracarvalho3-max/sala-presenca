@@ -2266,6 +2266,7 @@ function fAcao(act,d,evn){
   if(k==='sto'&&/^fSto/.test(act)){stoAcao(act,d,evn,k,g,me,rod);return;}
   if(k==='des'&&/^fDes/.test(act)){desAcao(act,d,evn,k,g,me,rod);return;}
   if(act==='fTira'){fTira(evn,k,g,d.m);return;}
+  if(act==='fRenuncia'){fRenuncia(evn,k,g);return;}
   if(act==='fLobby'){fUp(evn,k,{st:'lobby'});return;}
   if(act==='fStart'){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
@@ -2372,7 +2373,7 @@ function stoLobbyHTML(e,g,attr){
 }
 function stoRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,cs=stoCats(g),eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',resp=g.resp||{};
-  const sair=jPodeTirar(e,x.dentro)?jMais(e,fTiraHTML(e,k,g,rod)+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'')):'';
+  const sair=jPodeTirar(e,x.dentro)?jMais(e,fRenunciaHTML(e,k,g,rod)+fTiraHTML(e,k,g,rod)+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'')):'';
   let h='<div class="stoletra"><span class="small muted">Letra</span><b>'+esc(g.letra||'?')+'</b></div>';
   if(fase==='esc'){
     if(+g.tempo>0)h+='<div class="row between"><span class="small muted">Tempo</span><span class="chip warn" id="stoRel">'+Math.floor(g.tempo/60)+':00</span></div>';
@@ -2412,7 +2413,7 @@ function stoRodada(e,k,g,x){
   h+=g.anul?'<div class="empty">Rodada anulada: todos só validaram a própria resposta. Ninguém pontua e ninguém bebe.</div>':bebem.length?fBebe(bebem):'<div class="empty">Empatou todo mundo. Ninguém bebe.</div>';
   h+='<div class="list" style="gap:6px">'+ord.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+'</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip ok">+'+(rp[m]||0)+'</span><b style="min-width:40px;text-align:right">'+(tot[m]||0)+'</b></span></div>').join('')+'</div>';
   if(eu&&!g.anul)h+='<div class="small muted" style="text-align:center">Seus pontos: '+cs.map((cn,i)=>esc(cn)+' '+(((c.det[eu]||[])[i]||{}).p||0)).join(' · ')+'</div>';
-  return h+x.denovo('Próxima letra');
+  return h+x.denovo('Próxima letra')+sair;
 }
 function stoAcao(act,d,evn,k,g,me,rod){
   const dentro=!!(g.jog&&g.jog[state.uid]);
@@ -2446,11 +2447,20 @@ function fTiraHTML(e,k,g,rod){
   if(!state.draft[kk])return '<button class="tfim" data-act="jTirarAbre" data-k="'+kk+'">Tirar quem saiu</button>';
   return '<div class="item"><span class="small muted">Toque em quem foi embora (toque duas vezes para confirmar).</span><div class="avrow">'+rod.map(m=>'<button class="chip" data-act="fTira" data-e="'+esc(e.id)+'" data-k="'+k+'" data-m="'+esc(m)+'">'+esc(iNome(m))+' <span aria-hidden="true">✕</span></button>').join('')+'</div><button class="tfim" data-act="jTirarAbre" data-k="'+kk+'">Fechar</button></div>';
 }
+/* renunciar: quem está jogando sai da partida no meio (dois toques), sem parar o jogo dos outros */
+function fRenunciaHTML(e,k,g,rod){const me=myMember();if(!me||!rod.includes(me.id)||!fPosso(g,me.id))return '';
+  return '<button class="tfim" data-act="fRenuncia" data-e="'+esc(e.id)+'" data-k="'+k+'">'+(state.draft['fren_'+k+'_'+g.n]?'Toque de novo para renunciar':'🏳️ Renunciar a partida')+'</button>';}
+function fRenuncia(evn,k,g){const me=myMember();if(!me||g.st!=='jogo'||!(Array.isArray(g.rod)?g.rod:[]).includes(me.id))return;
+  const kk='fren_'+k+'_'+g.n;
+  if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}
+  delete state.draft[kk];fTiraFaz(evn,k,g,me.id,'Você renunciou e saiu do jogo.');}
 function fTira(evn,k,g,m){
   if(!m||!jPodeTirar(evn,!!(g.jog&&g.jog[state.uid])))return;
   const kk='ft_'+k+'_'+m;
   if(!state.draft[kk]){state.draft[kk]=1;toast('Toque de novo para tirar '+iNome(m)+' do jogo.');setTimeout(()=>{delete state.draft[kk];},6000);return;}
-  delete state.draft[kk];
+  delete state.draft[kk];fTiraFaz(evn,k,g,m);
+}
+function fTiraFaz(evn,k,g,m,msg){
   const uid=Object.keys(g.jog||{}).find(u=>g.jog[u]===m),dd={};
   if(uid)dd.jog={[uid]:null};if(fConv(g)[m])dd.conv={[m]:null};
   if(g.st==='jogo'){
@@ -2461,7 +2471,7 @@ function fTira(evn,k,g,m){
         if(ac.length&&rod.filter(x=>x!==g.des).every(x=>ac.includes(x)))Object.assign(dd,desFimDados({...g,ac},'todos',rod));}
     }
   }
-  fSet(evn,k,dd);toast(iNome(m)+' saiu do jogo.');
+  fSet(evn,k,dd);toast(msg||iNome(m)+' saiu do jogo.');
 }
 
 /* ===================== DESENHA E ADIVINHA (presencial e na chamada) =====================
@@ -2623,7 +2633,7 @@ function desLobbyHTML(e,g,attr){
 function desRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',sou=fPosso(g,g.des),seg=iDec(g.seg)||{},pts=g.pts||{},ac=Array.isArray(g.ac)?g.ac:[];
   const nome=esc(iNome(g.des)),pular=sou?'<button class="tfim" data-act="fDesPula"'+attr+'>'+(state.draft['desp_'+g.n]?'Toque de novo para pular (você bebe)':'Pular a minha vez')+'</button>':'';
-  const mais=inner=>jMais(e,inner+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
+  const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
   const placar='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(m===g.des?' info':ac.includes(m)?' ok':'')+'">'+(m===g.des?'✏️ ':ac.includes(m)?'✓ ':'')+esc(iNome(m))+' '+(pts[m]||0)+'</span>').join('')+'</div>';
   if(fase==='esc'){
     let h='<div class="row between"><span class="small muted">'+(sou?'<b>Sua vez de desenhar</b>':'Vez de <b>'+nome+'</b> desenhar')+'</span><span class="chip warn" id="desRel">'+Math.ceil(DES_ESC_MS/1000)+' s</span></div>';
@@ -4586,7 +4596,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214010356';
+const VER='20261214104306';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
