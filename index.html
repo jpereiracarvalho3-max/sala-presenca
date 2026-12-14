@@ -1987,14 +1987,24 @@ async function qrLer(){
   };
   passo();
 }
+/* placar da noite: soma, por pessoa, os pontos de todas as partidas do Stop e do Desenha desta sala */
+function somaPts(a,b){const o={...(a||{})};for(const m of Object.keys(b||{}))o[m]=(o[m]||0)+(+b[m]||0);return o;}
+function noiteHTML(e){
+  let t={};
+  for(const k of ['sto','des']){const g=fGame(e,k);if(g)t=somaPts(t,somaPts(g.tot,g.pts));}
+  const l=Object.keys(t).filter(m=>t[m]>0).sort((a,b)=>t[b]-t[a]);
+  if(!l.length)return '';
+  return '<div class="card"><h3 style="margin:0">Placar da noite</h3><div class="avrow" style="gap:6px">'+l.map((m,i)=>'<span class="chip'+(i===0?' ok':'')+'">'+(i===0?'🏆 ':'')+esc(iNome(m))+' '+t[m]+'</span>').join('')+'</div><span class="small muted">Soma de todos os jogos desta sala.</span></div>';
+}
 function jogosMenu(e){
   /* menu em grade: um cartão por jogo, com ícone, nome, quantas pessoas precisa e se já tem partida.
      A explicação, os pré-requisitos e o "Como funciona" ficam na entrada de cada jogo, antes de começar. */
   const cartao=(v,k,rolando,n)=>{const J=F_JOGOS[k];return '<button class="jtile'+(rolando?' viva':'')+'" data-act="jogoQual" data-v="'+v+'"><span class="jic" aria-hidden="true">'+(J_IC[k]||'🎮')+'</span><b>'+J.nome+'</b><span class="jmeta">'+(rolando?'<span class="jst viva"><i class="ligpt"></i>Em andamento</span>':n?'<span class="jst">'+n+' na mesa</span>':(J.min||2)+'+ pessoas')+'</span></button>';};
   const gi=iGame(e)||{},gc=cGame(e)||{},topo='<div class="row between"><button class="btn" data-act="jogosPSair">Voltar para a sala</button><span class="chip info">Jogos</span></div>';
+  const noite=noiteHTML(e);
   const sec=(t,sub,itens)=>'<div class="card"><div><h2 style="margin:0">'+t+'</h2><span class="small muted">'+sub+'</span></div><div class="jgrid">'+itens+'</div></div>';
-  if(isOnline(e))return topo+sec('Jogos da chamada','Joga quem está sentado nesta mesa, cada um no seu celular. A ligação continua durante o jogo.',F_MESA.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join('')+cartao('tru','tru',(tGame(e)||{}).status==='playing',0)+cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
-  return topo+sec('Jogos de shot','Rápidos, com o boneco de cada um na mesa. Quem perde, bebe.',F_ORDEM.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''))+
+  if(isOnline(e))return topo+noite+sec('Jogos da chamada','Joga quem está sentado nesta mesa, cada um no seu celular. A ligação continua durante o jogo.',F_MESA.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join('')+cartao('tru','tru',(tGame(e)||{}).status==='playing',0)+cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
+  return topo+noite+sec('Jogos de shot','Rápidos, com o boneco de cada um na mesa. Quem perde, bebe.',F_ORDEM.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''))+
     sec('Jogos de conversa','Para jogar falando, com papéis e palavras secretas no celular de cada um.',cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
 }
 
@@ -2204,7 +2214,7 @@ function fNovaRodada(e,k,g,rod){
   if(k==='che'){const l=rod.filter(m=>m!==g.chefe);d.chefe=fSorteia(l.length?l:rod);d.regra=-1;}
   if(k==='sto'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=STO_LETRAS.filter(c=>!us.includes(c));if(!l.length)l=STO_LETRAS;
     d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.ok={};d.cfT0=0;d.anul=false;d.prontos={};
-    if(g.fimP){d.pts={};d.rd=1;}else d.rd=(g.rd||0)+1;d.fimP=false;d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
+    if(g.fimP){d.pts={};d.tot=somaPts(g.tot,g.pts);d.rd=1;}else d.rd=(g.rd||0)+1;d.fimP=false;d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
   if(k==='des')Object.assign(d,desNova(g,rod));
   if(F_MESA.includes(k))Object.assign(d,gNovaRodada(e,k,g,rod));
   return d;
@@ -2598,7 +2608,7 @@ function stoAcao(act,d,evn,k,g,me,rod){
     fSet(evn,k,{cats:STO_CATS.filter(c=>l.includes(c))});return;}
   if(act==='fStoTempo'){if(g.st==='jogo'||!dentro)return;const t=parseInt(d.v,10);if(STO_TEMPOS.includes(t))fSet(evn,k,{tempo:t});return;}
   if(act==='fStoRod'){if(g.st==='jogo'||!dentro)return;const t=parseInt(d.v,10);if(STO_RODS.includes(t))fSet(evn,k,{rodadas:t});return;}
-  if(act==='fStoZera'){if(g.st==='jogo'||!dentro)return;const kk='stoz_'+evn.id;if(!state.draft[kk]){state.draft[kk]=1;render();return;}delete state.draft[kk];fUp(evn,k,{pts:{},rd:0,fimP:false});return;}
+  if(act==='fStoZera'){if(g.st==='jogo'||!dentro)return;const kk='stoz_'+evn.id;if(!state.draft[kk]){state.draft[kk]=1;render();return;}delete state.draft[kk];fUp(evn,k,{pts:{},tot:somaPts(g.tot,g.pts),rd:0,fimP:false});return;}
   if(g.st!=='jogo')return;
   const fase=g.fase||'esc';
   if(act==='fStoStop'&&fase==='esc'&&me&&rod.includes(me.id)){
@@ -2688,7 +2698,7 @@ function desOpcoes(g,fora){
 function desNova(g,rod){
   const n=rod.length,ant=rod.indexOf(g.des),i=ant>=0?(ant+1)%n:g.des?0:fSorteia([...Array(n).keys()]);
   const novo=g.fimP;
-  return {fase:'esc',rd:novo?1:(g.rd||0)+1,fimP:false,prontos:{},...(novo?{pts:{}}:{}),des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
+  return {fase:'esc',rd:novo?1:(g.rd||0)+1,fimP:false,prontos:{},...(novo?{pts:{},tot:somaPts(g.tot,g.pts)}:{}),des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
 }
 const desLetras=p=>[...String(p||'')].map((c,i)=>/[0-9A-Za-zÀ-ÿ]/.test(c)?i:-1).filter(i=>i>=0);
 /* letras que viram dica: a primeira e, em palavra com 5 letras ou mais, uma sorteada */
@@ -2890,7 +2900,7 @@ function desAcao(act,d,evn,k,g,me,rod){
   if(act==='fDesVoltas'){const v=parseInt(d.v,10);if(g.st!=='jogo'&&dentro&&DES_VOLTAS.includes(v))fSet(evn,k,{voltas:v});return;}
   if(act==='fDesPronto'){if(g.st==='jogo'&&g.fase==='fim'&&!g.fimP&&me&&rod.includes(me.id))fUp(evn,k,{['prontos.'+me.id]:!((g.prontos||{})[me.id]===true)});return;}
   if(act==='fDesDica'){if(g.st!=='jogo'&&dentro)fSet(evn,k,{dicas:d.v==='1'});return;}
-  if(act==='fDesZera'){if(g.st!=='jogo'&&dentro)duplo('desz_'+evn.id,()=>fUp(evn,k,{pts:{},rd:0,fimP:false}));return;}
+  if(act==='fDesZera'){if(g.st!=='jogo'&&dentro)duplo('desz_'+evn.id,()=>fUp(evn,k,{pts:{},tot:somaPts(g.tot,g.pts),rd:0,fimP:false}));return;}
   if(g.st!=='jogo')return;
   const fase=g.fase||'esc',sou=fPosso(g,g.des),eu=me&&rod.includes(me.id)?me.id:null;
   if(act==='fDesEsc'&&fase==='esc'&&sou){desEscolhe(evn,g,parseInt(d.v,10)||0);return;}
