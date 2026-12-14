@@ -590,6 +590,19 @@ button.ludp.pode::after{content:'';position:absolute;left:50%;top:50%;width:38px
 .jseta:disabled{opacity:.3;cursor:default;transform:none;background:var(--surface);color:var(--accent)}
 .jseta.vazia{visibility:hidden}
 .jpontos{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.stoletra{display:flex;flex-direction:column;align-items:center;padding:4px 0 0}
+.stoletra b{font-family:var(--font-head);font-size:68px;line-height:1;color:var(--accent);animation:fsurge .35s ease both}
+.stocampos{display:flex;flex-direction:column;gap:10px}
+.btn.stobtn{min-height:56px;font-size:22px;letter-spacing:3px;background:var(--bad);border-color:var(--bad);color:#2A0B08}
+.btn.stobtn:active{transform:scale(.97)}
+.storesp{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);min-width:0}
+.storesp .stoq{flex:none;width:28%;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storesp b{flex:1;min-width:0;overflow-wrap:anywhere}
+.storesp.fora b{text-decoration:line-through;opacity:.55}
+.storesp.vaz b{color:var(--muted);font-weight:400}
+.stox{flex:none;min-width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;cursor:pointer;touch-action:manipulation}
+.stox[aria-pressed="true"]{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+#stoRel.bad{background:var(--bad-bg);color:var(--bad)}
 .jpontos i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .25s}
 .jpontos i.ja{background:var(--muted);opacity:.5}
 .jpontos i.on{width:20px;border-radius:999px;background:var(--accent)}
@@ -1823,16 +1836,16 @@ const cDorme=(sub)=>'<div class="cidnoite">'+cLua+'<b>A cidade dorme</b><span cl
 function cLista(ids,sel,bloq){return '<div class="cidlista">'+ids.map(m=>'<button class="stl" data-act="cSel" data-m="'+esc(m)+'" aria-pressed="'+(sel===m)+'"'+(bloq&&bloq[m]?' disabled':'')+'>'+esc(iNome(m))+(bloq&&bloq[m]?' <span class="small muted">('+bloq[m]+')</span>':'')+'</button>').join('')+'</div>';}
 function jogosTopo(e,qual){return '<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">'+(qual==='cid'?'A Cidade Dorme':'Impostor')+'</span></div>';}
 /* tela do botão Jogos: lista os jogos da sala presencial com as regras de cada um; a pessoa escolhe um e entra */
-const J_IC={cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
+const J_IC={sto:'🛑',cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
 function jogosMenu(e){
   /* menu em grade: um cartão por jogo, com ícone, nome, quantas pessoas precisa e se já tem partida.
      A explicação, os pré-requisitos e o "Como funciona" ficam na entrada de cada jogo, antes de começar. */
   const cartao=(v,k,rolando,n)=>{const J=F_JOGOS[k];return '<button class="jtile'+(rolando?' viva':'')+'" data-act="jogoQual" data-v="'+v+'"><span class="jic" aria-hidden="true">'+(J_IC[k]||'🎮')+'</span><b>'+J.nome+'</b><span class="jmeta">'+(rolando?'<span class="jst viva"><i class="ligpt"></i>Em andamento</span>':n?'<span class="jst">'+n+' na mesa</span>':(J.min||2)+'+ pessoas')+'</span></button>';};
   const gi=iGame(e)||{},gc=cGame(e)||{},topo='<div class="row between"><button class="btn" data-act="jogosPSair">Voltar para a sala</button><span class="chip info">Jogos</span></div>';
   const sec=(t,sub,itens)=>'<div class="card"><div><h2 style="margin:0">'+t+'</h2><span class="small muted">'+sub+'</span></div><div class="jgrid">'+itens+'</div></div>';
-  if(isOnline(e))return topo+sec('Jogos da chamada','Joga quem está sentado nesta mesa, cada um no seu celular. A ligação continua durante o jogo.',F_MESA.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join('')+cartao('tru','tru',(tGame(e)||{}).status==='playing',0));
+  if(isOnline(e))return topo+sec('Jogos da chamada','Joga quem está sentado nesta mesa, cada um no seu celular. A ligação continua durante o jogo.',F_MESA.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join('')+cartao('tru','tru',(tGame(e)||{}).status==='playing',0)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
   return topo+sec('Jogos de shot','Rápidos, com o boneco de cada um na mesa. Quem perde, bebe.',F_ORDEM.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''))+
-    sec('Jogos de conversa','Para jogar falando, com papéis e palavras secretas no celular de cada um.',cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length));
+    sec('Jogos de conversa','Para jogar falando, com papéis e palavras secretas no celular de cada um.',cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
 }
 
 function cidScreen(e){
@@ -1970,16 +1983,20 @@ const F_JOGOS={
   imp:{nome:'Impostor',min:3,desc:'Todos recebem a mesma palavra, menos o impostor. Descubram quem é pela conversa.',
     regras:['Cada um entra pelo próprio celular e alguém escolhe o tema.','Ao começar, todos veem a mesma palavra, menos o impostor, que só vê que é o impostor.','Em roda, cada um fala uma dica sobre a palavra, sem entregar demais.','O app sorteia quem começa e mostra de quem é a vez. Quem falou toca na setinha › para passar a vez.','Com a Dica para o impostor ligada, ele recebe uma palavra parecida para ajudar a disfarçar.','O impostor tenta se passar por quem sabe. O grupo tenta descobrir quem é.','Quando decidirem, toquem em Revelar o impostor.']},
   cid:{nome:'A Cidade Dorme',min:5,desc:'Papéis secretos com narração: de noite o assassino ataca, o anjo protege e o detetive investiga. De dia a cidade vota.',
-    regras:['Cada um entra pelo próprio celular. O celular de quem começa vira o narrador e fala o jogo em voz alta.','No começo, o papel de cada um aparece por 10 segundos e some: cidadão, assassino, anjo ou detetive.','De noite todos fecham os olhos. O narrador chama um por vez: o assassino escolhe quem morre, o anjo escolhe quem protege e o detetive investiga uma pessoa.','De manhã o narrador conta o que aconteceu. A cidade conversa e cada um vota no celular em quem eliminar. A noite volta quando todos votam ou em 5 minutos.','A cidade vence se eliminar todos os assassinos. Os assassinos vencem se ficarem em número igual ou maior que os outros.','Quem morre ou é eliminado fica em silêncio até o fim.']}
+    regras:['Cada um entra pelo próprio celular. O celular de quem começa vira o narrador e fala o jogo em voz alta.','No começo, o papel de cada um aparece por 10 segundos e some: cidadão, assassino, anjo ou detetive.','De noite todos fecham os olhos. O narrador chama um por vez: o assassino escolhe quem morre, o anjo escolhe quem protege e o detetive investiga uma pessoa.','De manhã o narrador conta o que aconteceu. A cidade conversa e cada um vota no celular em quem eliminar. A noite volta quando todos votam ou em 5 minutos.','A cidade vence se eliminar todos os assassinos. Os assassinos vencem se ficarem em número igual ou maior que os outros.','Quem morre ou é eliminado fica em silêncio até o fim.']},
+  sto:{nome:'Stop',min:2,desc:'Sai uma letra e cada um preenche as categorias no celular. Quem completar tudo primeiro grita STOP.',
+    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos. Achou uma resposta errada? Toque no ✗. Com metade ou mais dos outros marcando, ela é anulada.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.']}
 };
 const F_ORDEM=['cav','rol','vod','bom','car','sin','pro','mai','che'];
+/* jogos de conversa da base dos jogos de shot: valem na sala presencial e na chamada online */
+const F_CONV=['sto'];
 /* pré-requisito de cada jogo, mostrado no menu e na entrada: quantas pessoas e quantos celulares */
 const fReq=k=>{const J=F_JOGOS[k];return !J.um?'Um celular por pessoa':J.lim?'Até 2 pessoas por celular':'Todos em um celular só';};
 const fReqHTML=(k,e)=>{const on=!!(e&&isOnline(e)),J=F_JOGOS[k];return '<div class="avrow" style="gap:6px;margin:4px 0 2px"><span class="chip">'+(J.max?(J.max===J.min?J.min+' pessoas':'De '+J.min+' a '+J.max+' pessoas'):J.min+'+ pessoas')+'</span><span class="chip'+(on||F_JOGOS[k].um?' info':' warn')+'">'+(on?(k==='tru'?'2 ou 4 nesta mesa':'Só quem está nesta mesa'):fReq(k))+'</span></div>';};
 const fGid=(e,k)=>jEsc(e)+'_f'+k;
 const fGame=(e,k)=>state.games[fGid(e,k)]||null;
 /* cada sala tem os seus jogos: na presencial os de shot e de conversa; na chamada online só os de mesa */
-const fValido=(e,k)=>!!e&&(isOnline(e)?F_MESA.includes(k):F_ORDEM.includes(k));
+const fValido=(e,k)=>!!e&&(F_CONV.includes(k)||(isOnline(e)?F_MESA.includes(k):F_ORDEM.includes(k)));
 const fM=mid=>state.members.concat(state.guests).find(m=>m.id===mid)||{id:mid,name:'?'};
 const fPresentes=e=>state.members.concat(guestsOf(e)).filter(m=>jNaSala(e,m.id)).map(m=>m.id);
 /* joga quem sentou pelo próprio celular e também quem foi colocado na mesa por outra pessoa (está sem celular) */
@@ -2035,6 +2052,8 @@ function fNovaRodada(e,k,g,rod){
   if(k==='pro'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=F_FRASES.map((x,i)=>i).filter(i=>!us.includes(i));if(!l.length)l=F_FRASES.map((x,i)=>i);d.fr=fSorteia(l);d.usadas=us.concat(d.fr).slice(-24);d.votos={};d.rev=false;}
   if(k==='mai'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=F_ESCOLHAS.map((x,i)=>i).filter(i=>!us.includes(i));if(!l.length)l=F_ESCOLHAS.map((x,i)=>i);d.q=fSorteia(l);d.usadas=us.concat(d.q).slice(-24);d.votos={};d.rev=false;}
   if(k==='che'){const l=rod.filter(m=>m!==g.chefe);d.chefe=fSorteia(l.length?l:rod);d.regra=-1;}
+  if(k==='sto'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=STO_LETRAS.filter(c=>!us.includes(c));if(!l.length)l=STO_LETRAS;
+    d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
   if(F_MESA.includes(k))Object.assign(d,gNovaRodada(e,k,g,rod));
   return d;
 }
@@ -2067,18 +2086,20 @@ function fScreen(e,k){
     h+=jog.length?fMesa(e,k,jog,{centro:'<span class="small muted" style="text-align:center">'+jog.length+(jog.length===1?' na mesa':' na mesa')+'</span>'}):'<div class="empty">Ninguém sentou na mesa ainda.</div>';
     const cheia=!!J.max&&jog.length>=J.max;
     if(k==='lud'&&dentro)h+='<div class="seg2"><button data-act="fNp" data-v="4"'+attr+' aria-pressed="'+(g.np!==2)+'">4 peões (clássico)</button><button data-act="fNp" data-v="2"'+attr+' aria-pressed="'+(g.np===2)+'">2 peões (rápido)</button></div>';
+    if(k==='sto'&&dentro)h+=stoLobbyHTML(e,g,attr);
     if(!dentro&&cheia)h+='<div class="empty">A mesa deste jogo está cheia. Você pode assistir quando começar.</div>';
     else if(!dentro)h+='<button class="btn primary" data-act="fEntrar"'+attr+'>Sentar na mesa</button>'+(J.um&&!isOnline(e)?'<div class="small muted" style="text-align:center">Está sem celular? Peça para alguém que já sentou tocar em + Pessoa e colocar você no celular dela.</div>':'');
     else if(J.um){
       const pr=fProprios(e,g),c=fConv(g),meus=fMeus(g),fora=fPresentes(e).filter(m=>!pr.includes(m)),cheio=!!J.lim&&meus.length>=J.lim;
       if(fora.length&&state.fAdd===k)h+='<div class="item"><b>Quem vai jogar pelo seu celular?</b><span class="small muted">'+(J.lim?'Escolha 1 pessoa que está sem celular. Ela joga com você, no seu aparelho.':'Toque em quem está sem celular e quer jogar. Essas pessoas jogam pelo seu aparelho.')+' Quem não quiser jogar agora, é só não colocar.</span><div class="avrow">'+fora.map(m=>{const dono=c[m]&&(g.jog||{})[c[m]]?c[m]:'',meu=dono===state.uid,off=(dono&&!meu)||(cheio&&!meu);return '<button class="stl" data-act="fLista"'+attr+' data-m="'+esc(m)+'" aria-pressed="'+meu+'"'+(off?' disabled style="opacity:.45"':'')+'>'+esc(iNome(m))+(dono&&!meu?' <span class="small muted">(com '+esc(iNome(g.jog[dono]))+')</span>':'')+'</button>';}).join('')+'</div></div>';
     }
-    if(dentro)h+='<button class="btn primary" data-act="fStart"'+attr+(jog.length>=J.min?'':' disabled')+'>'+({cav:'Largar',rol:'Girar a roleta',vod:'Girar',bom:'Acender a bomba',car:'Dar as cartas',sin:'Começar',pro:'Sortear a frase',mai:'Sortear a pergunta',che:'Sortear o chefe',lud:'Começar o ludo',pok:'Dar as cartas',bin:'Começar o bingo',vin:'Dar as cartas',nav:'Começar a batalha',dam:'Começar a partida',des:'Começar a desenhar'})[k]+'</button>'+(jog.length<J.min?'<div class="small muted" style="text-align:center">Mínimo de '+J.min+' pessoas</div>':'');
+    if(dentro)h+='<button class="btn primary" data-act="fStart"'+attr+(jog.length>=J.min?'':' disabled')+'>'+({cav:'Largar',rol:'Girar a roleta',vod:'Girar',bom:'Acender a bomba',car:'Dar as cartas',sin:'Começar',pro:'Sortear a frase',mai:'Sortear a pergunta',che:'Sortear o chefe',lud:'Começar o ludo',pok:'Dar as cartas',bin:'Começar o bingo',vin:'Dar as cartas',nav:'Começar a batalha',dam:'Começar a partida',des:'Começar a desenhar',sto:'Sortear a letra'})[k]+'</button>'+(jog.length<J.min?'<div class="small muted" style="text-align:center">Mínimo de '+J.min+' pessoas</div>':'');
     if(dentro)h+='<button class="tfim" data-act="fSair"'+attr+'>Sair da mesa</button>';
     return h+'</div>';
   }
   const rod=(Array.isArray(g.rod)?g.rod:[]),L=fRel(e,k,g),el=Date.now()-L.t,et=fEtapa(k,g,el);L.est=et;
   const denovo=t=>(dentro?'<button class="btn primary" data-act="fStart"'+attr+'>'+t+'</button>':'')+'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>';
+  if(k==='sto')return h+stoRodada(e,k,g,{rod,me,dentro,attr,denovo})+'</div>';
   if(F_MESA.includes(k))return h+gRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(k==='cav'){
     const ordem=g.ordem||rod;
@@ -2198,6 +2219,7 @@ function fTick(){
     const tp=g.tempos||{},qm=g.queimou||{},todos=rod.every(m=>(m in tp)||qm[m]);
     if((todos||el>=(g.esp||0)+5000)&&!L.mandou&&!L.velho&&(g.host===state.uid||el>=(g.esp||0)+8000)){L.mandou=true;fUp(e,k,{fim:true});}
   }
+  if(k==='sto')stoTick(e,k,g,L);
   if(F_MESA.includes(k))gTick(e,k,g,L,el);
   const et=fEtapa(k,g,el);if(et!==L.est){L.est=et;scheduleRender();}
 }
@@ -2206,6 +2228,7 @@ function fAcao(act,d,evn){
   const k=d.k,J=F_JOGOS[k];if(act==='fRegras'){state.fRegras=state.fRegras===d.v?null:d.v;render();return;}
   if(act==='fPronto'){state.fPronto=d.m;render();return;}
   if(act==='fAdd'){state.fAdd=state.fAdd===d.v?null:d.v;render();return;}
+  if(act==='fStoPag'){state.stoCat=Math.max(0,parseInt(d.v,10)||0);render();return;}
   if(!evn||!J||!fValido(evn,k)||!iPode(evn))return;
   const g=fGame(evn,k)||{},me=myMember(),rod=g.rod||[];
   if(act==='fEntrar'){if(!me)return;if(J.max&&fJog(evn,g).length>=J.max&&!(g.jog&&g.jog[state.uid]))return toast('A mesa deste jogo está cheia.');fSet(evn,k,{jog:{[state.uid]:me.id}});return;}
@@ -2221,6 +2244,7 @@ function fAcao(act,d,evn){
     if(J.lim&&fMeus(g).length>=J.lim)return toast('Neste jogo cada celular leva só mais 1 pessoa.');
     fSet(evn,k,{conv:{[d.m]:state.uid}});return;
   }
+  if(k==='sto'&&/^fSto/.test(act)){stoAcao(act,d,evn,k,g,me,rod);return;}
   if(act==='fLobby'){fUp(evn,k,{st:'lobby'});return;}
   if(act==='fStart'){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
@@ -2240,6 +2264,130 @@ function fAcao(act,d,evn){
     const val=k==='pro'?(rod.includes(d.v)?d.v:null):(d.v==='1'?1:0);if(val===null)return;state.fPronto=null;fUp(evn,k,{['votos.'+d.de]:val});return;}
   if(act==='fRev'&&(k==='pro'||k==='mai')){fUp(evn,k,{rev:true});return;}
   if(act==='fCheRegra'&&k==='che'&&fPosso(g,g.chefe)){fUp(evn,k,{regra:fSorteia(F_REGRAS_CHEFE.map((x,i)=>i).filter(i=>i!==g.regra))});return;}
+}
+
+/* ===================== STOP (adedonha) =====================
+   Usa a base dos jogos de shot (games/{evento}_fsto). Sai uma letra, cada um preenche as categorias no próprio celular
+   (as respostas vão para resp.{pessoa}, na ordem das categorias, enquanto a pessoa digita). Quem completar tudo dá STOP
+   e a rodada para para todos (com tempo ligado, também para quando o tempo acaba). Na conferência, cada um pode marcar ✗
+   na resposta dos outros (inval.c{categoria}_{pessoa}.{quem marcou}); metade ou mais dos outros anula.
+   Pontos: única 10, repetida 5, vazia, anulada ou com outra letra 0. Quem faz menos pontos na rodada bebe. */
+const STO_CATS=['Nome','Animal','CEP (cidade, estado ou país)','Cor','Fruta','Objeto','Marca','Minha sogra é','Comida','Profissão','Filme ou série','Parte do corpo','Carro','Famoso','Cantor ou banda','Esporte','Time de futebol','Bebida','Coisa de festa','Desculpa esfarrapada'];
+const STO_PAD=STO_CATS.slice(0,8);
+const STO_LETRAS='ABCDEFGHIJLMNOPRSTUV'.split('');
+const STO_TEMPOS=[0,60,120,180];
+const stoNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const stoLobbyCats=g=>{const l=Array.isArray(g&&g.cats)?g.cats.filter(c=>STO_CATS.includes(c)):[];return l.length>=4?l:STO_PAD;};
+const stoCats=g=>Array.isArray(g&&g.cs)&&g.cs.length?g.cs:stoLobbyCats(g);
+const stoMinhas=g=>stoCats(g).map((c,i)=>String(val('sto_'+g.n+'_'+i,'')).trim().slice(0,30));
+/* conta os pontos da rodada a partir das respostas e das marcações de ✗ */
+function stoConta(g,rod){
+  const cs=stoCats(g),L=stoNorm(g.letra),resp=g.resp||{},inv=g.inval||{},need=Math.max(1,Math.ceil((rod.length-1)/2)),pts={},det={};
+  rod.forEach(m=>{pts[m]=0;det[m]=[];});
+  cs.forEach((c,i)=>{
+    const o={};
+    rod.forEach(m=>{const t=stoNorm((resp[m]||[])[i]),mk=inv['c'+i+'_'+m]||{},votos=Object.keys(mk).filter(v=>mk[v]===true&&v!==m&&rod.includes(v)).length;
+      o[m]={t,votos,st:!t?'vazia':t[0]!==L?'letra':votos>=need?'anulada':'ok'};});
+    rod.forEach(m=>{const x=o[m];x.p=x.st!=='ok'?0:rod.some(y=>y!==m&&o[y].st==='ok'&&o[y].t===x.t)?5:10;pts[m]+=x.p;det[m][i]=x;});
+  });
+  return {pts,det,need};
+}
+/* grava as respostas de quem está digitando (com uma pequena espera, para não gravar a cada letra) */
+let stoT=null;
+function stoSalva(force){
+  clearTimeout(stoT);stoT=null;
+  const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'sto'),me=myMember();
+  if(!g||g.st!=='jogo'||!me||!(g.rod||[]).includes(me.id))return;
+  const f=g.fase||'esc';if(!(f==='esc'||(force&&f==='conf')))return;
+  const arr=stoMinhas(g),ant=(g.resp||{})[me.id]||[];
+  if(arr.join('\u0001')===ant.join('\u0001'))return;
+  fUp(e,'sto',{['resp.'+me.id]:arr});
+}
+app.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id&&t.id.startsWith('sto_')){clearTimeout(stoT);stoT=setTimeout(()=>stoSalva(false),700);}});
+/* Enter passa para a próxima categoria */
+app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id&&t.id.startsWith('sto_')){ev.preventDefault();const p=t.id.split('_'),nx=document.getElementById('sto_'+p[1]+'_'+(+p[2]+1));if(nx)nx.focus();else t.blur();}});
+/* tocar no STOP com o teclado aberto não tira o foco antes do toque valer */
+app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-act=fStoStop]');if(b)ev.preventDefault();});
+function stoTick(e,k,g,L){
+  const a=document.activeElement,foco=!!(a&&a.id&&a.id.startsWith('sto_'));
+  /* alguém deu STOP: grava o que eu já escrevi e fecha o teclado para a tela de conferência aparecer */
+  if((g.fase||'esc')!=='esc'){if(foco){stoSalva(true);a.blur();}return;}
+  if(+g.tempo>0){
+    const rest=g.tempo*1000-(Date.now()-(g.at||Date.now())),r=document.getElementById('stoRel');
+    if(r){const s=Math.max(0,Math.ceil(rest/1000));r.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');r.classList.toggle('bad',s<=10);}
+    if(rest<=0&&!L.mandou&&(g.host===state.uid||rest<=-4000)){L.mandou=true;stoSalva(true);fUp(e,k,{fase:'conf',stopPor:''});}
+  }
+}
+function stoLobbyHTML(e,g,attr){
+  const sel=stoLobbyCats(g),t=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0,pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
+  return '<div class="item"><b>Categorias</b><span class="small muted">'+sel.length+' escolhidas. Toque para tirar ou colocar (de 4 a 12).</span><div class="avrow">'+STO_CATS.map(c=>'<button class="stl" data-act="fStoTema"'+attr+' data-v="'+esc(c)+'" aria-pressed="'+sel.includes(c)+'">'+esc(c)+'</button>').join('')+'</div></div>'+
+    '<div class="item"><b>Tempo da rodada</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+STO_TEMPOS.map(s=>'<button data-act="fStoTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+(s?s/60+' min':'Sem tempo')+'</button>').join('')+'</div><span class="small muted">'+(t?'Quando o tempo acabar, a rodada para sozinha.':'A rodada só para quando alguém der STOP.')+'</span></div>'+
+    (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fStoZera"'+attr+'>'+(state.draft['stoz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
+}
+function stoRodada(e,k,g,x){
+  const rod=x.rod,me=x.me,attr=x.attr,cs=stoCats(g),eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',resp=g.resp||{};
+  const sair=x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'';
+  let h='<div class="stoletra"><span class="small muted">Letra</span><b>'+esc(g.letra||'?')+'</b></div>';
+  if(fase==='esc'){
+    if(+g.tempo>0)h+='<div class="row between"><span class="small muted">Tempo</span><span class="chip warn" id="stoRel">'+Math.floor(g.tempo/60)+':00</span></div>';
+    if(eu){
+      h+='<div class="stocampos">'+cs.map((c,i)=>'<label>'+esc(c)+'<input id="sto_'+g.n+'_'+i+'" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="'+(i<cs.length-1?'next':'done')+'" placeholder="'+esc(g.letra||'')+'…" value="'+esc(val('sto_'+g.n+'_'+i,''))+'"></label>').join('')+'</div>';
+      h+='<button class="btn primary stobtn" data-act="fStoStop"'+attr+'>STOP!</button><div class="small muted" style="text-align:center">Preencha todas as categorias para poder dar STOP.</div>';
+    }else h+='<div class="empty">Você está assistindo esta rodada.</div>';
+    h+='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>{const n=(resp[m]||[]).filter(s=>String(s||'').trim()).length;return '<span class="chip'+(n>=cs.length?' ok':'')+'">'+esc(iNome(m))+' '+n+'/'+cs.length+'</span>';}).join('')+'</div>';
+    return h+sair;
+  }
+  const c=stoConta(g,rod);
+  if(fase==='conf'){
+    if(state.stoCatN!==g.n){state.stoCatN=g.n;state.stoCat=0;}
+    const n=cs.length,i=Math.min(Math.max(0,state.stoCat||0),n-1),inv=g.inval||{};
+    h+='<div class="cidfala">'+(g.stopPor?'<b>'+esc(iNome(g.stopPor))+'</b> deu STOP!':'O tempo acabou!')+' Confiram as respostas.</div>';
+    h+='<div class="jvez jmini"><button class="jseta" data-act="fStoPag" data-v="'+(i-1)+'"'+attr+' aria-label="Categoria anterior"'+(i===0?' disabled':'')+'>‹</button><div class="jmeio"><span class="small muted">Categoria '+(i+1)+' de '+n+'</span><b class="jnome">'+esc(cs[i])+'</b></div><button class="jseta" data-act="fStoPag" data-v="'+(i+1)+'"'+attr+' aria-label="Próxima categoria"'+(i===n-1?' disabled':'')+'>›</button></div>';
+    h+='<div class="jpontos" aria-hidden="true">'+cs.map((_,j)=>'<i class="'+(j===i?'on':j<i?'ja':'')+'"></i>').join('')+'</div>';
+    h+='<div class="list" style="gap:6px">'+rod.map(m=>{
+      const o=c.det[m][i],meu=m===eu,votei=!!(eu&&(inv['c'+i+'_'+m]||{})[eu]===true),txt=String((resp[m]||[])[i]||'').trim();
+      const chip=o.st==='vazia'?'<span class="chip">vazia</span>':o.st==='letra'?'<span class="chip bad">outra letra</span>':o.st==='anulada'?'<span class="chip bad">anulada</span>':'<span class="chip '+(o.p===10?'ok':'warn')+'">'+o.p+'</span>';
+      const marca=eu&&!meu&&o.t&&o.st!=='letra'?'<button class="stox" data-act="fStoInv"'+attr+' data-m="'+esc(m)+'" data-v="'+i+'" aria-pressed="'+votei+'" aria-label="Marcar como errada">✗'+(o.votos?' '+o.votos:'')+'</button>':(o.votos?'<span class="small muted">✗ '+o.votos+'</span>':'');
+      return '<div class="storesp'+(o.st==='letra'||o.st==='anulada'?' fora':o.st==='vazia'?' vaz':'')+'"><span class="stoq">'+(meu?'Você':esc(iNome(m)))+'</span><b>'+(txt?esc(txt):'—')+'</b>'+chip+marca+'</div>';
+    }).join('')+'</div>';
+    h+='<div class="small muted" style="text-align:center">Resposta errada? Toque no ✗. Com '+c.need+(c.need===1?' marcação':' marcações')+' ela é anulada. Única vale 10, repetida vale 5.</div>';
+    if(eu||x.dentro)h+='<button class="btn primary" data-act="fStoFecha"'+attr+'>'+(state.draft['stof_'+g.n]?'Toque de novo para somar os pontos':'Somar os pontos da rodada')+'</button>';
+    return h+sair;
+  }
+  /* resultado da rodada */
+  const rp=g.rp&&Object.keys(g.rp).length?g.rp:c.pts,tot=g.pts||{},vals=rod.map(m=>rp[m]||0),mn=Math.min(...vals),mx=Math.max(...vals);
+  const bebem=rod.length>1&&mn<mx?rod.filter(m=>(rp[m]||0)===mn):[];
+  const ord=rod.slice().sort((a,b)=>(tot[b]||0)-(tot[a]||0)||(rp[b]||0)-(rp[a]||0));
+  h+=bebem.length?fBebe(bebem):'<div class="empty">Empatou todo mundo. Ninguém bebe.</div>';
+  h+='<div class="list" style="gap:6px">'+ord.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+'</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip ok">+'+(rp[m]||0)+'</span><b style="min-width:40px;text-align:right">'+(tot[m]||0)+'</b></span></div>').join('')+'</div>';
+  if(eu)h+='<div class="small muted" style="text-align:center">Seus pontos: '+cs.map((cn,i)=>esc(cn)+' '+(((c.det[eu]||[])[i]||{}).p||0)).join(' · ')+'</div>';
+  return h+x.denovo('Próxima letra');
+}
+function stoAcao(act,d,evn,k,g,me,rod){
+  const dentro=!!(g.jog&&g.jog[state.uid]);
+  /* entrada do jogo: categorias, tempo e placar */
+  if(act==='fStoTema'){if(g.st==='jogo'||!dentro||!STO_CATS.includes(d.v))return;const l=stoLobbyCats(g).slice(),i=l.indexOf(d.v);
+    if(i>=0){if(l.length<=4)return toast('Deixe pelo menos 4 categorias.');l.splice(i,1);}else{if(l.length>=12)return toast('No máximo 12 categorias.');l.push(d.v);}
+    fSet(evn,k,{cats:STO_CATS.filter(c=>l.includes(c))});return;}
+  if(act==='fStoTempo'){if(g.st==='jogo'||!dentro)return;const t=parseInt(d.v,10);if(STO_TEMPOS.includes(t))fSet(evn,k,{tempo:t});return;}
+  if(act==='fStoZera'){if(g.st==='jogo'||!dentro)return;const kk='stoz_'+evn.id;if(!state.draft[kk]){state.draft[kk]=1;render();return;}delete state.draft[kk];fUp(evn,k,{pts:{}});return;}
+  if(g.st!=='jogo')return;
+  const fase=g.fase||'esc';
+  if(act==='fStoStop'&&fase==='esc'&&me&&rod.includes(me.id)){
+    const arr=stoMinhas(g),falta=arr.findIndex(s=>!s);
+    if(falta>=0){const el=document.getElementById('sto_'+g.n+'_'+falta);if(el)el.focus();return toast('Preencha todas as categorias para dar STOP.');}
+    clearTimeout(stoT);const a=document.activeElement;if(a&&a.blur)a.blur();
+    fUp(evn,k,{['resp.'+me.id]:arr,fase:'conf',stopPor:me.id});return;}
+  if(act==='fStoInv'&&fase==='conf'&&me&&rod.includes(me.id)&&rod.includes(d.m)&&d.m!==me.id){
+    const i=parseInt(d.v,10);if(!(i>=0&&i<stoCats(g).length))return;const key='c'+i+'_'+d.m,ja=((g.inval||{})[key]||{})[me.id]===true;
+    fUp(evn,k,{['inval.'+key+'.'+me.id]:!ja});return;}
+  if(act==='fStoFecha'&&fase==='conf'&&((me&&rod.includes(me.id))||dentro)){
+    const kk='stof_'+g.n;if(!state.draft[kk]){state.draft[kk]=1;render();return;}delete state.draft[kk];
+    /* soma numa transação: se dois celulares tocarem juntos, os pontos entram uma vez só */
+    const ref=db.doc('games/'+fGid(evn,k));
+    db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||(G.fase||'esc')!=='conf'||G.n!==g.n)return;
+      const r=Array.isArray(G.rod)?G.rod:[],c=stoConta(G,r),tot={...(G.pts||{})};r.forEach(m=>{tot[m]=(tot[m]||0)+c.pts[m];});t.update(ref,{fase:'res',rp:c.pts,pts:tot});
+    }).catch(()=>toast('Não consegui gravar. Confira a internet.'));return;}
 }
 
 /* ===================== JOGOS DE MESA DA CHAMADA ONLINE =====================
@@ -3461,7 +3609,11 @@ function render(){
     if(!ok||(!canManage(re)&&getStatus(re)!=='aberto')){if(re&&ok)toast(isOnline(re)?'A sala foi encerrada.':'A presença foi encerrada.');state.room=null;state.tab='eventos';}
   }
   if(state.room){
-    const sala0=state.events.find(x=>x.id===state.room);h=(isOnline(sala0)?'':h)+roomScreen(sala0);app.innerHTML=h;
+    const sala0=state.events.find(x=>x.id===state.room);
+    /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
+    const fa=document.activeElement,faId=fa&&fa.id&&/^sto_/.test(fa.id)?fa.id:'';
+    h=(isOnline(sala0)?'':h)+roomScreen(sala0);app.innerHTML=h;
+    if(faId){const nf=document.getElementById(faId);if(nf){try{nf.focus({preventScroll:true});const n=nf.value.length;nf.setSelectionRange(n,n);}catch(x){}}}
     const q0=document.getElementById('qr');
     if(q0&&window.QRCode){try{new QRCode(q0,{text:q0.dataset.text,width:176,height:176,correctLevel:QRCode.CorrectLevel.M});}catch(e){q0.textContent='Não foi possível gerar o QR code.';}}
     autoValidate();return;
@@ -3775,7 +3927,7 @@ app.addEventListener('click',async ev=>{
       if(c&&!c.fora){state.checkins[k]={...c,fora:true,table:null,call:false,rtc:{}};db.doc('checkins/'+k).update({fora:true,table:null,call:false,rtc:{}}).catch(()=>{});setTimeout(ligFecha,400);setTimeout(ligFecha,16000);}}state.tab=er&&isOnline(er)?'chat':'eventos';if(state.tab==='chat'){state.chamada=false;setTimeout(chatFim,80);}}state.jogoP=null;state.room=null;state.reactOpen=false;state.painel=0;render();return;}
   if(act==='jogosP'&&evn){const cg=cGame(evn),eu=myMember();state.jogoQual=!isOnline(evn)&&cg&&cg.status==='jogo'&&eu&&(cg.rod||[]).includes(eu.id)?'cid':'';state.jogoP=evn.id;state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   if(/^f[A-Z]/.test(act)){fAcao(act,d,evn);return;}
-  if(act==='jogoQual'){state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=d.v==='cid'?'cid':d.v==='imp'?'imp':d.v==='tru'?'tru':(String(d.v).startsWith('f:')&&(F_ORDEM.includes(String(d.v).slice(2))||F_MESA.includes(String(d.v).slice(2))))?d.v:'';state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
+  if(act==='jogoQual'){state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual=d.v==='cid'?'cid':d.v==='imp'?'imp':d.v==='tru'?'tru':(String(d.v).startsWith('f:')&&(F_CONV.includes(String(d.v).slice(2))||F_ORDEM.includes(String(d.v).slice(2))||F_MESA.includes(String(d.v).slice(2))))?d.v:'';state.impVer=false;state.cidVer=false;render();window.scrollTo(0,0);return;}
   /* A Cidade Dorme */
   if(act==='cEntrar'&&evn){if(iPode(evn))cEntrar(evn,true);return;}
   if(act==='cSair'&&evn){cEntrar(evn,false);return;}
@@ -4178,7 +4330,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261114141421';
+const VER='20261214010356';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
