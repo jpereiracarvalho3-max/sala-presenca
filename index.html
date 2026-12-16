@@ -598,6 +598,11 @@ button.fas{cursor:pointer}
 .destam[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .desesc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;text-align:center}
 .desbar{height:6px;border-radius:99px;background:var(--line,#3a322a);overflow:hidden}.desbar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px;transition:width .3s linear}.desbar.bad i{background:#ef5350}
+.telalb{display:flex;flex-direction:column;gap:10px}
+.telit{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.telfr{font-family:var(--font-head);font-size:21px;line-height:1.25}
+.tellk{align-self:flex-end;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;cursor:pointer;touch-action:manipulation;min-height:34px}
+.tellk[aria-pressed="true"]{border-color:#e53935;background:rgba(229,57,53,.15)}
 .deschutes{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
 .btn.desop{min-height:54px;font-size:20px}
 .pkmesa{border-radius:60px;background:radial-gradient(ellipse at center,#1f7a4d,#12492f);border:6px solid #3d2511;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -1903,7 +1908,7 @@ const cDorme=(sub)=>'<div class="cidnoite">'+cLua+'<b>A cidade dorme</b><span cl
 function cLista(ids,sel,bloq){return '<div class="cidlista">'+ids.map(m=>'<button class="stl" data-act="cSel" data-m="'+esc(m)+'" aria-pressed="'+(sel===m)+'"'+(bloq&&bloq[m]?' disabled':'')+'>'+esc(iNome(m))+(bloq&&bloq[m]?' <span class="small muted">('+bloq[m]+')</span>':'')+'</button>').join('')+'</div>';}
 function jogosTopo(e,qual){return '<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">'+(qual==='cid'?'A Cidade Dorme':'Impostor')+'</span></div>';}
 /* tela do botão Jogos: lista os jogos da sala presencial com as regras de cada um; a pessoa escolhe um e entra */
-const J_IC={sto:'🛑',cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
+const J_IC={tel:'📞',sto:'🛑',cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
 /* CONVITES: quando alguém senta na mesa de um jogo, aparece uma faixa no alto do app para quem está na mesma sala entrar com
    um toque. O convite vale por 30 minutos depois da última pessoa que sentou e some quando a partida começa.
    A mesma faixa mostra ao líder quem tocou em "Cheguei" e espera a presença. */
@@ -2043,7 +2048,7 @@ async function qrLer(){
 function somaPts(a,b){const o={...(a||{})};for(const m of Object.keys(b||{}))o[m]=(o[m]||0)+(+b[m]||0);return o;}
 function noiteHTML(e){
   let t={};
-  for(const k of ['sto','des']){const g=fGame(e,k);if(g)t=somaPts(t,somaPts(g.tot,g.pts));}
+  for(const k of ['sto','des','tel']){const g=fGame(e,k);if(g)t=somaPts(t,somaPts(g.tot,g.pts));}
   const l=Object.keys(t).filter(m=>t[m]>0).sort((a,b)=>t[b]-t[a]);
   if(!l.length)return '';
   if(!state.noiteAberto)return '<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><b>Placar da noite</b><div class="small muted">🏆 '+esc(iNome(l[0]))+' lidera com '+t[l[0]]+'</div></div><button class="btn" style="flex:none" data-act="noiteVer">Ver</button></div></div>';
@@ -2197,12 +2202,14 @@ const F_JOGOS={
     regras:['Cada um entra pelo próprio celular e alguém escolhe o tema.','Ao começar, todos veem a mesma palavra, menos o impostor, que só vê que é o impostor.','Em roda, cada um fala uma dica sobre a palavra, sem entregar demais.','O app sorteia quem começa e mostra de quem é a vez. Quem falou toca na setinha › para passar a vez.','Com a Dica para o impostor ligada, ele recebe uma palavra parecida para ajudar a disfarçar.','O impostor tenta se passar por quem sabe. O grupo tenta descobrir quem é.','Quando decidirem, toquem em Revelar o impostor.']},
   cid:{nome:'A Cidade Dorme',min:5,desc:'Papéis secretos com narração: de noite o assassino ataca, o anjo protege e o detetive investiga. De dia a cidade vota.',
     regras:['Cada um entra pelo próprio celular. O celular de quem começa vira o narrador e fala o jogo em voz alta.','No começo, o papel de cada um aparece por 10 segundos e some: cidadão, assassino, anjo ou detetive.','De noite todos fecham os olhos. O narrador chama um por vez: o assassino escolhe quem morre, o anjo escolhe quem protege e o detetive investiga uma pessoa.','De manhã o narrador conta o que aconteceu. A cidade conversa e cada um vota no celular em quem eliminar. A noite volta quando todos votam ou em 5 minutos.','A cidade vence se eliminar todos os assassinos. Os assassinos vencem se ficarem em número igual ou maior que os outros.','Quem morre ou é eliminado fica em silêncio até o fim.']},
+  tel:{nome:'Telefone sem fio',min:3,max:10,desc:'Cada um escreve uma frase, o próximo desenha, o seguinte adivinha o desenho... No fim, todos veem como a frase mudou pelo caminho.',
+    regras:['Cada um entra pelo próprio celular. De 3 a 10 pessoas. Na entrada dá para escolher o tempo para desenhar e quantas rodadas tem a partida.','Começo: cada um escreve uma frase secreta. Sem ideia? Toque em Sortear uma frase.','Os álbuns passam pela roda. Quem recebe uma frase desenha a frase. Quem recebe um desenho escreve o que acha que é. Cada um só vê o que veio logo antes.','A etapa passa quando todos tocam em Pronto ou o tempo acaba (vale o que estiver feito). Para escrever e para adivinhar são 45 segundos.','No fim, os álbuns aparecem um por um, passo a passo, no celular de todos. É a hora de rir de como a frase mudou.','Em cada álbum, dê ❤️ no que você mais gostou (não vale o seu). Cada ❤️ é 1 ponto para quem fez.','Quem ganhar menos ❤️ na rodada bebe. No fim da partida, quem somou mais pontos vence.']},
   sto:{nome:'Stop',min:2,desc:'Sai uma letra e cada um preenche as categorias no celular. Quem completar tudo primeiro grita STOP.',
     regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos, e tudo começa válido. Achou uma resposta errada? Toque no ✗. Depois toque em Avaliar. Dá para tocar de novo e mudar seus votos. Os pontos saem quando todos avaliarem ou em 1 minuto.','Uma resposta é anulada quando a maioria de quem avaliou marca ✗. Quem não avalia não vota. Se todos só validarem a própria resposta, a rodada é anulada e ninguém pontua.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.','Na entrada dá para escolher quantas rodadas tem a partida (3, 5, 8 ou sem fim). Entre uma rodada e outra, cada um toca em Estou pronto e a próxima letra sai quando todos estiverem prontos. Na última rodada aparece quem venceu, e quem fez menos pontos na partida bebe.']}
 };
 const F_ORDEM=['cav','rol','vod','bom','car','sin','pro','mai','che'];
 /* jogos de conversa da base dos jogos de shot: valem na sala presencial e na chamada online */
-const F_CONV=['sto','des'];
+const F_CONV=['sto','des','tel'];
 /* pré-requisito de cada jogo, mostrado no menu e na entrada: quantas pessoas e quantos celulares */
 const fReq=k=>{const J=F_JOGOS[k];return !J.um?'Um celular por pessoa':J.lim?'Até 2 pessoas por celular':'Todos em um celular só';};
 const fReqHTML=(k,e)=>{const on=!!(e&&isOnline(e)),J=F_JOGOS[k];return '<div class="avrow" style="gap:6px;margin:4px 0 2px"><span class="chip">'+(J.max?(J.max===J.min?J.min+' pessoas':'De '+J.min+' a '+J.max+' pessoas'):J.min+'+ pessoas')+'</span><span class="chip'+(on||F_JOGOS[k].um?' info':' warn')+'">'+(on?(k==='tru'?'2 ou 4 nesta mesa':'Só quem está nesta mesa'):fReq(k))+'</span></div>';};
@@ -2313,6 +2320,7 @@ function fNovaRodada(e,k,g,rod){
     d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.ok={};d.cfT0=0;d.anul=false;d.prontos={};
     if(g.fimP){d.pts={};d.tot=somaPts(g.tot,g.pts);d.rd=1;}else d.rd=(g.rd||0)+1;d.fimP=false;d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
   if(k==='des')Object.assign(d,desNova(g,rod));
+  if(k==='tel')Object.assign(d,telNova(g,rod));
   if(F_MESA.includes(k))Object.assign(d,gNovaRodada(e,k,g,rod));
   return d;
 }
@@ -2338,7 +2346,7 @@ function fVotoHTML(e,k,g,rod,opcoes){
 function fScreen(e,k){
   const J=F_JOGOS[k],g=fGame(e,k)||{},me=myMember(),E=esc(e.id),jog=fJog(e,g),dentro=!!(g.jog&&g.jog[state.uid]),attr=' data-e="'+E+'" data-k="'+k+'"';
   const podeAdd=g.st!=='jogo'&&dentro&&J.um&&!isOnline(e)&&fPresentes(e).some(m=>!fProprios(e,g).includes(m));
-  let h='<div class="row between">'+(dentro?'<button class="btn" data-act="fVoltar"'+attr+'>':'<button class="btn" data-act="jogoQual" data-v="">')+'Voltar aos jogos</button><span class="chip info">'+J.nome+'</span></div><div class="card"><div class="row between" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">'+J.nome+'</h2>'+(g.st==='jogo'?'<span class="chip ok">Rodada '+(k==='sto'&&g.rd?g.rd+(stoRod(g)?' de '+stoRod(g):''):k==='des'&&g.rd?'Desenho '+g.rd+(desVoltas(g)?' de '+desVoltas(g)*(g.rod||[]).length:''):(g.n||1))+'</span>':podeAdd?'<button class="chip" data-act="fAdd" data-v="'+k+'" aria-expanded="'+(state.fAdd===k)+'" style="cursor:pointer;flex-shrink:0;padding:6px 12px;color:var(--accent);border-color:var(--accent)">+ Pessoa</button>':'')+'</div>';
+  let h='<div class="row between">'+(dentro?'<button class="btn" data-act="fVoltar"'+attr+'>':'<button class="btn" data-act="jogoQual" data-v="">')+'Voltar aos jogos</button><span class="chip info">'+J.nome+'</span></div><div class="card"><div class="row between" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">'+J.nome+'</h2>'+(g.st==='jogo'?'<span class="chip ok">Rodada '+(k==='sto'&&g.rd?g.rd+(stoRod(g)?' de '+stoRod(g):''):k==='tel'&&g.rd?g.rd+(telRods(g)?' de '+telRods(g):''):k==='des'&&g.rd?'Desenho '+g.rd+(desVoltas(g)?' de '+desVoltas(g)*(g.rod||[]).length:''):(g.n||1))+'</span>':podeAdd?'<button class="chip" data-act="fAdd" data-v="'+k+'" aria-expanded="'+(state.fAdd===k)+'" style="cursor:pointer;flex-shrink:0;padding:6px 12px;color:var(--accent);border-color:var(--accent)">+ Pessoa</button>':'')+'</div>';
   if(state.gamesErr)return h+'<span class="chip warn">Os jogos ainda não foram liberados no banco. Peça ao administrador para atualizar as regras do Firebase.</span></div>';
   if(g.st!=='jogo'){
     h+='<div class="small muted">'+J.desc+'</div>'+fReqHTML(k,e)+fRegrasHTML(k);
@@ -2347,13 +2355,14 @@ function fScreen(e,k){
     if(k==='lud'&&dentro)h+='<div class="seg2"><button data-act="fNp" data-v="4"'+attr+' aria-pressed="'+(g.np!==2)+'">4 peões (clássico)</button><button data-act="fNp" data-v="2"'+attr+' aria-pressed="'+(g.np===2)+'">2 peões (rápido)</button></div>';
     if(k==='sto'&&dentro)h+=stoLobbyHTML(e,g,attr);
     if(k==='des'&&dentro)h+=desLobbyHTML(e,g,attr);
+    if(k==='tel'&&dentro)h+=telLobbyHTML(e,g,attr);
     if(!dentro&&cheia)h+='<div class="empty">A mesa deste jogo está cheia. Você pode assistir quando começar.</div>';
     else if(!dentro)h+='<button class="btn primary" data-act="fEntrar"'+attr+'>Sentar na mesa</button>'+(J.um&&!isOnline(e)?'<div class="small muted" style="text-align:center">Está sem celular? Peça para alguém que já sentou tocar em + Pessoa e colocar você no celular dela.</div>':'');
     else if(J.um){
       const pr=fProprios(e,g),c=fConv(g),meus=fMeus(g),fora=fPresentes(e).filter(m=>!pr.includes(m)),cheio=!!J.lim&&meus.length>=J.lim;
       if(fora.length&&state.fAdd===k)h+='<div class="item"><b>Quem vai jogar pelo seu celular?</b><span class="small muted">'+(J.lim?'Escolha 1 pessoa que está sem celular. Ela joga com você, no seu aparelho.':'Toque em quem está sem celular e quer jogar. Essas pessoas jogam pelo seu aparelho.')+' Quem não quiser jogar agora, é só não colocar.</span><div class="avrow">'+fora.map(m=>{const dono=c[m]&&(g.jog||{})[c[m]]?c[m]:'',meu=dono===state.uid,off=(dono&&!meu)||(cheio&&!meu);return '<button class="stl" data-act="fLista"'+attr+' data-m="'+esc(m)+'" aria-pressed="'+meu+'"'+(off?' disabled style="opacity:.45"':'')+'>'+esc(iNome(m))+(dono&&!meu?' <span class="small muted">(com '+esc(iNome(g.jog[dono]))+')</span>':'')+'</button>';}).join('')+'</div></div>';
     }
-    if(dentro)h+='<button class="btn primary" data-act="fStart"'+attr+(jog.length>=J.min?'':' disabled')+'>'+({cav:'Largar',rol:'Girar a roleta',vod:'Girar',bom:'Acender a bomba',car:'Dar as cartas',sin:'Começar',pro:'Sortear a frase',mai:'Sortear a pergunta',che:'Sortear o chefe',lud:'Começar o ludo',pok:'Dar as cartas',bin:'Começar o bingo',vin:'Dar as cartas',nav:'Começar a batalha',dam:'Começar a partida',des:'Começar a desenhar',sto:'Sortear a letra'})[k]+'</button>'+(jog.length<J.min?'<div class="small muted" style="text-align:center">Mínimo de '+J.min+' pessoas</div>':'');
+    if(dentro)h+='<button class="btn primary" data-act="fStart"'+attr+(jog.length>=J.min?'':' disabled')+'>'+({cav:'Largar',rol:'Girar a roleta',vod:'Girar',bom:'Acender a bomba',car:'Dar as cartas',sin:'Começar',pro:'Sortear a frase',mai:'Sortear a pergunta',che:'Sortear o chefe',lud:'Começar o ludo',pok:'Dar as cartas',bin:'Começar o bingo',vin:'Dar as cartas',nav:'Começar a batalha',dam:'Começar a partida',des:'Começar a desenhar',sto:'Sortear a letra',tel:'Começar o telefone sem fio'})[k]+'</button>'+(jog.length<J.min?'<div class="small muted" style="text-align:center">Mínimo de '+J.min+' pessoas</div>':'');
     if(dentro)h+='<button class="tfim" data-act="fSair"'+attr+'>Sair da mesa</button>';
     return h+'</div>';
   }
@@ -2361,6 +2370,7 @@ function fScreen(e,k){
   const denovo=t=>(dentro?'<button class="btn primary" data-act="fStart"'+attr+'>'+t+'</button>':'')+'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>';
   if(k==='sto')return h+stoRodada(e,k,g,{rod,me,dentro,attr,denovo})+'</div>';
   if(k==='des')return h+desRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
+  if(k==='tel')return h+telRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(F_MESA.includes(k))return h+gRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(k==='cav'){
     const ordem=g.ordem||rod;
@@ -2482,6 +2492,7 @@ function fTick(){
   }
   if(k==='sto')stoTick(e,k,g,L);
   if(k==='des')desTick(e,k,g,L,el);
+  if(k==='tel')telTick(e,k,g,L);
   if(F_MESA.includes(k))gTick(e,k,g,L,el);
   const et=fEtapa(k,g,el);if(et!==L.est){L.est=et;scheduleRender();}
 }
@@ -2510,6 +2521,7 @@ function fAcao(act,d,evn){
   }
   if(k==='sto'&&/^fSto/.test(act)){stoAcao(act,d,evn,k,g,me,rod);return;}
   if(k==='des'&&/^fDes/.test(act)){desAcao(act,d,evn,k,g,me,rod);return;}
+  if(k==='tel'&&/^fTel/.test(act)){telAcao(act,d,evn,k,g,me,rod);return;}
   if(act==='fTira'){fTira(evn,k,g,d.m);return;}
   if(act==='fRenuncia'){fRenuncia(evn,k,g);return;}
   if(act==='fLobby'){fUp(evn,k,{st:'lobby'});return;}
@@ -2517,7 +2529,7 @@ function fAcao(act,d,evn){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
     if(jog.length<J.min)return toast('Este jogo precisa de pelo menos '+J.min+' pessoas.');
     if(J.max&&jog.length>J.max)return toast('Este jogo aceita no máximo '+J.max+' pessoas.');
-    state.fPronto=null;const cont=(g.st!=='jogo'||!!g.fimP);if(cont)avisaInicio(evn,k,jog);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'&&cont?CONT_MS:0),cont,host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
+    state.fPronto=null;const cont=(g.st!=='jogo'||!!g.fimP);if(cont)avisaInicio(evn,k,jog);if(k==='tel')telLimpa(evn,g);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'&&cont?CONT_MS:0),cont,host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
   }
   if(g.st!=='jogo')return;
   const L=fRel(evn,k,g),el=Math.max(0,Date.now()-L.t);
@@ -3020,6 +3032,253 @@ function desAcao(act,d,evn,k,g,me,rod){
     delete state.draft.des_txt;if(el){el.value='';try{el.focus({preventScroll:true});}catch(er){}}
     desAcerto(evn,g.n,eu,t).then(r=>{if(r==='ok')toast('Acertou! 🎉');else if(r==='quase')toast('Quase! Está bem perto.');});return;
   }
+}
+
+/* ===================== TELEFONE SEM FIO (frase e desenho passando de mão em mão) =====================
+   Usa a base dos jogos de shot (games/{evento}_ftel), presencial e na chamada. Cada um joga no próprio celular.
+   A roda (ord) é sorteada no começo da rodada e cada pessoa abre um álbum. Etapa 0: escreve uma frase. Etapas ímpares:
+   desenha a frase que recebeu. Etapas pares: escreve o que acha que é o desenho que recebeu. Na etapa s, a pessoa da posição i
+   trabalha no álbum (i - s) da roda e vê só o que veio logo antes. Com número par de pessoas a última etapa fica de fora,
+   para todo álbum terminar num palpite.
+   O que cada um faz vai para um documento por álbum (games/{evento}_ftel_c{n}_{álbum}, campo s{etapa}: {m, t, v}), para o
+   documento principal não estourar com os desenhos. O desenho fica salvo enquanto a pessoa desenha (se o app recarregar, volta).
+   A etapa passa quando todos tocam em Pronto ou quando o tempo acaba (vale o que estiver feito).
+   No fim, os álbuns aparecem um por um, passo a passo, igual para todos. Cada um dá ❤️ em uma coisa de cada álbum (não vale a
+   própria): cada ❤️ é 1 ponto. Quem fizer menos pontos na rodada bebe; no fim da partida, quem somar mais vence. */
+const TEL_ESC_S=45,TEL_TEMPOS=[60,90,120],TEL_RODS=[1,2,3,0],TEL_MAX_TR=180,TEL_MAX_CH=40000;
+const telRods=g=>{const r=g&&g.rodadas;return TEL_RODS.includes(r)?r:1;};
+const telDur=g=>TEL_TEMPOS.includes(+(g&&g.tempo))?+g.tempo:90;
+const TEL_FRASES=['Um cachorro dirigindo um ônibus','A vaca foi pro brejo','Um pinguim de férias na praia','O churrasco pegou fogo','Uma girafa com torcicolo','O Batman comprando pão','Um tubarão com medo de água','Chovendo hambúrguer','Um polvo tocando bateria','O gato derrubou o bolo de aniversário','Um astronauta pescando na lua','A noiva fugiu de moto','Um jacaré fazendo churrasco','O garçom tropeçou com a bandeja','Uma galinha atravessando a rua','Um elefante numa bicicleta','O ônibus passou e eu perdi','Dormindo na aula','Um vampiro no dentista','A pizza saiu voando','Um cavalo jogando futebol','Ressaca depois do rodeio','Um fantasma com medo do escuro','O DJ caiu do palco','Um sapo de óculos escuros','A melancia explodiu','Um palhaço chorando no carro','O papagaio contou o segredo','Um robô dançando sertanejo','A sogra chegou de surpresa','Um macaco tirando selfie','Pescando um sapato','Um boneco de neve no deserto','O Uber errou o caminho','Uma tartaruga ganhando a corrida','O bolo de casamento caiu','Um dinossauro na fila do banco','Um peixe andando de skate','O avião pousou na piscina','Um coelho saindo da cartola','Tomando banho de mangueira','Um urso comendo pipoca no cinema','A coxinha mais famosa do Brasil','Um mágico serrando a pessoa ao meio','O Papai Noel preso na chaminé','Um porco na balada','Uma abelha com alergia a flor','O caminhão de sorvete virou','Um cachorro de terno no casamento','O cantor esqueceu a letra'];
+const telPassos=g=>{const n=(Array.isArray(g&&g.ord)?g.ord:[]).length;return n%2?n:Math.max(1,n-1);};
+const telTipo=s=>s===0?'esc':s%2?'des':'adv';
+const telSeg=(g,s)=>(telTipo(s)==='des'?telDur(g):TEL_ESC_S)*1000;
+const telDoc=(e,g,c)=>fGid(e,'tel')+'_c'+g.n+'_'+c;
+const telAlb=(e,g,c)=>state.games[telDoc(e,g,c)]||{};
+/* em qual álbum a pessoa trabalha nesta etapa (-1: não está na roda) */
+const telMeu=(g,mid)=>{const o=Array.isArray(g&&g.ord)?g.ord:[],N=o.length,i=o.indexOf(mid);return i<0||!N?-1:((i-(g.s|0))%N+N)%N;};
+const telTem=x=>!!x&&(x.t==='des'?Array.isArray(x.v)&&x.v.length>0:!!String(x.v||'').trim());
+/* o que veio antes no álbum (pula quem saiu e não fez nada) */
+const telAnt=(alb,s)=>{for(let j=s-1;j>=0;j--){const x=alb['s'+j];if(telTem(x))return {...x,j};}return null;};
+const telInp=g=>'tel_'+g.n+'_'+(g.s|0);
+const telRef=e=>db.doc('games/'+fGid(e,'tel'));
+function telNova(g,rod){
+  return {fase:'pas',ord:fEmbaralha(rod),s:0,t0:Date.now(),feitos:{},rv:{c:0,i:0},lk:{},rp:{},prontos:{},fimP:false,rd:g.fimP?1:(g.rd||0)+1,...(g.fimP?{pts:{},tot:somaPts(g.tot,g.pts)}:{})};
+}
+/* apaga os álbuns da rodada anterior (quem começa a rodada nova limpa) */
+function telLimpa(e,g){if(!g||!g.n||!Array.isArray(g.ord))return;g.ord.forEach((m,c)=>{db.doc('games/'+telDoc(e,g,c)).delete().catch(()=>{});});}
+/* relógio da etapa: quando este aparelho viu a etapa começar (quem chega atrasado usa o relógio de quem passou a etapa) */
+function telEl(e,g){
+  state.telVi=state.telVi||{};const s=g.s|0,id=fGid(e,'tel')+'_'+g.n+'_'+s;let t=state.telVi[id];
+  if(t==null){t=Date.now();if(s===0){const L=fRel(e,'tel',g);if(L.t>t)t=L.t;}
+    if(g.t0){const atraso=Date.now()-g.t0;if(atraso>2500&&atraso<telSeg(g,s)+120000)t=g.t0+(s===0&&g.cont?CONT_MS:0);}
+    state.telVi[id]=t;}
+  return Date.now()-t;
+}
+function telPassa(e,n,s){
+  const ref=telRef(e);
+  return db.runTransaction(async t=>{const x=await t.get(ref),G=x.data()||{};if(G.st!=='jogo'||G.n!==n||G.fase!=='pas'||(G.s|0)!==s)return;
+    if(s+1>=telPassos(G)||(Array.isArray(G.rod)?G.rod:[]).length<2)t.update(ref,{fase:'rev',rv:{c:0,i:0},feitos:{}});
+    else t.update(ref,{s:s+1,t0:Date.now(),feitos:{}});
+  }).catch(()=>{});
+}
+/* traços deste celular na etapa atual (começa do rascunho salvo, se o app recarregou) */
+function telLocal(e,g,mid){
+  const k=fGid(e,'tel')+'_'+g.n+'_'+(g.s|0)+'_'+mid,ent=telAlb(e,g,telMeu(g,mid))['s'+(g.s|0)],salvo=ent&&ent.m===mid&&Array.isArray(ent.v)?ent.v:[];
+  let L=state.telTr;
+  if(!L||L.k!==k){L=state.telTr={k,tr:salvo.slice(),mexeu:false};}
+  else if(!L.mexeu&&!L.tr.length&&salvo.length)L.tr=salvo.slice();
+  return L;
+}
+function telGuarda(e,g,mid){
+  clearTimeout(state.telGT);const c=telMeu(g,mid),s=g.s|0,L=state.telTr;if(c<0||!L)return;
+  state.telGT=setTimeout(()=>{db.doc('games/'+telDoc(e,g,c)).set({['s'+s]:{m:mid,t:'des',v:L.tr.slice()}},{merge:true}).catch(()=>{});},700);
+}
+async function telEnvia(e,g,mid,auto){
+  const c=telMeu(g,mid),s=g.s|0,tp=telTipo(s);if(c<0||g.fase!=='pas')return;
+  let v;
+  if(tp==='des'){clearTimeout(state.telGT);v=telLocal(e,g,mid).tr.slice();}
+  else{const el=document.getElementById(telInp(g));v=String(el?el.value:val(telInp(g),'')).trim().slice(0,80);}
+  const vazio=tp==='des'?!v.length:!v;
+  if(vazio){if(!auto)toast(tp==='des'?'Desenhe alguma coisa primeiro.':'Escreva alguma coisa primeiro.');return;}
+  if(tp!=='des'){const a=document.activeElement;if(a&&a.blur)a.blur();}
+  try{await db.doc('games/'+telDoc(e,g,c)).set({['s'+s]:{m:mid,t:tp==='des'?'des':'txt',v}},{merge:true});}catch(x){toast('Não consegui gravar. Confira a internet.');return;}
+  fUp(e,'tel',{['feitos.'+mid]:true});
+}
+/* fim da rodada: conta os ❤️ (1 ponto para quem fez a coisa curtida) */
+function telFimDados(e,G){
+  const rod=Array.isArray(G.rod)?G.rod:[],lk=G.lk||{},rp={};
+  for(const v of Object.keys(lk)){if(!rod.includes(v))continue;for(const c of Object.keys(lk[v]||{})){const s=lk[v][c];if(!(s>=0))continue;
+    const ent=telAlb(e,G,+c)['s'+s];if(ent&&ent.m&&ent.m!==v)rp[ent.m]=(rp[ent.m]||0)+1;}}
+  const lim=telRods(G);
+  return {fase:'fim',rp,pts:somaPts(G.pts,rp),prontos:{},fimP:lim>0&&(G.rd||1)>=lim};
+}
+/* revelação: anda um passo (o próximo desenho ou frase; acabou o álbum, vai para o próximo; acabaram os álbuns, resultado) */
+function telProx(e,g,c,i){
+  const N=(g.ord||[]).length,P=telPassos(g);let nc=c,ni=i+1;
+  for(;;){if(ni>=P){nc++;ni=0;if(nc>=N)break;}if(telTem(telAlb(e,g,nc)['s'+ni]))break;ni++;}
+  const ref=telRef(e);
+  return db.runTransaction(async t=>{const x=await t.get(ref),G=x.data()||{},rv=G.rv||{};if(G.st!=='jogo'||G.n!==g.n||G.fase!=='rev'||rv.c!==c||rv.i!==i)return;
+    t.update(ref,nc>=N?telFimDados(e,G):{rv:{c:nc,i:ni}});
+  }).catch(()=>toast('Não consegui gravar. Confira a internet.'));
+}
+/* ---------- desenho ---------- */
+function telPintaCv(cv,tr,a){
+  if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+  (tr||[]).forEach(s=>desRisca(c,desTraco(s),W,H));if(a)desRisca(c,a,W,H);
+}
+function telCtx(){
+  if(!state.jogoP||state.jogoQual!=='f:tel')return null;const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'tel'),me=myMember();
+  if(!g||g.st!=='jogo'||g.fase!=='pas'||telTipo(g.s|0)!=='des'||!me||!(g.rod||[]).includes(me.id)||telMeu(g,me.id)<0||(g.feitos||{})[me.id]===true)return null;
+  return {e,g,me};
+}
+/* a tela redesenha toda hora: o quadro em uso volta para o lugar, para o dedo não perder o traço */
+function telFixa(){
+  const novo=document.getElementById('telCanvas');
+  if(novo){const v=state.telCv;if(v&&v!==novo&&v.dataset.k===novo.dataset.k){v.className=novo.className;novo.replaceWith(v);}else state.telCv=novo;
+    const x=telCtx();if(x)telPintaCv(state.telCv,telLocal(x.e,x.g,x.me.id).tr,state.telAtual);}
+  telPintaV();
+}
+/* desenhos de só olhar (o que veio antes e os álbuns na revelação) */
+function telPintaV(){
+  document.querySelectorAll('canvas.telv').forEach(cv=>{const ent=(state.games[cv.dataset.doc]||{})['s'+cv.dataset.s],tr=ent&&Array.isArray(ent.v)?ent.v:[];
+    const sig=tr.length+'|'+(tr.length?String(tr[tr.length-1]).length:0);if(cv.dataset.sig===sig)return;cv.dataset.sig=sig;telPintaCv(cv,tr,null);});
+  const ult=document.querySelector('.telalb .telit:last-child'),rk=ult&&ult.dataset.rv;
+  if(rk&&state.telRvVisto!==rk){const pri=state.telRvVisto==null;state.telRvVisto=rk;if(!pri)setTimeout(()=>{try{ult.scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}},60);}
+}
+document.addEventListener('pointerdown',ev=>{
+  const cv=ev.target;if(!cv||cv.id!=='telCanvas')return;const x=telCtx();if(!x)return;ev.preventDefault();
+  try{cv.setPointerCapture(ev.pointerId);}catch(er){}
+  const L=telLocal(x.e,x.g,x.me.id);if(L.tr.length>=TEL_MAX_TR||L.tr.join('').length>=TEL_MAX_CH){toast('O desenho chegou no limite. Toque em Pronto.');return;}
+  const p=desPonto(ev,cv);if(!p)return;const bor=!!state.desBor,tam=state.desTam==null?1:state.desTam;
+  state.telAtual={c:bor?DES_BORRACHA:(state.desCor|0),t:bor?tam+3:tam,p:[p],cv,id:ev.pointerId};telPintaCv(cv,L.tr,state.telAtual);
+});
+document.addEventListener('pointermove',ev=>{
+  const a=state.telAtual;if(!a||ev.pointerId!==a.id)return;const p=desPonto(ev,a.cv);if(!p)return;
+  const u=a.p[a.p.length-1];if(Math.abs(u[0]-p[0])+Math.abs(u[1]-p[1])<6)return;a.p.push(p);
+  if(!state.telRaf)state.telRaf=requestAnimationFrame(()=>{state.telRaf=0;const x=telCtx(),b=state.telAtual;if(x&&b)telPintaCv(b.cv,telLocal(x.e,x.g,x.me.id).tr,b);});
+});
+const telSolta=ev=>{const a=state.telAtual;if(!a||(ev&&ev.pointerId!==a.id))return;state.telAtual=null;const x=telCtx();if(!x||!a.p.length)return;
+  const L=telLocal(x.e,x.g,x.me.id);for(let i=0;i<a.p.length;i+=250)L.tr.push(desStr({c:a.c,t:a.t,p:a.p.slice(Math.max(0,i-1),i+250)}));L.mexeu=true;
+  telPintaCv(a.cv,L.tr,null);telGuarda(x.e,x.g,x.me.id);};
+document.addEventListener('pointerup',telSolta);document.addEventListener('pointercancel',telSolta);
+/* Enter no campo da frase manda a frase */
+app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&/^tel_/.test(t.id||'')){ev.preventDefault();const b=document.querySelector('[data-act=fTelOk]');if(b)b.click();}});
+function telTick(e,k,g,L){
+  const me=myMember(),eu=me&&(g.rod||[]).includes(me.id)?me.id:null;
+  if(g.fase==='pas'){
+    const s=g.s|0,el=telEl(e,g),T=telSeg(g,s),rest=Math.max(0,Math.ceil((T-Math.max(0,el))/1000)),ch=g.n+'_'+s;
+    const r=document.getElementById('telRel');if(r){r.textContent=rest+' s';r.classList.toggle('bad',rest<=10);}
+    const br=document.getElementById('telBar');if(br){br.style.width=Math.max(0,Math.min(100,100*(T-el)/T)).toFixed(1)+'%';br.parentNode.classList.toggle('bad',rest<=10);}
+    const meu=eu&&telMeu(g,eu)>=0,feito=eu&&(g.feitos||{})[eu]===true;
+    if(meu&&L.telVez!==ch&&el>=0){L.telVez=ch;vibra(s?90:[120,70,120]);}
+    if(meu&&!feito&&rest<=10&&rest>0&&L.telV10!==ch){L.telV10=ch;vibra(90);}
+    /* o tempo acabou: manda o que este celular tiver feito */
+    if(meu&&!feito&&el>=T&&L.telAuto!==ch&&!L.velho){L.telAuto=ch;telEnvia(e,g,eu,true);}
+    const rod=Array.isArray(g.rod)?g.rod:[],ft=g.feitos||{},todos=rod.length>0&&rod.every(m=>ft[m]===true);
+    if((todos||el>=T+4000)&&L.telPassou!==ch&&(g.host===state.uid||el>=T+9000)){L.telPassou=ch;telPassa(e,g.n,s);}
+    return;
+  }
+  if(g.fase==='fim'){
+    const rod=g.rod||[],pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
+    if(!g.fimP&&!L.mandou&&g.host===state.uid&&fones.length>=2&&fones.every(m=>pr[m]===true)){
+      L.mandou=true;const jog=fJog(e,g);
+      if(jog.length>=2){telLimpa(e,g);fUp(e,k,{st:'jogo',n:(g.n||0)+1,at:Date.now(),cont:false,host:state.uid,rod:jog,...fNovaRodada(e,k,g,jog)});}
+    }
+  }
+}
+function telLobbyHTML(e,g,attr){
+  const t=telDur(g),r=telRods(g),pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
+  const html='<div class="item"><b>Tempo para desenhar</b><div class="seg2" style="grid-template-columns:repeat(3,1fr)">'+TEL_TEMPOS.map(s=>'<button data-act="fTelTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+({60:'1 min',90:'1 min e meio',120:'2 min'})[s]+'</button>').join('')+'</div><span class="small muted">Para escrever a frase e para adivinhar o desenho são '+TEL_ESC_S+' segundos.</span></div>'+
+    '<div class="item"><b>Rodadas da partida</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+TEL_RODS.map(v=>'<button data-act="fTelRod"'+attr+' data-v="'+v+'" aria-pressed="'+(r===v)+'">'+(v?v:'Sem fim')+'</button>').join('')+'</div><span class="small muted">'+(r?(r===1?'Uma rodada: cada álbum passa por toda a roda e no fim aparece quem venceu.':r+' rodadas. No fim aparece quem venceu.'):'A partida continua até vocês pararem.')+'</span></div>'+
+    (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fTelZera"'+attr+'>'+(state.draft['telz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
+  return lobbyAjusta('tel',attr,({60:'1 min',90:'1 min e meio',120:'2 min'})[t]+' para desenhar · '+(r?r+(r>1?' rodadas':' rodada'):'sem fim'),html);
+}
+function telRodada(e,k,g,x){
+  const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,ord=Array.isArray(g.ord)?g.ord:[],N=ord.length,P=telPassos(g),pts=g.pts||{};
+  const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
+  if(g.fase==='pas'){
+    const s=g.s|0,tp=telTipo(s),el=telEl(e,g),T=telSeg(g,s),rest=Math.max(0,Math.ceil((T-Math.max(0,el))/1000)),ft=g.feitos||{},c=eu?telMeu(g,eu):-1,feito=eu&&ft[eu]===true;
+    let h='<div class="row between"><span class="small muted">Etapa <b>'+(s+1)+' de '+P+'</b> · '+({esc:'escrever',des:'desenhar',adv:'adivinhar'})[tp]+'</span><span class="chip warn'+(rest<=10?' bad':'')+'" id="telRel">'+rest+' s</span></div>';
+    h+='<div class="desbar'+(rest<=10?' bad':'')+'" aria-hidden="true"><i id="telBar" style="width:'+Math.max(0,Math.min(100,100*(T-el)/T)).toFixed(1)+'%"></i></div>';
+    const prontos='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(ft[m]===true?' ok':'')+'">'+(ft[m]===true?'✓ ':'')+esc(iNome(m))+'</span>').join('')+'</div><div class="small muted" style="text-align:center">'+rod.filter(m=>ft[m]===true).length+' de '+rod.length+' prontos. A etapa passa quando todos tocarem em Pronto ou o tempo acabar.</div>';
+    if(!eu||c<0)return h+'<div class="desesc"><span style="font-size:42px" aria-hidden="true">📞</span><b>Você está assistindo esta rodada.</b><span class="small muted">No fim, os álbuns aparecem para todos.</span></div>'+prontos+mais('');
+    if(feito)return h+'<div class="desesc"><span style="font-size:42px" aria-hidden="true">✅</span><b>Pronto! Esperando os outros...</b><span class="small muted">'+(s+1<P?'Na próxima etapa você recebe o álbum de outra pessoa.':'Depois vem a revelação dos álbuns.')+'</span></div>'+(rest>0?'<button class="tfim" data-act="fTelMuda"'+attr+'>Mudar o que eu fiz</button>':'')+prontos+mais('');
+    const alb=telAlb(e,g,c),ant=s?telAnt(alb,s):null,doc=esc(telDoc(e,g,c));
+    const campo=ph=>'<input id="'+telInp(g)+'" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="'+ph+'" value="'+esc(val(telInp(g),''))+'">';
+    const ok='<button class="btn primary" data-act="fTelOk"'+attr+'>Pronto</button>';
+    if(tp==='esc')h+='<div class="cidfala">Escreva uma frase para começar o seu álbum. Algo engraçado e que dê para desenhar.</div>'+campo('Ex.: um cachorro dirigindo um ônibus')+'<button class="btn" data-act="fTelIdeia"'+attr+'>Sem ideia? Sortear uma frase</button>'+ok;
+    else if(tp==='des'){
+      h+=ant&&ant.t==='txt'?'<div class="cidfala">Desenhe: <b>'+esc(ant.v)+'</b></div>':ant?'<div class="cidfala">Copie este desenho do seu jeito:</div><canvas class="desc telv" width="600" height="450" data-doc="'+doc+'" data-s="'+ant.j+'"></canvas>':'<div class="cidfala">Desenhe o que quiser.</div>';
+      const cor=state.desCor|0,bor=!!state.desBor,tam=state.desTam==null?1:state.desTam;
+      h+='<canvas id="telCanvas" class="desc meu" width="600" height="450" data-k="'+esc(fGid(e,k)+'_'+g.n+'_'+s+'_'+eu)+'"></canvas>';
+      h+='<div class="desfer"><div class="descores">'+DES_COR.slice(0,DES_BORRACHA).map((cc,i)=>'<button class="descor" data-act="fTelCor"'+attr+' data-v="'+i+'" style="background:'+cc+'" aria-label="Cor '+(i+1)+'" aria-pressed="'+(!bor&&cor===i)+'"></button>').join('')+'</div>'+
+        '<div class="desbts">'+[0,1,2].map(i=>'<button class="destam" data-act="fTelTam"'+attr+' data-v="'+i+'" aria-label="Espessura '+(i+1)+'" aria-pressed="'+(tam===i)+'"><i style="width:'+(5+i*6)+'px;height:'+(5+i*6)+'px"></i></button>').join('')+
+        '<button class="stl" data-act="fTelBor"'+attr+' aria-pressed="'+bor+'">Borracha</button><button class="stl" data-act="fTelDesfaz"'+attr+'>Desfazer</button><button class="stl" data-act="fTelLimpa"'+attr+'>'+(state.draft['tell_'+g.n+'_'+s]?'Limpar mesmo?':'Limpar')+'</button></div></div>'+ok;
+    }else{
+      if(ant&&ant.t==='des')h+='<div class="cidfala">O que é este desenho? Escreva uma frase.</div><canvas class="desc telv" width="600" height="450" data-doc="'+doc+'" data-s="'+ant.j+'"></canvas>';
+      else h+='<div class="cidfala">'+(ant?'Escreva do seu jeito: <b>'+esc(ant.v)+'</b>':'Escreva uma frase qualquer.')+'</div>';
+      h+=campo('O que você acha que é?')+ok;
+    }
+    return h+prontos+mais('');
+  }
+  if(g.fase==='rev'){
+    const rv=g.rv||{c:0,i:0},c=Math.max(0,Math.min(N-1,rv.c|0)),alb=telAlb(e,g,c),lk=g.lk||{},meuLk=eu?((lk[eu]||{})[c]):null,doc=esc(telDoc(e,g,c));
+    let h='<div class="cidfala">📖 Álbum de <b>'+esc(iNome(ord[c]))+'</b> <span class="small muted">('+(c+1)+' de '+N+')</span></div><div class="telalb">';
+    for(let j=0;j<=(rv.i|0)&&j<P;j++){const ent=alb['s'+j];if(!telTem(ent))continue;
+      const n=rod.filter(v=>(lk[v]||{})[c]===j).length,pode=eu&&ent.m!==eu;
+      const lkb=pode?'<button class="tellk" data-act="fTelLk"'+attr+' data-c="'+c+'" data-v="'+j+'" aria-pressed="'+(meuLk===j)+'">'+(meuLk===j?'❤️':'🤍')+(n?' '+n:'')+'</button>':(n?'<span class="tellk" style="cursor:default">❤️ '+n+'</span>':'');
+      h+='<div class="telit" data-rv="'+g.n+'_'+c+'_'+j+'"><span class="small muted">'+esc(iNome(ent.m))+(ent.t==='des'?' desenhou':j===0?' escreveu':' achou que era')+'</span>'+
+        (ent.t==='des'?'<canvas class="desc telv" width="600" height="450" data-doc="'+doc+'" data-s="'+j+'"></canvas>':'<b class="telfr">“'+esc(ent.v)+'”</b>')+lkb+'</div>';}
+    h+='</div>';
+    let ni=(rv.i|0)+1;while(ni<P&&!telTem(alb['s'+ni]))ni++;
+    const fimAlb=ni>=P,ult=fimAlb&&c+1>=N;
+    if(fimAlb){const pri=alb.s0,fin=[...Array(P).keys()].reverse().map(j=>alb['s'+j]).find(z=>telTem(z)&&z.t==='txt');
+      if(pri&&fin&&fin!==pri)h+='<div class="small muted" style="text-align:center">Começou como “'+esc(pri.v)+'” e terminou como “'+esc(fin.v)+'”.</div>';}
+    if(eu||x.dentro)h+='<button class="btn primary" data-act="fTelProx"'+attr+' data-c="'+c+'" data-v="'+(rv.i|0)+'">'+(ult?'Ver o resultado':fimAlb?'Próximo álbum':'Mostrar o próximo')+'</button>';
+    h+='<div class="small muted" style="text-align:center">Dê ❤️ no que você mais gostou de cada álbum (vale 1 ponto para quem fez).</div>';
+    return h+mais('');
+  }
+  /* resultado da rodada */
+  const rp=g.rp||{},ord2=rod.slice().sort((a,b)=>(pts[b]||0)-(pts[a]||0)||(rp[b]||0)-(rp[a]||0));
+  let h='<div class="list" style="gap:6px">'+ord2.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+'</span><span class="row" style="gap:6px;flex-wrap:nowrap">'+(rp[m]?'<span class="chip ok">+'+rp[m]+' ❤️</span>':'')+'<b style="min-width:40px;text-align:right">'+(pts[m]||0)+'</b></span></div>').join('')+'</div>';
+  const vals=rod.map(m=>rp[m]||0),mn=Math.min(...vals),mx=Math.max(...vals),bebe=rod.length>1&&mn<mx?rod.filter(m=>(rp[m]||0)===mn):[];
+  if(g.fimP){
+    const top=pts[ord2[0]]||0,campeao=ord2.filter(m=>(pts[m]||0)===top),bot=pts[ord2[ord2.length-1]]||0,ult=ord2.length>1&&top>bot?ord2.filter(m=>(pts[m]||0)===bot):[];
+    h+='<div class="cidfala">🏆 Fim da partida! '+(campeao.length>1?'Empate entre ':'Quem venceu: ')+'<b>'+esc(campeao.map(iNome).join(', '))+'</b> com '+top+(top===1?' ponto.':' pontos.')+'</div>';
+    if(ult.length)h+=fBebe(ult);else if(!top)h+='<div class="empty">Ninguém ganhou ❤️. Ninguém bebe.</div>';
+    return h+x.denovo('Nova partida');
+  }
+  h+=bebe.length?'<div class="small muted" style="text-align:center">Menos ❤️ nesta rodada:</div>'+fBebe(bebe):'<div class="empty">Empate nos ❤️ desta rodada. Ninguém bebe.</div>';
+  const pr=g.prontos||{},fones=rod.filter(m=>Object.values(g.jog||{}).includes(m));
+  if(eu)h+='<button class="btn primary" data-act="fTelPronto"'+attr+'>'+(pr[eu]===true?'Pronto ✓ (toque para desfazer)':'Estou pronto')+'</button>';
+  h+='<div class="avrow" style="gap:6px;justify-content:center">'+fones.map(m=>'<span class="chip'+(pr[m]===true?' ok':'')+'">'+(pr[m]===true?'✓ ':'')+esc(iNome(m))+'</span>').join('')+'</div><div class="small muted" style="text-align:center">A próxima rodada começa quando todos estiverem prontos.</div>';
+  return h+x.denovo('Começar já a próxima rodada').replace('btn primary','tfim')+mais('');
+}
+function telAcao(act,d,evn,k,g,me,rod){
+  const dentro=!!(g.jog&&g.jog[state.uid]);
+  const duplo=(kk,fn)=>{if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}delete state.draft[kk];fn();};
+  if(act==='fTelCor'){state.desCor=Math.max(0,Math.min(DES_BORRACHA-1,parseInt(d.v,10)||0));state.desBor=false;render();return;}
+  if(act==='fTelTam'){state.desTam=Math.max(0,Math.min(2,parseInt(d.v,10)||0));render();return;}
+  if(act==='fTelBor'){state.desBor=!state.desBor;render();return;}
+  if(act==='fTelTempo'){const t=parseInt(d.v,10);if(g.st!=='jogo'&&dentro&&TEL_TEMPOS.includes(t))fSet(evn,k,{tempo:t});return;}
+  if(act==='fTelRod'){const v=parseInt(d.v,10);if(g.st!=='jogo'&&dentro&&TEL_RODS.includes(v))fSet(evn,k,{rodadas:v});return;}
+  if(act==='fTelZera'){if(g.st!=='jogo'&&dentro)duplo('telz_'+evn.id,()=>fUp(evn,k,{pts:{},tot:somaPts(g.tot,g.pts),rd:0,fimP:false}));return;}
+  if(g.st!=='jogo')return;
+  const eu=me&&rod.includes(me.id)?me.id:null;
+  if(act==='fTelPronto'){if(g.fase==='fim'&&!g.fimP&&eu)fUp(evn,k,{['prontos.'+eu]:!((g.prontos||{})[eu]===true)});return;}
+  if(act==='fTelProx'){if(g.fase==='rev'&&(eu||dentro))telProx(evn,g,parseInt(d.c,10)||0,parseInt(d.v,10)||0);return;}
+  if(act==='fTelLk'){if(g.fase!=='rev'||!eu)return;const c=parseInt(d.c,10),j=parseInt(d.v,10);if(!(c>=0&&j>=0))return;
+    const ent=telAlb(evn,g,c)['s'+j];if(!ent||ent.m===eu)return;const cur=((g.lk||{})[eu]||{})[c];fUp(evn,k,{['lk.'+eu+'.'+c]:cur===j?-1:j});return;}
+  if(g.fase!=='pas'||!eu||telMeu(g,eu)<0)return;
+  const s=g.s|0,feito=(g.feitos||{})[eu]===true;
+  if(act==='fTelMuda'){if(feito)fUp(evn,k,{['feitos.'+eu]:false});return;}
+  if(feito)return;
+  if(act==='fTelOk'){telEnvia(evn,g,eu,false);return;}
+  if(act==='fTelIdeia'&&telTipo(s)==='esc'){const f=fSorteia(TEL_FRASES),id=telInp(g);state.draft[id]=f;const el=document.getElementById(id);if(el)el.value=f;render();return;}
+  if(telTipo(s)!=='des')return;
+  const L=telLocal(evn,g,eu);
+  if(act==='fTelDesfaz'){L.tr.pop();L.mexeu=true;telGuarda(evn,g,eu);render();return;}
+  if(act==='fTelLimpa'){duplo('tell_'+g.n+'_'+s,()=>{state.telAtual=null;L.tr=[];L.mexeu=true;telGuarda(evn,g,eu);render();});return;}
 }
 
 /* ===================== JOGOS DE MESA DA CHAMADA ONLINE =====================
@@ -4257,7 +4516,7 @@ function render(){
     const sala0=state.events.find(x=>x.id===state.room);
     /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
     const fa=document.activeElement,faId=fa&&fa.id&&/^(sto_|des_txt$)/.test(fa.id)?fa.id:'';
-    h=(isOnline(sala0)?'':h)+convHTML(true)+roomScreen(sala0);app.innerHTML=h;desFixa();
+    h=(isOnline(sala0)?'':h)+convHTML(true)+roomScreen(sala0);app.innerHTML=h;desFixa();try{telFixa();}catch(x){}
     if(faId){const nf=document.getElementById(faId);if(nf){try{nf.focus({preventScroll:true});const n=nf.value.length;nf.setSelectionRange(n,n);}catch(x){}}}
     const q0=document.getElementById('qr');
     if(q0&&window.QRCode){try{new QRCode(q0,{text:q0.dataset.text,width:176,height:176,correctLevel:QRCode.CorrectLevel.M});}catch(e){q0.textContent='Não foi possível gerar o QR code.';}}
@@ -5061,7 +5320,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261215225227';
+const VER='20261215231227';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
