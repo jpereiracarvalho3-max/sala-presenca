@@ -2104,9 +2104,9 @@ function jogosMenu(e){
   const gi=iGame(e)||{},gc=cGame(e)||{},topo='<div class="row between"><button class="btn" data-act="jogosPSair">Voltar para a sala</button><span class="chip info">Jogos</span></div>';
   const noite=noiteHTML(e);
   const sec=(t,sub,itens)=>'<div class="card"><div><h2 style="margin:0">'+t+'</h2><span class="small muted">'+sub+'</span></div><div class="jgrid">'+itens+'</div></div>';
-  if(isOnline(e))return topo+noite+sec('Jogos da chamada','Joga quem está sentado nesta mesa, cada um no seu celular. A ligação continua durante o jogo.',F_MESA.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join('')+cartao('tru','tru',(tGame(e)||{}).status==='playing',0)+cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
-  return topo+noite+sec('Jogos de shot','Rápidos, com o boneco de cada um na mesa. Quem perde, bebe.',F_ORDEM.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''))+
-    sec('Jogos de conversa','Para jogar falando, com papéis e palavras secretas no celular de cada um.',cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo',fJog(e,g).length);}).join(''));
+  if(isOnline(e))return topo+noite+sec('Jogos da chamada','Joga quem está sentado nesta mesa, cada um no seu celular. A ligação continua durante o jogo.',F_MESA.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo'&&fJog(e,g).length>0,fJog(e,g).length);}).join('')+cartao('tru','tru',(tGame(e)||{}).status==='playing',0)+cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo'&&fJog(e,g).length>0,fJog(e,g).length);}).join(''));
+  return topo+noite+sec('Jogos de shot','Rápidos, com o boneco de cada um na mesa. Quem perde, bebe.',F_ORDEM.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo'&&fJog(e,g).length>0,fJog(e,g).length);}).join(''))+
+    sec('Jogos de conversa','Para jogar falando, com papéis e palavras secretas no celular de cada um.',cartao('imp','imp',gi.status==='playing',iJog(e,gi).length)+cartao('cid','cid',gc.status==='jogo',iJog(e,gc).length)+F_CONV.map(k=>{const g=fGame(e,k)||{};return cartao('f:'+k,k,g.st==='jogo'&&fJog(e,g).length>0,fJog(e,g).length);}).join(''));
 }
 
 function cidScreen(e){
@@ -6100,7 +6100,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216020003';
+const VER='20261216020230';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
