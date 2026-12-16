@@ -5122,7 +5122,7 @@ app.addEventListener('input',onField);app.addEventListener('change',onField);
 
 /* dados ao vivo */
 function sub(name,ref,fn){
-  ref.onSnapshot(s=>{fn(s);state.ready[name]=true;state.loaded=Object.keys(state.ready).length===9;sweepGuests();rtcSync();scheduleRender();},e=>{state.err=e&&e.code;state.ready[name]=true;state.loaded=Object.keys(state.ready).length===9;scheduleRender();});
+  ref.onSnapshot(s=>{fn(s);state.ready[name]=true;state.loaded=Object.keys(state.ready).length===9;sweepGuests();jogosVelhos();rtcSync();scheduleRender();},e=>{state.err=e&&e.code;state.ready[name]=true;state.loaded=Object.keys(state.ready).length===9;scheduleRender();});
 }
 /* chamada de voz da mesa: ligação direta entre os aparelhos (WebRTC). Os convites de conexão viajam no registro de presença de cada um. */
 const rtc={on:false,eid:null,table:-1,me:null,stream:null,muted:false,peers:{},tries:{},lastN:{},cleaning:false};
@@ -5219,6 +5219,19 @@ function ligFecha(){
   try{if(readOnly()||!state.loaded)return;for(const e of state.events){if(!isOnline(e)||!e.chamada||ligFechando.has(e.id)||(state.ctl[e.id]||{}).status==='encerrado'||!ligVazia(e,45000))continue;
     if(!(state.isOwner||isLeader(e)))continue;ligFechando.add(e.id);db.doc('ctl/'+e.id).set({status:'encerrado',at:Date.now()}).catch(()=>{ligFechando.delete(e.id);});}}catch(x){}
 }
+/* jogos de eventos que já acabaram (mais de 1 dia) ou de chamadas já apagadas: o administrador limpa, para o app não baixar tudo de novo a cada abertura */
+function jogosVelhos(){
+  if(!state.isOwner||!state.loaded||state.err||state.gamesErr||!db)return;
+  let n=0;const agora=Date.now();
+  for(const gid in state.games){
+    if(n>=40)break;if(sweeping.has('g:'+gid))continue;
+    const eid=gid.split('_')[0].split('-m')[0];if(!/^e[0-9a-z]+$/.test(eid))continue;
+    const e=state.events.find(x=>x.id===eid);
+    if(e){if(getStatus(e)!=='encerrado')continue;const fim=Math.max(endTime(e)||0,(state.ctl[e.id]||{}).at||0,evTime(e));if(!(fim>0)||agora-fim<24*36e5)continue;}
+    else{const criado=parseInt(eid.slice(1),36);if(!(criado>1.6e12)||agora-criado<3*864e5)continue;}
+    sweeping.add('g:'+gid);n++;db.doc('games/'+gid).delete().catch(()=>{sweeping.delete('g:'+gid);});
+  }
+}
 function sweepGuests(){
   if(!state.isOwner||!state.loaded||state.err)return;
   for(const e of state.events){
@@ -5254,7 +5267,9 @@ function subscribe(){
   db.collection('chat').onSnapshot(sn=>{state.chat=toMap(sn);state.chatErr=false;chatLimpa();if(!chatPinta(true))scheduleRender();},()=>{state.chatErr=true;scheduleRender();});
   db.collection('convites').onSnapshot(s=>{state.convites=toMap(s);stSync();scheduleRender();},()=>{});
   ['splits','posts','polls'].forEach(c=>db.collection(c).onSnapshot(s=>{state.feats[c]=toMap(s);state.featErr=false;if(c==='polls')stSync();scheduleRender();},()=>{state.featErr=true;scheduleRender();}));
-  db.collection('games').onSnapshot(s=>{state.games=toMap(s);state.gamesErr=false;scheduleRender();},()=>{state.gamesErr=true;scheduleRender();});
+  /* jogos: só relê o que mudou (os desenhos guardados pesam; reler todos a cada traço travava celular fraco) */
+  let gCache={};
+  db.collection('games').onSnapshot(s=>{const mud=new Set();s.docChanges().forEach(c=>mud.add(c.doc.id));const m={};s.docs.forEach(d=>{m[d.id]=(!mud.has(d.id)&&(d.id in gCache))?gCache[d.id]:d.data();});gCache=m;state.games=Object.assign({},m);state.gamesErr=false;jogosVelhos();scheduleRender();},()=>{state.gamesErr=true;scheduleRender();});
   sub('rules',db.doc('config/rules'),s=>{const r=s.exists?s.data():{};state.rules={limite:Math.max(1,r.limite||2),dias:Math.max(1,r.dias||3),appLink:r.appLink||''};});
   setTimeout(()=>{if(!state.loaded){state.slow=true;render();}},10000);
 }
@@ -5320,7 +5335,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261215231227';
+const VER='20261215233024';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
