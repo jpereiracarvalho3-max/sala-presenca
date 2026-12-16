@@ -246,6 +246,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .chat-l{display:flex;flex-direction:column;gap:3px;min-height:140px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 2px}
 .chat-l>:first-child{margin-top:auto}
 html.so-chat,html.so-chat body{overflow:hidden;overscroll-behavior:none}
+html.na-sala,html.na-sala body{overscroll-behavior-y:none}
 html.so-chat body{position:fixed;left:0;right:0;top:0;bottom:0}
 html.so-chat.tec .tabs{display:none}
 .chat-ln{display:flex;align-items:flex-end;gap:6px}
@@ -4245,11 +4246,13 @@ function render(){
     }
     if(readOnly())h+='<div class="card"><span class="chip warn">Você está só olhando: peça ao administrador permissão de colaborador para validar presença.</span></div>';
   }else if(!myMember()&&!state.skipClaim&&state.members.length&&state.uid){h+=claimHTML();app.innerHTML=h;return;}
+  try{telaRestaura();}catch(x){}
   if(state.room){
     const re=state.events.find(x=>x.id===state.room);
     const ok=re&&(canManage(re)||!!(myMember()&&state.checkins[re.id+'_'+myMember().id]));
     if(!ok||(!canManage(re)&&getStatus(re)!=='aberto')){if(re&&ok)toast(isOnline(re)?'A sala foi encerrada.':'A presença foi encerrada.');state.room=null;state.tab='eventos';}
   }
+  try{telaSync();}catch(x){}
   if(state.room){
     const sala0=state.events.find(x=>x.id===state.room);
     /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
@@ -5026,8 +5029,39 @@ function boot(){
     let sig='';setInterval(()=>{ligFecha();if(state.room){const er=state.events.find(x=>x.id===state.room);if(er&&!isOnline(er))entraPresente(er);}const n=state.events.map(e=>e.id+getStatus(e)).join();if(n!==sig){sig=n;sweepGuests();rtcSync();scheduleRender();}else if(state.tab==='eventos'&&!state.room&&!state.editing&&Date.now()-(state.cdAt||0)>55000){state.cdAt=Date.now();scheduleRender();}},15000);
   });
 }
+/* Android: o gesto de voltar fechava o app (o app não tinha páginas no histórico) e o celular recarrega o app quando ele fica
+   em segundo plano (ou ao puxar a tela para baixo): a pessoa caía no Painel, mas continuava sentada na mesa e o jogo travava esperando por ela.
+   1) a tela aberta (sala, lista de jogos, jogo) fica guardada no aparelho e volta sozinha se o app recarregar em até 30 minutos;
+   2) o gesto de voltar anda uma tela para trás dentro do app; dentro de um jogo ele não sai (para sair, Voltar aos jogos);
+   3) dentro da sala, puxar a tela para baixo não recarrega mais a página. */
+const TELA_K='tela_v1',TELA_VALE=30*60000;
+let telaRest=false,telaUlt='',telaGrav=0,histN=0,histIgn=false;
+function telaRestaura(){
+  if(telaRest)return;telaRest=true;
+  if(state.room||state.pendingV||state.convK)return;
+  let v=null;try{v=JSON.parse(localStorage.getItem(TELA_K+'_'+state.uid)||'null');}catch(x){}
+  if(!v||!v.r||!(Date.now()-(v.at||0)<TELA_VALE))return;
+  const e=state.events.find(x=>x.id===v.r);if(!e)return;
+  state.room=e.id;state.tab='eventos';
+  if(v.p===e.id){state.jogoP=e.id;state.jogoQual=String(v.q||'');}
+}
+function telaSync(){
+  document.documentElement.classList.toggle('na-sala',!!state.room);
+  const k=state.room?state.room+'|'+(state.jogoP||'')+'|'+(state.jogoQual||''):'';
+  if(k!==telaUlt||(k&&Date.now()-telaGrav>60000)){telaUlt=k;telaGrav=Date.now();
+    try{const kk=TELA_K+'_'+state.uid;if(k)localStorage.setItem(kk,JSON.stringify({r:state.room,p:state.jogoP||null,q:state.jogoQual||'',at:Date.now()}));else localStorage.removeItem(kk);}catch(x){}}
+  if(state.room&&!histN){try{history.pushState({beb:1},'');histN=1;}catch(x){}}
+  else if(!state.room&&histN){histN=0;histIgn=true;try{history.back();}catch(x){histIgn=false;}}
+}
+window.addEventListener('popstate',()=>{
+  if(histIgn){histIgn=false;return;}
+  histN=0;if(!state.room)return;
+  if(state.jogoP&&state.jogoQual){toast('Para sair do jogo, toque em Voltar aos jogos.');telaSync();return;}
+  const b=app.querySelector(state.jogoP?'[data-act="jogosPSair"]':'[data-act="leave"]');
+  if(b)b.click();else telaSync();
+});
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261215224725';
+const VER='20261215225227';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
