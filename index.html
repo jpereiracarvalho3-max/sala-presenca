@@ -2823,7 +2823,7 @@ function fTiraFaz(evn,k,g,m,msg,extra){
     if(NOV[k]&&NOV[k].tira)Object.assign(dd,NOV[k].tira(g,m,rod)||{});
     if(k==='des'&&(g.fase==='esc'||g.fase==='des')){
       if(m===g.des)Object.assign(dd,desFimDados(g,'saiu',rod));
-      else if(g.fase==='des'){const ac=(Array.isArray(g.ac)?g.ac:[]).filter(x=>x!==m);dd.ac=ac;
+      else if(g.fase==='des'){const ac=desAc(g).filter(x=>x!==m);dd.ac=ac;
         if(ac.length&&rod.filter(x=>x!==g.des).every(x=>ac.includes(x)))Object.assign(dd,desFimDados({...g,ac},'todos',rod));}
     }
     /* sobrou só 1 pessoa: a partida volta para a entrada do jogo, sem travar */
@@ -2982,7 +2982,7 @@ function desOpcoes(g,fora){
 function desNova(g,rod){
   const n=rod.length,ant=rod.indexOf(g.des),i=ant>=0?(ant+1)%n:g.des?0:fSorteia([...Array(n).keys()]);
   const novo=g.fimP;
-  return {fase:'esc',rd:novo?1:(g.rd||0)+1,fimP:false,prontos:{},...(novo?{pts:{},tot:somaPts(g.tot,g.pts)}:{}),des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
+  return {fase:'esc',rd:novo?1:(g.rd||0)+1,fimP:false,prontos:{},...(novo?{pts:{},tot:somaPts(g.tot,g.pts)}:{}),des:rod[i],seg:iCod({o:desOpcoes(g)}),troca:false,tr:[],cur:'',ac:[],acr:{},chutes:[],fimPor:'',rp:{},t0:0,rv:[],dur:DES_TEMPOS.includes(+g.tempo)?+g.tempo:90,dicas:g.dicas!==false};
 }
 const desLetras=p=>[...String(p||'')].map((c,i)=>/[0-9A-Za-zÀ-ÿ]/.test(c)?i:-1).filter(i=>i>=0);
 /* letras que viram dica: a primeira e, em palavra com 5 letras ou mais, uma sorteada */
@@ -3002,9 +3002,12 @@ function desQuase(a,b){
   for(let i=1;i<=a.length;i++){let prev=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const tmp=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=tmp;}}
   return d[b.length]<=(b.length>=8?2:1);
 }
+/* quem acertou, na ordem. O acerto é gravado sem transação (arrayUnion em ac e o número do desenho em acr), para não ficar
+   esperando o traço ao vivo de quem desenha; um acerto que chegue atrasado de um desenho antigo (acr diferente de n) não vale. */
+const desAc=g=>{const a=Array.isArray(g&&g.ac)?g.ac:[],r=(g&&g.acr)||{};return a.filter((m,i)=>a.indexOf(m)===i&&(r[m]==null||r[m]===g.n));};
 function desFimDados(G,motivo,rod){
   rod=rod||(Array.isArray(G.rod)?G.rod:[]);
-  const ac=(Array.isArray(G.ac)?G.ac:[]).filter(m=>rod.includes(m)&&m!==G.des),rp={};
+  const ac=desAc(G).filter(m=>rod.includes(m)&&m!==G.des),rp={};
   ac.forEach((m,i)=>{rp[m]=DES_PTS[i]||5;});
   if(ac.length&&motivo!=='pulou'&&motivo!=='saiu'&&rod.includes(G.des))rp[G.des]=Math.min(10,3*ac.length);
   const pts={...(G.pts||{})};Object.keys(rp).forEach(m=>{pts[m]=(pts[m]||0)+rp[m];});
@@ -3014,17 +3017,49 @@ function desFimDados(G,motivo,rod){
 const desRef=e=>db.doc('games/'+fGid(e,'des'));
 function desFecha(e,n,motivo){
   const ref=desRef(e);
-  return db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||G.n!==n||(G.fase!=='des'&&G.fase!=='esc'))return;t.update(ref,desFimDados(G,motivo));})
+  return db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||G.n!==n||(G.fase!=='des'&&G.fase!=='esc'))return;
+    if(motivo==='todos'){const rod=Array.isArray(G.rod)?G.rod:[],ac=desAc(G);if(!ac.length||rod.some(m=>m!==G.des&&!ac.includes(m)))return;}
+    t.update(ref,desFimDados(G,motivo));})
     .catch(()=>toast('Não consegui gravar. Confira a internet.'));
 }
 function desEscolhe(e,g,i){
   const o=(iDec(g.seg)||{}).o||[],p=o[i]||o[0];if(!p)return;const ref=desRef(e);
   db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};if(G.st!=='jogo'||G.n!==g.n||G.fase!=='esc')return;
-    t.update(ref,{fase:'des',seg:iCod({p}),t0:Date.now(),rv:desRv(p),usadas:(Array.isArray(G.usadas)?G.usadas:[]).concat(p).slice(-150),tr:[],cur:'',ac:[],chutes:[]});
+    t.update(ref,{fase:'des',seg:iCod({p}),t0:Date.now(),rv:desRv(p),usadas:(Array.isArray(G.usadas)?G.usadas:[]).concat(p).slice(-150),tr:[],cur:'',ac:[],acr:{},chutes:[]});
   }).catch(()=>toast('Não consegui gravar. Confira a internet.'));
 }
-/* chute digitado (txt) ou acerto falado (txt null, marcado por quem desenha; tocar de novo desmarca) */
-function desAcerto(e,n,quem,txt){
+/* chute digitado (txt) ou acerto falado (txt null, marcado por quem desenha; tocar de novo desmarca).
+   16/12 (queixa do João: "demora para aparecer a palavra quando a pessoa acerta"): antes cada chute era uma transação, que lê
+   e grava no servidor e recomeça se o documento mudou no meio. Enquanto alguém desenha, o traço ao vivo muda o documento
+   duas vezes por segundo, então a transação recomeçava várias vezes (segundos de espera, às vezes falhava) e só depois a
+   palavra aparecia. Agora a conferência é feita no próprio celular (a palavra já está no documento), a tela muda na hora e
+   a gravação vai sem transação (arrayUnion, que o servidor junta sem conflito); os outros celulares veem no próximo aviso. */
+function desAcerto(e,g,quem,txt){
+  const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
+  if(!FV||!FV.arrayUnion)return desAcertoTx(e,g.n,quem,txt);
+  const n=g.n,rod=Array.isArray(g.rod)?g.rod:[],ac=desAc(g);
+  if(g.st!=='jogo'||g.fase!=='des'||quem===g.des||!rod.includes(quem))return Promise.resolve('');
+  if(txt==null&&ac.includes(quem)){
+    g.ac=(Array.isArray(g.ac)?g.ac:[]).filter(m=>m!==quem);
+    fUp(e,'des',{ac:FV.arrayRemove(quem),['acr.'+quem]:FV.delete()});return Promise.resolve('tirou');
+  }
+  if(ac.includes(quem))return Promise.resolve('');
+  if(txt!=null){
+    const p=(iDec(g.seg)||{}).p||'';
+    if(desNorm(txt)!==desNorm(p)){
+      const c={m:quem,t:txt,i:Math.random().toString(36).slice(2,8)};
+      g.chutes=(Array.isArray(g.chutes)?g.chutes:[]).concat(c);
+      fUp(e,'des',{chutes:FV.arrayUnion(c)});return Promise.resolve(desQuase(txt,p)?'quase':'erro');
+    }
+  }
+  g.ac=(Array.isArray(g.ac)?g.ac:[]).filter(m=>m!==quem).concat(quem);g.acr=Object.assign({},g.acr||{},{[quem]:n});
+  fUp(e,'des',{ac:FV.arrayUnion(quem),['acr.'+quem]:n}).then(()=>{
+    /* quem acertou por último fecha o desenho na hora (a transação confere no servidor se todos acertaram mesmo) */
+    const G=fGame(e,'des');if(G&&G.n===n&&G.fase==='des'){const a=desAc(G);if(a.length&&rod.every(m=>m===G.des||a.includes(m)))desFecha(e,n,'todos');}
+  });
+  return Promise.resolve('ok');
+}
+function desAcertoTx(e,n,quem,txt){
   const ref=desRef(e);
   return db.runTransaction(async t=>{
     const s=await t.get(ref),G=s.data()||{},rod=Array.isArray(G.rod)?G.rod:[],ac=Array.isArray(G.ac)?G.ac:[];
@@ -3055,6 +3090,19 @@ function desPinta(g,cv){
   if(cv.dataset.sig===sig)return;cv.dataset.sig=sig;
   const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
   tr.forEach(s=>desRisca(c,desTraco(s),W,H));if(cur)desRisca(c,desTraco(cur),W,H);if(a)desRisca(c,a,W,H);
+}
+/* o documento do jogo mudou só no desenho (cur e tr)? então basta pintar o quadro de novo */
+function desSoTraco(a,b){
+  if(!a||!b)return false;
+  for(const k of new Set(Object.keys(a).concat(Object.keys(b)))){
+    if(k==='cur'||k==='tr')continue;const x=a[k],y=b[k];if(x===y)continue;
+    if(x&&y&&typeof x==='object'&&typeof y==='object'&&JSON.stringify(x)===JSON.stringify(y))continue;return false;
+  }
+  return true;
+}
+function desPintaJa(){
+  if(state.jogoQual!=='f:des'||!state.jogoP)return;const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'des');if(!g)return;
+  const cv=state.desCv&&state.desCv.isConnected?state.desCv:document.getElementById('desCanvas');if(cv)desPinta(g,cv);
 }
 /* a tela redesenha toda hora (chutes, traço ao vivo): o quadro antigo volta para o lugar, para o dedo não perder o traço */
 function desFixa(){
@@ -3111,6 +3159,13 @@ function desTick(e,k,g,L,el){
   const br=document.getElementById('desBar');if(br){br.style.width=Math.max(0,Math.min(100,100*(T-de)/T)).toFixed(1)+'%';br.parentNode.classList.toggle('bad',s<=10);}
   const nd=desDica(g,de);if(L.dica!==nd){const ja=L.dica!=null;L.dica=nd;if(ja)scheduleRender();}
   if(de>=T&&!L.fecha&&(fPosso(g,g.des)||(g.host===state.uid&&de>=T+3000)||de>=T+8000)){L.fecha=true;desFecha(e,g.n,'tempo');}
+  /* todos acertaram: reserva para o caso de quem acertou por último não ter conseguido fechar (quem desenha na hora, o
+     dono da partida depois de 1,5 s, qualquer um depois de 4 s; tenta de novo a cada 4 s enquanto não fechar) */
+  const acT=desAc(g),rodT=g.rod||[];
+  if(acT.length&&rodT.every(m=>m===g.des||acT.includes(m))){
+    if(!L.todosVi)L.todosVi=Date.now();const vi=Date.now()-L.todosVi;
+    if((!L.todos||Date.now()-L.todos>4000)&&(fPosso(g,g.des)||(g.host===state.uid&&vi>=1500)||vi>=4000)){L.todos=Date.now();desFecha(e,g.n,'todos');}
+  }else L.todosVi=0;
   if(!document.getElementById('desCanvas'))return;desPinta(g,state.desCv&&state.desCv.isConnected?state.desCv:null);
 }
 function desLobbyHTML0(e,g,attr){
@@ -3121,11 +3176,26 @@ function desLobbyHTML0(e,g,attr){
     '<div class="item"><b>Dicas de letras</b><div class="seg2"><button data-act="fDesDica"'+attr+' data-v="1" aria-pressed="'+dic+'">Com dicas</button><button data-act="fDesDica"'+attr+' data-v="0" aria-pressed="'+(!dic)+'">Sem dicas</button></div><span class="small muted">'+(dic?'Na metade do tempo aparece a primeira letra e, perto do fim, mais uma.':'Só aparecem os tracinhos com o número de letras.')+'</span></div>'+
     (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fDesZera"'+attr+'>'+(state.draft['desz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
 }
+/* pedaços da rodada que mudam enquanto alguém digita o chute: a tela não redesenha com o teclado aberto, então
+   desRemenda troca só esses pedaços (chutes, placar e dicas) sem mexer no campo de texto */
+const desPlacarHTML=(g,rod)=>{const ac=desAc(g),pts=g.pts||{};return '<div class="avrow" id="desPlacar" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(m===g.des?' info':ac.includes(m)?' ok':'')+'">'+(m===g.des?'✏️ ':ac.includes(m)?'✓ ':'')+esc(iNome(m))+' '+(pts[m]||0)+'</span>').join('')+'</div>';};
+const desChutesHTML=g=>{const ch=(Array.isArray(g.chutes)?g.chutes:[]).slice(-5).reverse();return '<div class="deschutes" id="desChutes"'+(ch.length?'':' style="display:none"')+'>'+ch.map(c=>'<span><b>'+esc(iNome(c.m))+':</b> '+esc(c.t)+'</span>').join('')+'</div>';};
+function desRemenda(){
+  const inp=document.getElementById('des_txt');if(!inp||state.jogoQual!=='f:des')return false;
+  const e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,'des'),me=myMember();
+  /* o desenho acabou, mudou ou a pessoa já acertou (quem desenha marcou): o campo some, então fecha o teclado e redesenha */
+  if(!g||g.st!=='jogo'||g.fase!=='des'||String(g.n)!==inp.dataset.n||!me||desAc(g).includes(me.id)){inp.blur();return false;}
+  const troca=(id,html)=>{const v=document.getElementById(id);if(v&&v.outerHTML!==html)v.outerHTML=html;};
+  troca('desChutes',desChutesHTML(g));troca('desPlacar',desPlacarHTML(g,Array.isArray(g.rod)?g.rod:[]));
+  const pv=document.getElementById('desPal');if(pv){const p=(iDec(g.seg)||{}).p||'',mostra=(Array.isArray(g.rv)?g.rv:[]).slice(0,desDica(g,desEl(e,g))),nh=desPadrao(p,mostra);
+    const sp=pv.querySelector('small');if(sp&&pv.innerHTML!==nh+sp.outerHTML)pv.innerHTML=nh+sp.outerHTML;}
+  return true;
+}
 function desRodada(e,k,g,x){
-  const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',sou=fPosso(g,g.des),seg=iDec(g.seg)||{},pts=g.pts||{},ac=Array.isArray(g.ac)?g.ac:[];
+  const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',sou=fPosso(g,g.des),seg=iDec(g.seg)||{},pts=g.pts||{},ac=desAc(g);
   const nome=esc(iNome(g.des)),pular=sou?'<button class="tfim" data-act="fDesPula"'+attr+'>'+(state.draft['desp_'+g.n]?'Toque de novo para pular (você bebe)':'Pular a minha vez')+'</button>':'';
   const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
-  const placar='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(m===g.des?' info':ac.includes(m)?' ok':'')+'">'+(m===g.des?'✏️ ':ac.includes(m)?'✓ ':'')+esc(iNome(m))+' '+(pts[m]||0)+'</span>').join('')+'</div>';
+  const placar=desPlacarHTML(g,rod);
   if(fase==='esc'){
     let h='<div class="row between'+(sou?' suavez':'')+'"><span class="small muted">'+(sou?'<b>Sua vez de desenhar</b>':'Vez de <b>'+nome+'</b> desenhar')+'</span><span class="chip warn" id="desRel">'+Math.ceil(DES_ESC_MS/1000)+' s</span></div>';
     if(sou)h+='<div class="cidfala">Escolha o que vai desenhar. Só você vê.</div><div class="list" style="gap:8px">'+(seg.o||[]).map((p,i)=>'<button class="btn primary desop" data-act="fDesEsc"'+attr+' data-v="'+i+'">'+esc(p)+'</button>').join('')+'</div>'+
@@ -3161,7 +3231,7 @@ function desRodada(e,k,g,x){
   h+='<div class="desbar'+(rest<=10?' bad':'')+'" aria-hidden="true"><i id="desBar" style="width:'+Math.max(0,Math.min(100,100*(T-de)/T)).toFixed(1)+'%"></i></div>';
   if(sou)h+='<div class="cidfala">Desenhe: <b>'+esc(p)+'</b></div>';
   else if(eu&&ac.includes(eu))h+='<div class="cidfala">Você acertou: <b>'+esc(p)+'</b>! Não conte para ninguém.</div>';
-  else h+='<div class="despal" aria-label="Palavra com '+nl+' letras">'+desPadrao(p,mostra)+'<small>'+nl+' letras'+(p.includes(' ')?', mais de uma palavra':'')+'</small></div>';
+  else h+='<div class="despal" id="desPal" aria-label="Palavra com '+nl+' letras">'+desPadrao(p,mostra)+'<small>'+nl+' letras'+(p.includes(' ')?', mais de uma palavra':'')+'</small></div>';
   h+=cv;
   if(sou){
     const cor=state.desCor|0,bor=!!state.desBor,tam=state.desTam==null?1:state.desTam;
@@ -3170,10 +3240,9 @@ function desRodada(e,k,g,x){
       '<button class="stl" data-act="fDesBor"'+attr+' aria-pressed="'+bor+'">Borracha</button><button class="stl" data-act="fDesDesfaz"'+attr+'>Desfazer</button><button class="stl" data-act="fDesLimpa"'+attr+'>'+(state.draft['desl_'+g.n]?'Limpar mesmo?':'Limpar')+'</button></div></div>';
     const outros=rod.filter(m=>m!==g.des);
     h+='<div class="item"><b>Acertaram falando?</b><span class="small muted">Toque no nome de quem acertou em voz alta. Tocou errado? Toque de novo para tirar.</span><div class="avrow">'+outros.map(m=>'<button class="stl" data-act="fDesFalou"'+attr+' data-m="'+esc(m)+'" aria-pressed="'+ac.includes(m)+'">'+(ac.includes(m)?'✓ ':'')+esc(iNome(m))+'</button>').join('')+'</div></div>';
-  }else if(eu&&!ac.includes(eu))h+='<div class="row" style="flex-wrap:nowrap"><input id="des_txt" class="grow" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="O que é isso? Chute aqui" value="'+esc(val('des_txt',''))+'"><button class="btn primary" data-act="fDesChuta"'+attr+'>Chutar</button></div>';
+  }else if(eu&&!ac.includes(eu))h+='<div class="row" style="flex-wrap:nowrap"><input id="des_txt" data-n="'+g.n+'" class="grow" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="O que é isso? Chute aqui" value="'+esc(val('des_txt',''))+'"><button class="btn primary" data-act="fDesChuta"'+attr+'>Chutar</button></div>';
   else if(!eu)h+='<div class="small muted" style="text-align:center">Você está assistindo esta rodada.</div>';
-  const ch=(Array.isArray(g.chutes)?g.chutes:[]).slice(-5).reverse();
-  if(ch.length)h+='<div class="deschutes">'+ch.map(c=>'<span><b>'+esc(iNome(c.m))+':</b> '+esc(c.t)+'</span>').join('')+'</div>';
+  h+=desChutesHTML(g);
   return h+placar+mais(pular+'<button class="tfim" data-act="fDesFim"'+attr+'>'+(state.draft['desf_'+g.n]?'Toque de novo para encerrar':'Encerrar esta rodada')+'</button>');
 }
 function desAcao(act,d,evn,k,g,me,rod){
@@ -3196,12 +3265,16 @@ function desAcao(act,d,evn,k,g,me,rod){
   if(act==='fDesFim'&&(fase==='esc'||fase==='des')&&(eu||dentro||adm()||isLeader(evn))){duplo('desf_'+g.n,()=>desFecha(evn,g.n,'encerrada'));return;}
   if(fase!=='des')return;
   if(act==='fDesDesfaz'&&sou){const tr=(Array.isArray(g.tr)?g.tr:[]).slice(0,-1);g.tr=tr;fUp(evn,k,{tr,cur:''});return;}
-  if(act==='fDesLimpa'&&sou){duplo('desl_'+g.n,()=>{state.desAtual=null;g.tr=[];fUp(evn,k,{tr:[],cur:''});});return;}
-  if(act==='fDesFalou'&&sou&&rod.includes(d.m)&&d.m!==g.des){desAcerto(evn,g.n,d.m,null);return;}
-  if(act==='fDesChuta'&&eu&&eu!==g.des&&!(g.ac||[]).includes(eu)){
+  if(act==='fDesLimpa'&&sou){duplo('desl_'+g.n,()=>{state.desAtual=null;g.tr=[];fUp(evn,k,{tr:[],cur:''});render();});return;}
+  if(act==='fDesFalou'&&sou&&rod.includes(d.m)&&d.m!==g.des){desAcerto(evn,g,d.m,null).then(()=>render());return;}
+  if(act==='fDesChuta'&&eu&&eu!==g.des&&!desAc(g).includes(eu)){
     const el=document.getElementById('des_txt'),t=((el&&el.value)||'').trim().slice(0,30);if(!t)return;
     delete state.draft.des_txt;if(el){el.value='';try{el.focus({preventScroll:true});}catch(er){}}
-    desAcerto(evn,g.n,eu,t).then(r=>{if(r==='ok')toast('Acertou! 🎉');else if(r==='quase')toast('Quase! Está bem perto.');});return;
+    /* a resposta vem na hora (conferida no próprio celular): acertou, a palavra aparece já; errou, o chute entra na lista já */
+    desAcerto(evn,g,eu,t).then(r=>{
+      if(r==='ok'){if(el)try{el.blur();}catch(er){}state.deferred=false;render();toast('Acertou! 🎉');vibra(60);}
+      else{if(r==='quase')toast('Quase! Está bem perto.');if(!desRemenda())scheduleRender();}
+    });return;
   }
 }
 
@@ -5145,7 +5218,12 @@ function scheduleRender(){
   try{pilulaSync();}catch(x){}
   if(pressing){state.deferred=true;return;}
   const a=document.activeElement;
-  if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){state.deferred=true;return;}
+  if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){
+    /* no Desenha e adivinha, com o teclado aberto, troca só o que mudou (chutes, placar e dicas) para o chute não travar;
+       se o campo vai sumir (desenho acabou ou a pessoa acertou), desRemenda fecha o teclado e a tela redesenha */
+    if(a.id==='des_txt'){let ok=false;try{ok=desRemenda();}catch(x){}if(!ok&&document.activeElement!==a){state.deferred=false;render();return;}}
+    state.deferred=true;return;
+  }
   render();
 }
 document.addEventListener('focusout',()=>{if(state.deferred){state.deferred=false;setTimeout(render,0);}});
@@ -5873,7 +5951,11 @@ function subscribe(){
   ['splits','posts','polls'].forEach(c=>db.collection(c).onSnapshot(s=>{state.feats[c]=toMap(s);state.featErr=false;if(c==='polls')stSync();scheduleRender();},()=>{state.featErr=true;scheduleRender();}));
   /* jogos: só relê o que mudou (os desenhos guardados pesam; reler todos a cada traço travava celular fraco) */
   let gCache={};
-  db.collection('games').onSnapshot(s=>{const mud=new Set();s.docChanges().forEach(c=>mud.add(c.doc.id));const m={};s.docs.forEach(d=>{m[d.id]=(!mud.has(d.id)&&(d.id in gCache))?gCache[d.id]:d.data();});gCache=m;state.games=Object.assign({},m);state.gamesErr=false;jogosVelhos();if(!mud.size||[...mud].some(id=>!id.endsWith('_vi')))scheduleRender();},()=>{state.gamesErr=true;scheduleRender();});
+  db.collection('games').onSnapshot(s=>{const mud=new Set();s.docChanges().forEach(c=>mud.add(c.doc.id));const m={};s.docs.forEach(d=>{m[d.id]=(!mud.has(d.id)&&(d.id in gCache))?gCache[d.id]:d.data();});
+    /* traço ao vivo do Desenha e adivinha (só cur e tr mudaram): pinta só o quadro, sem redesenhar a tela toda */
+    const soTr=[...mud].filter(id=>!id.endsWith('_vi')).every(id=>id.endsWith('_fdes')&&desSoTraco(gCache[id],m[id]));
+    gCache=m;state.games=Object.assign({},m);state.gamesErr=false;jogosVelhos();
+    if(!mud.size||[...mud].some(id=>!id.endsWith('_vi'))){if(mud.size&&soTr)desPintaJa();else scheduleRender();}},()=>{state.gamesErr=true;scheduleRender();});
   sub('rules',db.doc('config/rules'),s=>{const r=s.exists?s.data():{};state.rules={limite:Math.max(1,r.limite||2),dias:Math.max(1,r.dias||3),appLink:r.appLink||''};});
   setTimeout(()=>{if(!state.loaded){state.slow=true;render();}},10000);
 }
@@ -5939,7 +6021,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216010526';
+const VER='20261216012102';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
