@@ -2521,6 +2521,7 @@ function fScreen(e,k){
 }
 /* animações e relógios: roda várias vezes por segundo, só mexe em posição/ângulo (não redesenha a tela) */
 function fTick(){
+  try{vivoTick();}catch(x){}
   if(!state.jogoP||!String(state.jogoQual||'').startsWith('f:'))return;
   const k=state.jogoQual.slice(2),e=state.events.find(x=>x.id===state.jogoP),g=e&&fGame(e,k);
   if(!g||g.st!=='jogo')return;
@@ -2814,7 +2815,7 @@ function fTira(evn,k,g,m){
   if(!state.draft[kk]){state.draft[kk]=1;toast('Toque de novo para tirar '+iNome(m)+' do jogo.');setTimeout(()=>{delete state.draft[kk];},6000);return;}
   delete state.draft[kk];fTiraFaz(evn,k,g,m);
 }
-function fTiraFaz(evn,k,g,m,msg){
+function fTiraFaz(evn,k,g,m,msg,extra){
   const uid=Object.keys(g.jog||{}).find(u=>g.jog[u]===m),dd={};
   if(uid)dd.jog={[uid]:null};if(fConv(g)[m])dd.conv={[m]:null};
   if(g.st==='jogo'){
@@ -2825,8 +2826,123 @@ function fTiraFaz(evn,k,g,m,msg){
       else if(g.fase==='des'){const ac=(Array.isArray(g.ac)?g.ac:[]).filter(x=>x!==m);dd.ac=ac;
         if(ac.length&&rod.filter(x=>x!==g.des).every(x=>ac.includes(x)))Object.assign(dd,desFimDados({...g,ac},'todos',rod));}
     }
+    /* sobrou só 1 pessoa: a partida volta para a entrada do jogo, sem travar */
+    if(rod.length<2)dd.st='lobby';
   }
+  if(extra)Object.assign(dd,extra);
   fSet(evn,k,dd);toast(msg||iNome(m)+' saiu do jogo.');
+}
+
+/* ===================== QUEM SOME DO JOGO SAI SOZINHO (16/12, pedido do João) =====================
+   Enquanto a tela de um jogo está aberta e visível, o celular de quem está na mesa grava um sinal de vida a cada 40 s
+   num documento à parte (games/{jogo}_vi). O documento do jogo não muda e nenhuma tela redesenha por causa disso.
+   Um juiz (entre os celulares com sinal na mesa, o de menor uid) confere a cada 2,5 s, só com a tela do jogo aberta
+   (usa o relógio dos jogos que já existia, nenhum relógio novo):
+   - quem está há mais de 2 min sem sinal sai da mesa (a próxima rodada não conta mais com ele);
+   - se a partida está parada há 1 min esperando alguém que está há mais de 2 min e meio sem sinal (a vez dele, o voto,
+     a resposta, o Estou pronto), ele sai da rodada e o jogo segue (no Ludo e no 21 a vez dele é pulada, no Poker ele
+     desiste da mão, na Batalha naval e nas Damas a partida volta para a entrada);
+   - quem comanda a partida (o narrador da Cidade Dorme, quem faz o Stop andar) sumiu: o juiz assume no lugar dele.
+   Quem só está pensando continua mandando sinal e não sai. Quem saiu sozinho e abre o jogo de novo volta para a mesa.
+   O tempo é medido no relógio do juiz (quando ele viu o sinal de cada um mudar), para não depender do relógio dos outros.
+   Nunca mexe no evento, presença, faltas, chat ou racha: só no jogo aberto. O botão "Tirar quem saiu" continua. */
+const V_BATE=40000,V_MESA=120000,V_VEZ=150000,V_PARADO=60000,V_OLHA=2500;
+const vGid=gid=>gid+'_vi';
+let vUlt=0;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){state.vBate={};vUlt=0;}});
+function vTela(){
+  if(!state.room||state.jogoP!==state.room||!state.uid||!db)return null;
+  const e=state.events.find(x=>x.id===state.room);if(!e||!iPode(e))return null;
+  const q=String(state.jogoQual||'');
+  if(q==='imp')return {e,t:'imp',gid:iGid(e),g:iGame(e),joga:g=>g.status==='playing'};
+  if(q==='cid')return {e,t:'cid',gid:cGid(e),g:cGame(e),joga:g=>g.status==='jogo'};
+  if(q.startsWith('f:')&&fValido(e,q.slice(2))){const k=q.slice(2);return {e,t:'f',k,gid:fGid(e,k),g:fGame(e,k),joga:g=>g.st==='jogo'};}
+  return null;
+}
+/* idade do sinal de cada um, medida neste celular; -1 = nunca mandou sinal (versão antiga do app): não sai sozinho */
+function vObserva(gid){
+  state.vObs=state.vObs||{};const ob=state.vObs[gid]||(state.vObs[gid]={}),d=state.games[vGid(gid)]||{},ag=Date.now();
+  for(const u in d){const v=+d[u]||0;if(!v)continue;const o=ob[u];if(!o||o.v!==v)ob[u]={v,t:o?ag:Math.min(ag,v+60000)};}
+}
+const vIdade=(gid,u)=>{const o=((state.vObs||{})[gid]||{})[u];return o?Date.now()-o.t:-1;};
+/* há quanto tempo o jogo não muda (neste celular) */
+function vParado(gid,g){state.vGo=state.vGo||{};const o=state.vGo[gid];if(!o||o.g!==g){state.vGo[gid]={g,t:Date.now()};return 0;}return Date.now()-o.t;}
+/* quem a partida está esperando agora (sem essa pessoa o jogo não anda) */
+function vEspera(k,g){
+  const rod=Array.isArray(g.rod)?g.rod:[],f=g.fase,sem=mp=>rod.filter(m=>(mp||{})[m]==null),fones=rod.filter(m=>Object.values(g.jog||{}).includes(m)),pr=()=>fones.filter(m=>(g.prontos||{})[m]!==true);
+  switch(k){
+    case 'pro':case 'mai':return g.rev?[]:sem(g.votos);
+    case 'nun':return g.rev?[]:sem(g.resp);
+    case 'ful':return g.rev||f==='fim'?[]:sem(g.resp);
+    case 'alt':return g.rev||f==='fim'?[]:sem(g.ap);
+    case 'son':{if(g.rev||f==='fim')return [];const d=sonDador(g);return rod.filter(m=>m!==d&&(g.pal||{})[m]==null);}
+    case 'dvm':if(f==='esc')return rod.filter(m=>!dvmF(g,m));if(f==='vot'&&!g.rev){const a=(g.au||[])[g.ai|0];return rod.filter(m=>m!==a&&(g.vt||{})[m]==null);}return [];
+    case 'qse':{const ac=Array.isArray(g.ac)?g.ac:[],falta=nvRoda(g).filter(m=>!ac.includes(m));return falta.length>1&&falta.includes(g.vez)?[g.vez]:[];}
+    case 'mim':return f==='pre'?[mimAtor(g)].filter(Boolean):[];
+    case 'dad':return f==='apo'&&rod.includes(g.vez)?[g.vez]:[];
+    case 'sto':return f==='res'&&!g.fimP?pr():[];
+    case 'des':case 'tel':return f==='fim'&&!g.fimP?pr():[];
+    case 'vin':return !g.fim&&rod.includes(g.vez)?[g.vez]:[];
+    case 'lud':case 'dam':return !g.venc&&rod.includes(g.vez)?[g.vez]:[];
+    case 'pok':return !g.fimMao&&rod.includes(g.vez)?[g.vez]:[];
+    case 'nav':{if(g.venc)return [];const t=g.tab||{};if(!rod.every(m=>t[m]))return rod.filter(m=>!t[m]);const v=g.vez||rod[0];return rod.includes(v)?[v]:[];}
+  }
+  return [];
+}
+/* jogos de mesa (Ludo, 21, Poker, Batalha naval, Damas): o lugar de cada um depende da ordem da roda, então quem sumiu não sai da roda: a vez dele é pulada */
+function vPulaMesa(e,k,g,m,vs){
+  const rod=Array.isArray(g.rod)?g.rod:[];
+  if(k==='vin'){const deck=gBaralho(g.seed||1),maos=g.maos||{},parou={...(g.parou||{}),[m]:true},livre=x=>!parou[x]&&vinTotal((maos[x]||[]).map(i=>deck[i]))<21,nv=gProx(rod,m,livre);return fUp(e,k,{parou,vez:nv||'',fim:!nv,vs});}
+  if(k==='lud'){const sa={...(g.sa||{}),[m]:true};if(rod.filter(x=>!sa[x]).length<2)return fUp(e,k,{st:'lobby',vs});return fUp(e,k,{sa,vez:gProx(rod,m,x=>!sa[x]),dado:0,ult:gNome(m)+' saiu do jogo.',vs});}
+  if(k==='pok'){const dd={fichas:{...g.fichas},tot:{...g.tot},ap:{...g.ap},fora:{...g.fora,[m]:true},agiu:{...g.agiu,[m]:true},fase:g.fase,maior:g.maior||0,nr:g.nr||0};return fUp(e,k,{...pkAnda(g,dd,m),vs});}
+  return fUp(e,k,{st:'lobby',vs});
+}
+const vNome=m=>iNome(m)||'Alguém';
+function vivoTick(){
+  const ag=Date.now();if(ag-vUlt<V_OLHA||document.hidden)return;vUlt=ag;
+  const T=vTela();if(!T||!T.g)return;
+  const {e,g,gid}=T,me=myMember(),uid=state.uid;if(!me)return;
+  const jog=g.jog||{},rod=T.joga(g)&&Array.isArray(g.rod)?g.rod:[],sentado=!!jog[uid],naRod=rod.includes(me.id),ref=db.doc('games/'+gid);
+  /* aviso para todos de quem saiu sozinho (uma vez por saída) */
+  state.vsV=state.vsV||{};const vs=g.vs;
+  if(vs&&vs.t){if(state.vsV[gid]===undefined)state.vsV[gid]=vs.t;else if(vs.t>state.vsV[gid]){state.vsV[gid]=vs.t;if(vs.m!==me.id&&Math.abs(ag-vs.t)<30000)toast(vNome(vs.m)+(vs.r==='mesa'?' ficou sem sinal e saiu da mesa.':' ficou sem sinal e saiu do jogo.'));}}
+  else if(state.vsV[gid]===undefined)state.vsV[gid]=0;
+  /* quem saiu sozinho e voltou para a tela do jogo: senta de novo (entra na próxima rodada) */
+  const fora=g.fora||{};state.vVolta=state.vVolta||{};
+  if(fora[uid]&&!sentado&&ag-(state.vVolta[gid]||0)>8000){
+    state.vVolta[gid]=ag;const cheia=T.t==='f'&&F_JOGOS[T.k].max&&fJog(e,g).length>=F_JOGOS[T.k].max;
+    ref.set(cheia?{fora:{[uid]:null}}:{jog:{[uid]:me.id},fora:{[uid]:null},lat:ag},{merge:true}).catch(()=>{});
+    if(!cheia&&!naRod)toast(T.joga(g)?'Você voltou para a mesa. Entra na próxima rodada.':'Você voltou para a mesa.');
+    state.vBate=state.vBate||{};state.vBate[gid]=0;
+  }
+  /* sinal de vida: só de quem está na mesa ou na rodada */
+  if(!(sentado||naRod||fora[uid]))return;
+  state.vBate=state.vBate||{};
+  if(ag-(state.vBate[gid]||0)>=V_BATE){state.vBate[gid]=ag;db.doc('games/'+vGid(gid)).set({[uid]:ag},{merge:true}).catch(()=>{state.vBate[gid]=0;});}
+  /* o juiz: entre quem tem sinal, o de menor uid */
+  vObserva(gid);
+  const dono=m=>Object.keys(jog).find(u=>jog[u]===m)||Object.keys(fora).find(u=>fora[u]===m)||(g.conv||{})[m]||'';
+  const cand=new Set(Object.keys(jog).filter(u=>jog[u]).concat(rod.map(dono)).filter(Boolean));
+  for(const u of cand){const i=vIdade(gid,u);if(u<uid&&i>=0&&i<V_MESA)return;}
+  const sumiu=(u,lim)=>!!u&&u!==uid&&vIdade(gid,u)>=lim,parado=vParado(gid,g);
+  /* 1. quem comanda a partida sumiu: o juiz assume */
+  if(T.joga(g)&&sumiu(g.host,V_MESA)&&(T.t==='cid'||T.t==='f')){ref.update({host:uid}).catch(()=>{});return;}
+  /* 2. a partida está parada esperando quem sumiu: ele sai da rodada e o jogo segue */
+  if(T.t==='f'&&T.joga(g)&&parado>=V_PARADO){
+    for(const m of vEspera(T.k,g)){const u=dono(m);if(!sumiu(u,V_VEZ))continue;
+      const v={m,t:ag,r:'jogo'};state.vsV[gid]=ag;state.vGo[gid]={g:null,t:ag};
+      if(F_MESA.includes(T.k)){vPulaMesa(e,T.k,g,m,v);if(jog[u]===m)ref.set({jog:{[u]:null},fora:{[u]:m}},{merge:true}).catch(()=>{});toast(vNome(m)+' ficou sem sinal e saiu do jogo.');return;}
+      fTiraFaz(e,T.k,g,m,vNome(m)+' ficou sem sinal e saiu do jogo.',{vs:v,...(jog[u]===m?{fora:{[u]:m}}:{})});return;
+    }
+  }
+  /* 3. quem está sem sinal há mais de 2 min sai da mesa (a próxima rodada não conta com ele) */
+  /*    Com a partida rodando é em silêncio: celular bloqueado no meio da conversa é normal e quem volta senta de novo sem perceber.
+        No Impostor e na Cidade Dorme a mesa só é arrumada entre uma partida e outra (de noite todo mundo esconde o celular). */
+  if(T.joga(g)&&T.t!=='f')return;
+  const sai=Object.keys(jog).filter(u=>jog[u]&&sumiu(u,V_MESA));
+  if(sai.length){const d={jog:{},fora:{}};sai.forEach(u=>{d.jog[u]=null;d.fora[u]=jog[u];});
+    if(!T.joga(g)){d.vs={m:jog[sai[0]],t:ag,r:'mesa'};state.vsV[gid]=ag;toast(sai.map(u=>vNome(jog[u])).join(', ')+(sai.length>1?' ficaram sem sinal e saíram da mesa.':' ficou sem sinal e saiu da mesa.'));}
+    ref.set(d,{merge:true}).catch(()=>{});}
 }
 
 /* ===================== DESENHA E ADIVINHA (presencial e na chamada) =====================
@@ -3874,7 +3990,7 @@ function gNovaRodada(e,k,g,rod){
     const paga=(i,v)=>{const m=rod[i],x=Math.min(v,fichas[m]);fichas[m]-=x;tot[m]=(tot[m]||0)+x;ap[m]=(ap[m]||0)+x;};paga(sb,PK_SB);paga(bb,PK_BB);
     Object.assign(d,{seg:iCod({s:seed}),fichas,rec,btn,tot,ap,fora:{},agiu:{},fase:0,maior:PK_BB,nr:0,fimMao:false,res:null});
     d.vez=gProx(rod,rod[bb],x=>fichas[x]>0)||rod[bb];}
-  if(k==='lud'){const np=g.np===2?2:4,pos={};rod.forEach(m=>{pos[m]=Array(np).fill(-1);});d.np=np;d.pos=pos;d.vez=rod[0];d.dado=0;d.ult='';d.venc='';}
+  if(k==='lud'){const np=g.np===2?2:4,pos={};rod.forEach(m=>{pos[m]=Array(np).fill(-1);});d.np=np;d.pos=pos;d.vez=rod[0];d.dado=0;d.ult='';d.venc='';d.sa={};}
   return d;
 }
 /* ---------- telas ---------- */
@@ -4007,7 +4123,7 @@ function gAcao(e,k,g,d){
     dd.agiu[eu]=true;up(pkAnda(g,dd,eu));return;
   }
   if(k==='lud'&&vez&&!g.venc){
-    const pos=JSON.parse(JSON.stringify(g.pos||{})),j=ludLugar(rod,eu),prox=gProx(rod,eu);
+    const pos=JSON.parse(JSON.stringify(g.pos||{})),j=ludLugar(rod,eu),sa=g.sa||{},prox=gProx(rod,eu,x=>!sa[x]);
     if(a==='ludDado'&&!g.dado){const dv=1+fSorteia([0,1,2,3,4,5]);
       if((pos[eu]||[]).some(p=>ludPode(p,dv)))up({dado:dv,ult:''});else up({dado:0,vez:prox,ult:gNome(eu)+' tirou '+dv+' e não pôde andar.'});return;}
     if(a==='ludPeao'&&g.dado){const i=parseInt(d.v,10),p=(pos[eu]||[])[i],dv=g.dado;if(p===undefined||!ludPode(p,dv))return;
@@ -5757,7 +5873,7 @@ function subscribe(){
   ['splits','posts','polls'].forEach(c=>db.collection(c).onSnapshot(s=>{state.feats[c]=toMap(s);state.featErr=false;if(c==='polls')stSync();scheduleRender();},()=>{state.featErr=true;scheduleRender();}));
   /* jogos: só relê o que mudou (os desenhos guardados pesam; reler todos a cada traço travava celular fraco) */
   let gCache={};
-  db.collection('games').onSnapshot(s=>{const mud=new Set();s.docChanges().forEach(c=>mud.add(c.doc.id));const m={};s.docs.forEach(d=>{m[d.id]=(!mud.has(d.id)&&(d.id in gCache))?gCache[d.id]:d.data();});gCache=m;state.games=Object.assign({},m);state.gamesErr=false;jogosVelhos();scheduleRender();},()=>{state.gamesErr=true;scheduleRender();});
+  db.collection('games').onSnapshot(s=>{const mud=new Set();s.docChanges().forEach(c=>mud.add(c.doc.id));const m={};s.docs.forEach(d=>{m[d.id]=(!mud.has(d.id)&&(d.id in gCache))?gCache[d.id]:d.data();});gCache=m;state.games=Object.assign({},m);state.gamesErr=false;jogosVelhos();if(!mud.size||[...mud].some(id=>!id.endsWith('_vi')))scheduleRender();},()=>{state.gamesErr=true;scheduleRender();});
   sub('rules',db.doc('config/rules'),s=>{const r=s.exists?s.data():{};state.rules={limite:Math.max(1,r.limite||2),dias:Math.max(1,r.dias||3),appLink:r.appLink||''};});
   setTimeout(()=>{if(!state.loaded){state.slow=true;render();}},10000);
 }
@@ -5823,7 +5939,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216002726';
+const VER='20261216010526';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
