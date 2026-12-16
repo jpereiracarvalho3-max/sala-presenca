@@ -1521,6 +1521,8 @@ function avatarHTML(){
    Todos os participantes recebem a mesma palavra no celular, menos o impostor (2 impostores a partir de 6 jogadores).
    O jogo acontece na conversa; o app só mostra a palavra e, no fim, revela quem era o impostor. */
 const IMP_NOMES={lugar:'Lugar',comida:'Comida',bebida:'Bebida',objeto:'Objeto',animal:'Animal'};
+/* o tema pode ser mais de um: g.tema guarda os nomes separados por vírgula (ex.: 'lugar,comida') */
+const iTemas=v=>{const l=String(v||'').split(',').filter((t,i,a)=>IMP_TEMAS[t]&&a.indexOf(t)===i);return l.length?l:['lugar'];};
 const IMP_TEMAS={
   lugar:['Praia','Shopping','Aeroporto','Hospital','Escola','Cinema','Academia','Igreja','Estádio','Fazenda','Supermercado','Padaria','Farmácia','Boteco','Balada','Cemitério','Zoológico','Circo','Museu','Biblioteca','Delegacia','Posto de gasolina','Rodoviária','Barbearia','Feira','Parque de diversões','Cachoeira','Cartório','Lava-jato','Motel'],
   comida:['Pizza','Feijoada','Churrasco','Pão de queijo','Coxinha','Brigadeiro','Lasanha','Hambúrguer','Sushi','Tapioca','Pastel','Açaí','Estrogonofe','Macarrão','Farofa','Torresmo','Cuscuz','Moqueca','Pamonha','Feijão tropeiro','Empada','Cachorro-quente','Batata frita','Panqueca','Sorvete','Pudim','Paçoca','Acarajé','Vaca atolada','Miojo'],
@@ -1701,8 +1703,8 @@ function iComecar(e){
   const g=iGame(e)||{},js=iJog(e,g),me=myMember();
   if(!me||!(g.jog&&g.jog[state.uid]))return toast('Entre no jogo primeiro.');
   if(js.length<3)return toast('O Impostor precisa de pelo menos 3 participantes.');
-  const tema=IMP_TEMAS[g.tema]?g.tema:'lugar',usadas=Array.isArray(g.usadas)?g.usadas:[];
-  let livres=IMP_TEMAS[tema].filter(p=>!usadas.includes(p));if(!livres.length)livres=IMP_TEMAS[tema].slice();
+  const temas=iTemas(g.tema),tema=temas.join(','),usadas=Array.isArray(g.usadas)?g.usadas:[],pool=[].concat(...temas.map(t=>IMP_TEMAS[t]));
+  let livres=pool.filter(p=>!usadas.includes(p));if(!livres.length)livres=pool.slice();
   const u=new Uint32Array(js.length+1);crypto.getRandomValues(u);
   const palavra=livres[u[0]%livres.length],ordem=js.map((x,i)=>({mid:x.mid,k:u[i+1]})).sort((a,b)=>a.k-b.k);
   const imps=ordem.slice(0,iQtdImp(js.length)).map(x=>x.mid);
@@ -1713,7 +1715,7 @@ function iComecar(e){
   if(imps.includes(vez[0])){const lugares=vez.map((m,i)=>i).filter(i=>!imps.includes(vez[i]));if(lugares.length){const r=new Uint32Array(1);crypto.getRandomValues(r);const t=lugares[r[0]%lugares.length],tmp=vez[0];vez[0]=vez[t];vez[t]=tmp;}}
   state.impVer=false;
   jFalar('Quem começa é '+iNome(vez[0])+'.');
-  const seg={p:palavra,i:imps};if(g.dica)seg.d=IMP_DICA[palavra]||IMP_NOMES[tema];
+  const seg={p:palavra,i:imps};if(g.dica)seg.d=IMP_DICA[palavra]||IMP_NOMES[temas.find(t=>IMP_TEMAS[t].includes(palavra))||temas[0]];
   state.impEmp=null;
   return iSalvar(e,{status:'playing',tema,n:(g.n||0)+1,rod:js.map(x=>x.mid),vez,vi:0,emp:[],seg:iCod(seg),usadas:usadas.concat(palavra).slice(-40),at:Date.now()},'Rodada começou.');
 }
@@ -1747,14 +1749,14 @@ function iEmpHTML(e,rod,g,me){
 }
 function jMais(e,inner){const k='mais_'+e.id,on=!!state.draft[k];return '<div class="jmais">'+(on?'<div class="jlinks">'+inner+'</div>':'')+'<button class="jmbtn" data-act="jTirarAbre" data-k="'+k+'" aria-expanded="'+on+'">'+(on?'Fechar':'⋯ Mais opções')+'</button></div>';}
 function impScreen(e){
-  const g=iGame(e)||{},st=g.status||'lobby',js=iJog(e,g),me=myMember(),dentro=!!(g.jog&&g.jog[state.uid]),E=esc(e.id),tema=IMP_TEMAS[g.tema]?g.tema:'lugar';
+  const g=iGame(e)||{},st=g.status||'lobby',js=iJog(e,g),me=myMember(),dentro=!!(g.jog&&g.jog[state.uid]),E=esc(e.id),tema=iTemas(g.tema).join(',');
   if(g.n!==state.impN){state.impN=g.n;state.impVer=false;state.impEmp=null;}
   if(state.impEmp&&(state.impEmp.e!==e.id||st!=='playing'||state.impEmp.n!==g.n))state.impEmp=null;
   let h=jogosTopo(e,'imp')+'<div class="card"><div class="row between"><h2 style="margin:0">Impostor</h2>'+(st==='playing'?'<span class="chip ok">Rodada '+(g.n||1)+'</span>':'')+'</div>';
   if(state.gamesErr)return h+'<span class="chip warn">Os jogos ainda não foram liberados no banco. Peça ao administrador para atualizar as regras do Firebase.</span></div>';
   if(st==='playing'){
     const rod=Array.isArray(g.rod)?g.rod:[],naRodada=!!me&&rod.includes(me.id),seg=iDec(g.seg)||{p:'?',i:[]},k=seg.i.length;
-    h+='<div class="small muted" style="text-align:center">Tema: <b>'+IMP_NOMES[tema]+'</b> · '+rod.length+' jogadores · '+k+(k===1?' impostor':' impostores')+(seg.d?' · com dica':'')+'</div>';
+    h+='<div class="small muted" style="text-align:center">Tema: <b>'+iTemas(tema).map(t=>IMP_NOMES[t]).join(' + ')+'</b> · '+rod.length+' jogadores · '+k+(k===1?' impostor':' impostores')+(seg.d?' · com dica':'')+'</div>';
     /* celular emprestado: tela só com a palavra de quem está sem celular; ao esconder, some e não volta neste celular */
     const pe=state.impEmp;
     if(naRodada&&pe){
@@ -1793,7 +1795,7 @@ function impScreen(e){
   }
   h+=fReqHTML('imp',e)+fRegrasHTML('imp');
   const tk=Object.keys(IMP_NOMES),ti=tk.indexOf(tema),tAnt=tk[(ti+tk.length-1)%tk.length],tProx=tk[(ti+1)%tk.length];
-  h+='<div><div class="small muted">Tema da próxima rodada</div><div class="avrow">'+Object.keys(IMP_NOMES).map(t=>'<button class="stl" data-act="iTema" data-v="'+t+'" data-e="'+E+'" aria-pressed="'+(tema===t)+'">'+IMP_NOMES[t]+'</button>').join('')+'</div></div>'+
+  h+='<div><div class="small muted">Tema da próxima rodada (toque em mais de um para juntar)</div><div class="avrow">'+Object.keys(IMP_NOMES).map(t=>'<button class="stl" data-act="iTema" data-v="'+t+'" data-e="'+E+'" aria-pressed="'+iTemas(tema).includes(t)+'">'+IMP_NOMES[t]+'</button>').join('')+'</div></div>'+
     '<button class="jtog" data-act="iDica" data-e="'+E+'" aria-pressed="'+!!g.dica+'"><span><b>Dica para o impostor</b><span class="small muted">'+(g.dica?'O impostor recebe uma palavra parecida':'O impostor joga sem nenhuma pista')+'</span></span><i></i></button>';
   h+='<div><div class="small muted">Participantes ('+js.length+')'+(jPodeTirar(e,dentro)&&js.length>1?' · ✕ tira quem saiu':'')+'</div><div class="avrow">'+jPartHTML(e,'imp',js,jPodeTirar(e,dentro))+'</div></div>';
   h+=dentro
@@ -5678,7 +5680,7 @@ app.addEventListener('click',async ev=>{
   if(act==='jogosPSair'){state.jogoP=null;state.impVer=false;render();return;}
   if(act==='iEntrar'&&evn){const me=myMember();if(!me||!iPode(evn))return;{const gi=iGame(evn)||{};if(gi.status!=='playing')avisaJogo(evn,'imp',iJog(evn,gi).length===0);}iSalvar(evn,{jog:{[state.uid]:me.id},lat:Date.now()});return;}
   if(act==='iSair'&&evn){state.impVer=false;iSalvar(evn,{jog:{[state.uid]:null}},'Você saiu do jogo.');return;}
-  if(act==='iTema'&&evn){if(!IMP_TEMAS[d.v]||(iGame(evn)||{}).status==='playing')return;iSalvar(evn,{tema:d.v});return;}
+  if(act==='iTema'&&evn){if(!IMP_TEMAS[d.v]||(iGame(evn)||{}).status==='playing')return;const at=iTemas((iGame(evn)||{}).tema),nv=at.includes(d.v)?at.filter(t=>t!==d.v):at.concat(d.v);if(!nv.length)return;iSalvar(evn,{tema:nv.join(',')});return;}
   if(act==='iComecar'&&evn){iComecar(evn);return;}
   if(act==='iReini'&&evn){const gi=iGame(evn)||{},kk='irei_'+evn.id+'_'+gi.n;if(gi.status!=='playing'||!(gi.jog&&gi.jog[state.uid]))return;
     if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}
@@ -6099,7 +6101,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216020256';
+const VER='20261216020330';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
