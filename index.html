@@ -3901,9 +3901,11 @@ function eventoPgHTML(e){
 /* notificações: montadas a partir do que já está no app; "visto" fica guardado neste aparelho */
 const alertasVisto=()=>{try{return +localStorage.getItem('alertas_'+state.uid)||0;}catch(e){return 0;}};
 /* o Geral traz enquetes e recados de todos os eventos, menos daqueles em que a pessoa marcou Não vou */
-/* enquetes e recados saem do Geral 1 dia depois de o evento acabar (continuam guardados dentro do evento) */
+/* enquetes, recados e o lembrete do sorteio saem das notificações assim que o evento acaba (pedido do João, 15/12);
+   continuam guardados dentro do evento. O racha é diferente: fica até todo mundo pagar. */
+const evAtivo=e=>!!e&&getStatus(e)!=='encerrado';
 function evRecente(e){if(!e)return false;if(getStatus(e)!=='encerrado')return true;const c=state.ctl[e.id]||{},fim=c.status==='encerrado'&&c.at?c.at:(endTime(e)||evTime(e));return Date.now()<fim+864e5;}
-function vouNo(eid){return evRecente(state.events.find(x=>x.id===eid))&&(((state.avatars[state.uid]||{}).rsvp||{})[eid]!=='nao');}
+function vouNo(eid){return evAtivo(state.events.find(x=>x.id===eid))&&(((state.avatars[state.uid]||{}).rsvp||{})[eid]!=='nao');}
 function alertasLista(){
   const me=myMember(),out=[],ev=id=>state.events.find(x=>x.id===id),de14=Date.now()-14*864e5;
   const add=(at,ic,txt,eid,fixo)=>{const e=eid&&ev(eid);if(eid&&!e)return;out.push({at:at||0,ic,txt,eid,ev:e?e.title:'',fixo:!!fixo,g:grupo});};let grupo='racha';
@@ -3918,7 +3920,7 @@ function alertasLista(){
     if(r.uid===state.uid)for(const [mid,q] of Object.entries(r.partes||{}))if(parteSt(q)==='avisou')add(q.at||r.at,'🔔',parteNome(r,mid)+' disse que pagou '+brl(q.v)+'. Confirme no racha.',r.eventId,true);
     if(r.uid===state.uid){const dv=Object.keys(r.partes||{}).filter(m=>r.partes[m].st==='devendo');if(dv.length)add(r.at,'🧾',(r.desc||'Racha')+': falta'+(dv.length>1?'m ':' ')+dv.map(m=>parteNome(r,m)).join(', ')+' pagar.',r.eventId);}
   }
-  for(const x of state.events){const q=stDoc(x);if(q&&stSou(q)&&Date.now()<stFim(x)){if(!stVi(q))add(q.at,'🎁','Realize o seu sorteio.',x.id,true);else if(!stTemDica(q))add(q.at,'🎁','Escreva o que você quer ganhar no sorteio.',x.id,true);}}
+  for(const x of state.events){const q=stDoc(x);if(q&&stSou(q)&&evAtivo(x)&&Date.now()<stFim(x)){if(!stVi(q))add(q.at,'🎁','Realize o seu sorteio.',x.id,true);else if(!stTemDica(q))add(q.at,'🎁','Escreva o que você quer ganhar no sorteio.',x.id,true);}}
   grupo='geral';
   for(const p of Object.values(state.feats.posts||{}))if(p.uid!==state.uid&&vouNo(p.eventId))add(p.at,'📌',(p.nome||nomeDe(p.mid))+': '+p.text,p.eventId);
   for(const q of Object.values(state.feats.polls||{}))if(!q.tipo&&q.uid!==state.uid&&vouNo(q.eventId))add(q.at,'📊','Enquete: '+q.q,q.eventId);
@@ -3928,14 +3930,14 @@ const alertasNovos=()=>{const v=alertasVisto();return alertasLista().filter(a=>a
 function alertasHTML(){
   const v=state.alertasVistoAntes||0,me=myMember(),de14=Date.now()-14*864e5,ev=id=>state.events.find(x=>x.id===id&&!isOnline(x));
   /* racha: só para quem está nele, e só enquanto houver dívida em aberto; depois fica apenas no evento */
-  const sts=state.events.filter(x=>{const q=stDoc(x);return q&&stSou(q)&&(!stVi(q)||!stTemDica(q))&&Date.now()<stFim(x);});
+  const sts=state.events.filter(x=>{const q=stDoc(x);return q&&stSou(q)&&(!stVi(q)||!stTemDica(q))&&evAtivo(x)&&Date.now()<stFim(x);});
   /* uma lista só: cada notificação diz o que é (tipo), de qual evento, quando, e se é só para você ou para todos */
   const lista=[],nt=(o)=>lista.push(o);
   sts.forEach(x=>{const q=stDoc(x);nt({at:q.at||0,fixo:1,ic:'🎁',tipo:'Sorteio',de:x.title,todos:false,novo:!stVi(q),h:'<div class="item">'+(q.valor?'<div class="small">Presente de até <b>'+brl(q.valor)+'</b></div>':'')+(stVi(q)?'':'<button class="btn primary" data-act="stIr" data-e="'+esc(x.id)+'">Realize o seu sorteio</button>')+(stTemDica(q)?'':'<label>O que você quer ganhar?<textarea id="st_dn_'+esc(x.id)+'" rows="2" maxlength="300" placeholder="Escreva dicas para quem tirou você">'+esc(val('st_dn_'+x.id,''))+'</textarea></label><button class="btn'+(stVi(q)?' primary':'')+'" data-act="stDicaSalvar" data-e="'+esc(x.id)+'" data-c="st_dn_'+esc(x.id)+'">Salvar o que eu quero ganhar</button>')+'</div>'});});
   const rc=Object.entries(state.feats.splits||{}).map(([id,r])=>({id,...r})).filter(r=>{if(r.eventId&&!ev(r.eventId))return false;if(r.aberto)return true;const p=r.partes||{},meu=me&&p[me.id];return (meu&&meu.st!=='pago'&&rachaAtivo(r))||(r.uid===state.uid&&Object.values(p).some(x=>x.st!=='pago'));}).sort((a,b)=>(b.at||0)-(a.at||0));
   rc.forEach(r=>{const meu=me&&(r.partes||{})[me.id];nt({at:r.at||0,fixo:(meu&&meu.st==='devendo')||r.uid===state.uid?1:0,ic:'🧾',tipo:r.aberto?'Racha aberto':'Racha',de:r.eventId?ev(r.eventId).title:'Sem evento',todos:!!r.aberto,novo:(r.at||0)>v&&r.uid!==state.uid,h:rachaCard(r,'')});});
-  for(const [id,q] of Object.entries(state.feats.polls||{}))if(!q.tipo&&ev(q.eventId)&&evRecente(ev(q.eventId))&&(q.uid===state.uid||vouNo(q.eventId)))nt({at:q.at||0,fixo:0,ic:'📊',tipo:'Enquete',de:ev(q.eventId).title,todos:true,novo:(q.at||0)>v&&q.uid!==state.uid,h:enqCard({id,...q},'')});
-  for(const p of Object.values(state.feats.posts||{}))if(ev(p.eventId)&&evRecente(ev(p.eventId))&&(p.uid===state.uid||vouNo(p.eventId)))nt({at:p.at||0,fixo:0,ic:'📌',tipo:'Recado',de:ev(p.eventId).title,todos:true,novo:p.uid!==state.uid&&p.at>v,h:'<div class="ntf-txt"><b>'+esc(p.nome||nomeDe(p.mid))+':</b> '+esc(p.text)+'</div>'});
+  for(const [id,q] of Object.entries(state.feats.polls||{}))if(!q.tipo&&ev(q.eventId)&&evAtivo(ev(q.eventId))&&(q.uid===state.uid||vouNo(q.eventId)))nt({at:q.at||0,fixo:0,ic:'📊',tipo:'Enquete',de:ev(q.eventId).title,todos:true,novo:(q.at||0)>v&&q.uid!==state.uid,h:enqCard({id,...q},'')});
+  for(const p of Object.values(state.feats.posts||{}))if(ev(p.eventId)&&evAtivo(ev(p.eventId))&&(p.uid===state.uid||vouNo(p.eventId)))nt({at:p.at||0,fixo:0,ic:'📌',tipo:'Recado',de:ev(p.eventId).title,todos:true,novo:p.uid!==state.uid&&p.at>v,h:'<div class="ntf-txt"><b>'+esc(p.nome||nomeDe(p.mid))+':</b> '+esc(p.text)+'</div>'});
   lista.sort((a,b)=>(b.fixo-a.fixo)||(b.at-a.at));
   const item=o=>'<article class="ntf'+(o.novo?' novo':'')+'"><header class="ntf-top"><span class="ntf-ic" aria-hidden="true">'+o.ic+'</span><span class="ntf-t"><b>'+o.tipo+'</b><span class="small muted">'+esc(o.de)+(o.at?' · '+quando(o.at):'')+'</span></span><span class="ntf-para'+(o.todos?' todos':'')+'">'+(o.todos?'Para todos':'Só você')+'</span></header>'+o.h+'</article>';
   if(state.featErr)return '<div class="card"><span class="chip warn">As notificações ainda não foram liberadas no banco.</span></div>';
@@ -5335,7 +5337,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261215233024';
+const VER='20261215233411';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
