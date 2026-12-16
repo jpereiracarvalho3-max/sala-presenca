@@ -1687,6 +1687,8 @@ const iCod=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).split('').re
 const iDec=s=>{try{return JSON.parse(decodeURIComponent(escape(atob(String(s||'').split('').reverse().join('')))));}catch(e){return null;}};
 const iNome=mid=>(state.members.concat(state.guests).find(m=>m.id===mid)||{}).name||'?';
 function iSalvar(e,dados,msg){const gid=iGid(e),at=state.games[gid]||{};state.games[gid]={...at,...dados,jog:{...(at.jog||{}),...(dados.jog||{})}};render();return w(()=>db.doc('games/'+gid).set(dados,{merge:true}),msg);}
+/* reiniciar a partida do Impostor: palavra e impostor novos, com quem está no jogo agora (dois toques) */
+function iReiniHTML(e,g){return g.jog&&g.jog[state.uid]?'<button class="tfim" data-act="iReini" data-e="'+esc(e.id)+'">'+(state.draft['irei_'+e.id+'_'+g.n]?'Toque de novo para reiniciar a partida':'↻ Reiniciar a partida')+'</button>':'';}
 function iComecar(e){
   const g=iGame(e)||{},js=iJog(e,g),me=myMember();
   if(!me||!(g.jog&&g.jog[state.uid]))return toast('Entre no jogo primeiro.');
@@ -1772,9 +1774,9 @@ function impScreen(e){
         '<div class="jpontos" aria-hidden="true">'+vz.vez.map((m,i)=>'<i class="'+(i===vz.pos?'on':i<vz.pos?'ja':'')+'"></i>').join('')+'</div>';
     }
     if(naRodada){
-      h+='<button class="btn primary" data-act="iRevelar" data-e="'+E+'">Revelar o impostor</button>'+jMais(e,iEmpHTML(e,rod,g,me)+jTirarHTML(e,'imp',rod,g)+'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>');
+      h+='<button class="btn primary" data-act="iRevelar" data-e="'+E+'">Revelar o impostor</button>'+jMais(e,iEmpHTML(e,rod,g,me)+jTirarHTML(e,'imp',rod,g)+iReiniHTML(e,g)+'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>');
     }else{
-      h+='<div class="empty">Rodada em andamento.</div>'+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima rodada.</div>':'<button class="btn primary" data-act="iEntrar" data-e="'+E+'">Participar da próxima rodada</button>')+''+jMais(e,(jPodeTirar(e,dentro)?jTirarHTML(e,'imp',rod,g):'')+(dentro?'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>':''));
+      h+='<div class="empty">Rodada em andamento.</div>'+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima rodada.</div>':'<button class="btn primary" data-act="iEntrar" data-e="'+E+'">Participar da próxima rodada</button>')+''+jMais(e,(jPodeTirar(e,dentro)?jTirarHTML(e,'imp',rod,g):'')+iReiniHTML(e,g)+(dentro?'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>':''));
     }
     return h+'</div>';
   }
@@ -2129,7 +2131,7 @@ function cidScreen(e){
     h+='<div class="empty">Partida em andamento.</div>'+(cNoite(f)?'':aviso(fala))+(jPodeTirar(e,dentro)&&!cNoite(f)?jTirarHTML(e,'cid',vivos,g):'')+(dentro?'<div class="small muted" style="text-align:center">Você entra na próxima partida.</div>':'<button class="btn primary" data-act="cEntrar" data-e="'+E+'">Participar da próxima partida</button>');
     return h+'</div>';
   }
-  const reini=(souHost||adm()||isLeader(e))&&dentro?'<button class="tfim" data-act="cReini" data-e="'+E+'">↻ Reiniciar</button>':'';
+  const reini=dentro?'<button class="tfim" data-act="cReini" data-e="'+E+'">↻ Reiniciar a partida</button>':'';
   const rodape=x=>(souHost?'<div class="item"><span class="small muted">Este celular é o narrador. Se a voz não sair, leia em voz alta:</span><b>'+esc(fala)+'</b></div>':'')+jMais(e,(x||'')+reini+(souHost?'<button class="tfim" data-act="cEncerrar" data-e="'+E+'">Encerrar</button>':'<button class="tfim" data-act="cHost" data-e="'+E+'">O narrador travou? Narrar por este celular</button>'));
   if(f==='prep'){
     h+='<div class="cidnoite" style="min-height:240px"><b>Os papéis serão revelados</b><span class="small">Esconda o seu celular. Ninguém pode ver a sua tela.</span></div>';
@@ -2314,12 +2316,14 @@ function pilulaSync(){
 setInterval(()=>{if(!pilEl)return;const r=Math.ceil((pilFim-Date.now())/1000);if(r<=0){pilulaTira();return;}const n=pilEl.querySelector('.cdn');if(n&&n.textContent!==String(r)){const c=n.cloneNode();c.textContent=r;n.replaceWith(c);}},150);
 let contEl=null;
 function contagem(fim,titulo){
-  if(contEl)return;
+  /* já tem uma contagem na tela (ex.: reiniciaram logo depois de começar): a nova toma o lugar dela */
+  if(contEl){contEl.remove();contEl=null;}
   const ov=document.createElement('div');ov.className='contov';contEl=ov;
   ov.innerHTML='<span class="small">'+esc(titulo)+'</span><b></b>';document.body.appendChild(ov);
   let ult=0;
   const passo=()=>{
     const r=Math.ceil((fim-Date.now())/1000);
+    if(contEl!==ov)return;
     if(r<=0){ov.remove();contEl=null;vibra([160]);return;}
     if(r!==ult){ult=r;ov.querySelector('b').textContent=r;vibra(45);}
     setTimeout(passo,120);
@@ -2329,7 +2333,7 @@ function contagem(fim,titulo){
 function fRel(e,k,g){
   state.fIni=state.fIni||{};const id=fGid(e,k),L=state.fIni[id];
   if(!L||L.n!==g.n){const velho=g.at&&Date.now()-g.at>20000;state.fIni[id]={n:g.n,t:velho?Date.now()-600000:Date.now(),est:-1,mandou:false,velho:!!velho};
-    if(!velho&&g.st==='jogo'&&g.cont===true&&(g.rod||[]).includes((myMember()||{}).id)&&!document.hidden){state.fIni[id].t=Date.now()+CONT_MS;contagem(Date.now()+CONT_MS,'O jogo começa em');}}
+    if(!velho&&g.st==='jogo'&&g.cont===true&&(g.rod||[]).includes((myMember()||{}).id)&&!document.hidden){state.fIni[id].t=Date.now()+CONT_MS;contagem(Date.now()+CONT_MS,g.rei&&g.rei.n===g.n?'Partida reiniciada. Começa em':'O jogo começa em');}}
   return state.fIni[id];
 }
 function fRegrasHTML(k){
@@ -2419,11 +2423,15 @@ function fScreen(e,k){
   }
   const rod=(Array.isArray(g.rod)?g.rod:[]),L=fRel(e,k,g),el=Math.max(0,Date.now()-L.t),et=fEtapa(k,g,el);L.est=et;
   const denovo=t=>(dentro?'<button class="btn primary" data-act="fStart"'+attr+'>'+t+'</button>':'')+'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>';
+  /* partida parada sem ninguém jogando (todos saíram ou foram tirados): qualquer um destrava, com um toque */
+  if(!fAtivos(g).length)return h+'<div class="empty">Ninguém está jogando esta partida. Ela ficou parada.</div><button class="btn primary" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button><div class="small muted" style="text-align:center">Depois é só sentar na mesa e começar de novo.</div></div>';
   if(k==='sto')return h+stoRodada(e,k,g,{rod,me,dentro,attr,denovo})+'</div>';
   if(k==='des')return h+desRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(k==='tel')return h+telRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(NOV[k])return h+NOV[k].rodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
-  if(F_MESA.includes(k))return h+gRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
+  if(F_MESA.includes(k))return h+gRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+fMaisSimples(e,k,g)+'</div>';
+  /* jogos rápidos: a tela de cada um, com o Mais opções (reiniciar e voltar para a entrada) no fim */
+  const tela=(()=>{
   if(k==='cav'){
     const ordem=g.ordem||rod;
     h+='<div class="fpista" data-e="'+E+'">'+rod.map((m,i)=>'<div class="fraia"><span class="fraian">'+esc(iNome(m))+'</span><div class="fcav" data-m="'+esc(m)+'"><b>🐎</b>'+fig(fM(m))+'</div></div>').join('')+'<i class="fchegada"></i>'+(et<5?'<div class="fconta">'+(et>=3?'Já!':3-et)+'</div>':'')+'</div>';
@@ -2455,12 +2463,12 @@ function fScreen(e,k){
     const dupla=me&&rod.includes(me.id)?[me.id].concat(fMeus(g).filter(m=>rod.includes(m))):[];
     if(dupla.length>1){
       h+=fMesa(e,k,rod,{cls:'peq',marca:{[g.com]:'alvo'},topo:{[g.com]:'💣'},centro:'<div class="fbomba">💣</div>'})+'<div class="fmeio">'+dupla.map(p=>'<div class="fmet'+(g.com===p?' com':'')+'"><span class="fmini">'+fig(fM(p))+'</span><b>'+esc(iNome(p))+'</b>'+(g.com===p?'<span class="small">💣 Está com você! Passe para:</span><div class="avrow" style="justify-content:center">'+rod.filter(m=>m!==p).map(m=>'<button class="stl" data-act="fBomPassa"'+attr+' data-m="'+esc(m)+'">'+esc(iNome(m))+'</button>').join('')+'</div>':'<span class="small muted">Sem a bomba</span>')+'</div>').join('')+'</div>';
-      return h+'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>'+'</div>';
+      return h+'</div>';
     }
     const pode=fPosso(g,g.com),sem={[g.com]:1};
     h+=fMesa(e,k,rod,{act:pode?'fBomPassa':'',semAct:sem,marca:{[g.com]:'alvo'},topo:{[g.com]:'💣'},centro:'<div class="fbomba">💣</div>'});
     h+='<div class="cidfala">'+(pode?(!(me&&me.id===g.com)?'A bomba está com <b>'+esc(iNome(g.com))+'</b>, que joga por este celular. Entregue o aparelho: é só tocar em quem vai receber.':'<b>A bomba está com você!</b> Toque em alguém para passar.'):'A bomba está com <b>'+esc(iNome(g.com))+'</b>.')+'</div>';
-    return h+(dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'')+'</div>';
+    return h+'</div>';
   }
   if(k==='car'){
     const c=g.cartas||{},topo={},marca={};
@@ -2481,7 +2489,7 @@ function fScreen(e,k){
     if(et<2){
       const ja=eu&&((eu in tp)||qm[eu]);
       h+='<button class="fsinal '+(et===1?'verde':'verm')+'" data-act="fSinTap"'+attr+(eu&&!ja?'':' disabled')+'>'+(!eu?'Você não está nesta rodada':qm[eu]?'Queimou a largada!':(eu in tp)?tp[eu]+' ms':et===1?'TOQUE!':'Espere o verde...')+'</button>';
-      return h+'<div class="small muted" style="text-align:center">'+rod.filter(m=>(m in tp)||qm[m]).length+' de '+rod.length+' já tocaram</div>'+(dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'')+'</div>';
+      return h+'<div class="small muted" style="text-align:center">'+rod.filter(m=>(m in tp)||qm[m]).length+' de '+rod.length+' já tocaram</div>'+'</div>';
     }
     const lin=rod.map(m=>({m,t:qm[m]?-1:(m in tp)?tp[m]:99999})).sort((a,b)=>(a.t<0?1e9:a.t)-(b.t<0?1e9:b.t)),val=lin.filter(x=>x.t>=0),pior=val.length?Math.max(...val.map(x=>x.t)):0;
     const bebem=lin.filter(x=>x.t<0||(val.length>1&&x.t===pior)||x.t===99999).map(x=>x.m);
@@ -2518,6 +2526,8 @@ function fScreen(e,k){
     return h+'</div>';
   }
   return h+'</div>';
+  })();
+  return tela.slice(0,-6)+fMaisSimples(e,k,g)+'</div>';
 }
 /* animações e relógios: roda várias vezes por segundo, só mexe em posição/ângulo (não redesenha a tela) */
 function fTick(){
@@ -2563,7 +2573,9 @@ function fAcao(act,d,evn){
   if(act==='fG'){if(F_MESA.includes(k))gAcao(evn,k,g,d);return;}
   if(act==='fSair'){fSet(evn,k,{jog:{[state.uid]:null}});return;}
   /* Voltar aos jogos: a pessoa também sai da mesa, com a partida rodando ou não */
-  if(act==='fVoltar'){if(g.jog&&g.jog[state.uid])fSet(evn,k,{jog:{[state.uid]:null}});state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual='';render();window.scrollTo(0,0);return;}
+  if(act==='fVoltar'){if(g.jog&&g.jog[state.uid]){const resto={...g,jog:{...g.jog,[state.uid]:null}};delete resto.jog[state.uid];
+      /* era o último celular jogando: a partida volta para a entrada, para ninguém achar depois uma rodada vazia e travada */
+      fSet(evn,k,g.st==='jogo'&&!fAtivos(resto).length?{jog:{[state.uid]:null},st:'lobby'}:{jog:{[state.uid]:null}});}state.fRegras=null;state.fPronto=null;state.fAdd=null;state.jogoQual='';render();window.scrollTo(0,0);return;}
   if(act==='fLista'){
     if(!J.um||isOnline(evn)||g.st==='jogo'||!(g.jog&&g.jog[state.uid])||!fPresentes(evn).includes(d.m)||fProprios(evn,g).includes(d.m))return;
     const c=fConv(g),dono=c[d.m]&&(g.jog||{})[c[d.m]]?c[d.m]:'';
@@ -2579,6 +2591,7 @@ function fAcao(act,d,evn){
   if(NOV[k]&&/^fNv/.test(act)){nvAcao(act,d,evn,k,g,me,rod);return;}
   if(act==='fTira'){fTira(evn,k,g,d.m);return;}
   if(act==='fRenuncia'){fRenuncia(evn,k,g);return;}
+  if(act==='fReini'){fReini(evn,k,g);return;}
   if(act==='fLobby'){fUp(evn,k,{st:'lobby'});return;}
   if(act==='fStart'){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
@@ -2712,7 +2725,7 @@ function desLobbyHTML(e,g,attr){
 }
 function stoRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,cs=stoCats(g),eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',resp=g.resp||{};
-  const sair=jPodeTirar(e,x.dentro)?jMais(e,fRenunciaHTML(e,k,g,rod)+fTiraHTML(e,k,g,rod)+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':'')):'';
+  const sair=jMais(e,fRenunciaHTML(e,k,g,rod)+fReiniHTML(e,k,g)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+fEntradaHTML(e,k,g));
   let h='<div class="stoletra"><span class="small muted">Letra</span><b>'+esc(g.letra||'?')+'</b></div>';
   if(fase==='esc'){
     if(+g.tempo>0)h+='<div class="row between"><span class="small muted">Tempo</span><span class="chip warn" id="stoRel">'+Math.floor(g.tempo/60)+':00</span></div>';
@@ -2809,6 +2822,35 @@ function fRenuncia(evn,k,g){const me=myMember();if(!me||g.st!=='jogo'||!(Array.i
   const kk='fren_'+k+'_'+g.n;
   if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}
   delete state.draft[kk];fTiraFaz(evn,k,g,me.id,'Você renunciou e saiu do jogo.');}
+/* ===================== REINICIAR A PARTIDA (16/12, pedido do João) =====================
+   Em "⋯ Mais opções", em qualquer rodada de qualquer jogo: dois toques e a partida recomeça do zero para todo mundo,
+   com quem está na mesa agora (placar da partida zerado; o que já tinham somado vai para o placar da noite).
+   Pode quem pode tirar alguém. Grava numa transação que só vale se a rodada ainda for a mesma (dois toques juntos
+   reiniciam uma vez só, e um celular atrasado não traz a rodada velha de volta). Sem gente bastante na mesa, volta
+   para a entrada do jogo. Os outros celulares veem a contagem "Partida reiniciada" na hora. */
+const fAtivos=g=>{const j=(g&&g.jog)||{},v=Object.values(j),c=fConv(g||{});return (Array.isArray(g&&g.rod)?g.rod:[]).filter(m=>v.includes(m)||(c[m]&&j[c[m]]));};
+function fReiniHTML(e,k,g){if(!jPodeTirar(e,!!(g.jog&&g.jog[state.uid])))return '';
+  return '<button class="tfim" data-act="fReini" data-e="'+esc(e.id)+'" data-k="'+k+'">'+(state.draft['frei_'+k+'_'+g.n]?'Toque de novo para reiniciar a partida':'↻ Reiniciar a partida')+'</button>';}
+function fEntradaHTML(e,k,g){return jPodeTirar(e,!!(g.jog&&g.jog[state.uid]))?'<button class="tfim" data-act="fLobby" data-e="'+esc(e.id)+'" data-k="'+k+'">Voltar para a entrada do jogo</button>':'';}
+/* Mais opções dos jogos que não têm renunciar nem tirar (jogos rápidos e de mesa) */
+const fMaisSimples=(e,k,g)=>{const i=fReiniHTML(e,k,g)+fEntradaHTML(e,k,g);return i?jMais(e,i):'';};
+function fReini(evn,k,g){
+  if(g.st!=='jogo'||!jPodeTirar(evn,!!(g.jog&&g.jog[state.uid])))return;
+  const kk='frei_'+k+'_'+g.n;
+  if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}
+  delete state.draft[kk];state.draft['mais_'+evn.id]=false;state.fPronto=null;render();
+  const J=F_JOGOS[k],N=g.n,me=myMember(),ref=db.doc('games/'+fGid(evn,k));let res='';
+  db.runTransaction(async t=>{res='';const s=await t.get(ref),G=s.data()||{};
+    if(G.st!=='jogo'||G.n!==N){res='ja';return;}
+    const jog=fJog(evn,G);
+    if(jog.length<J.min||(J.max&&jog.length>J.max)){res='lobby';t.update(ref,{st:'lobby'});return;}
+    const jj=G.jog||{},host=jj[state.uid]?state.uid:(Object.keys(jj).find(u=>jj[u]&&jog.includes(jj[u]))||state.uid);
+    const base={...G,fimP:true};if(k==='pok'){base.fichas={};base.btn=null;}
+    res='ok';
+    t.update(ref,{st:'jogo',n:(N||0)+1,at:Date.now()+(k==='sto'?CONT_MS:0),cont:true,host,rod:jog,rei:{n:(N||0)+1,por:me?me.id:''},...fNovaRodada(evn,k,base,jog)});
+  }).then(()=>{if(res==='ja')toast('A partida já foi reiniciada.');else if(res==='lobby')toast('Falta gente na mesa: a partida voltou para a entrada do jogo.');else if(res==='ok'&&k==='tel')telLimpa(evn,g);})
+    .catch(()=>toast('Não consegui reiniciar. Confira a internet.'));
+}
 function fTira(evn,k,g,m){
   if(!m||!jPodeTirar(evn,!!(g.jog&&g.jog[state.uid])))return;
   const kk='ft_'+k+'_'+m;
@@ -3194,7 +3236,7 @@ function desRemenda(){
 function desRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,fase=g.fase||'esc',sou=fPosso(g,g.des),seg=iDec(g.seg)||{},pts=g.pts||{},ac=desAc(g);
   const nome=esc(iNome(g.des)),pular=sou?'<button class="tfim" data-act="fDesPula"'+attr+'>'+(state.draft['desp_'+g.n]?'Toque de novo para pular (você bebe)':'Pular a minha vez')+'</button>':'';
-  const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
+  const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+fReiniHTML(e,k,g)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+fEntradaHTML(e,k,g));
   const placar=desPlacarHTML(g,rod);
   if(fase==='esc'){
     let h='<div class="row between'+(sou?' suavez':'')+'"><span class="small muted">'+(sou?'<b>Sua vez de desenhar</b>':'Vez de <b>'+nome+'</b> desenhar')+'</span><span class="chip warn" id="desRel">'+Math.ceil(DES_ESC_MS/1000)+' s</span></div>';
@@ -3439,7 +3481,7 @@ function telLobbyHTML(e,g,attr){
 }
 function telRodada(e,k,g,x){
   const rod=x.rod,me=x.me,attr=x.attr,eu=me&&rod.includes(me.id)?me.id:null,ord=Array.isArray(g.ord)?g.ord:[],N=ord.length,P=telPassos(g),pts=g.pts||{};
-  const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+(x.dentro?'<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>':''));
+  const mais=inner=>jMais(e,inner+fRenunciaHTML(e,k,g,rod)+fReiniHTML(e,k,g)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,rod):'')+fEntradaHTML(e,k,g));
   if(g.fase==='pas'){
     const s=g.s|0,tp=telTipo(s),el=telEl(e,g),T=telSeg(g,s),rest=Math.max(0,Math.ceil((T-Math.max(0,el))/1000)),ft=g.feitos||{},c=eu?telMeu(g,eu):-1,feito=eu&&ft[eu]===true;
     let h='<div class="row between"><span class="small muted">Etapa <b>'+(s+1)+' de '+P+'</b> · '+({esc:'escrever',des:'desenhar',adv:'adivinhar'})[tp]+'</span><span class="chip warn'+(rest<=10?' bad':'')+'" id="telRel">'+rest+' s</span></div>';
@@ -3537,7 +3579,7 @@ const nvEu=g=>{const me=myMember();return me&&(Array.isArray(g.rod)?g.rod:[]).in
 const nvFones=g=>(Array.isArray(g.rod)?g.rod:[]).filter(m=>Object.values(g.jog||{}).includes(m));
 const nvGet=(g,c,vals,def)=>vals.includes(+(g&&g[c]))?+g[c]:def;
 function nvIdx(n,us,guarda){us=Array.isArray(us)?us:[];let l=[...Array(n).keys()].filter(i=>!us.includes(i));if(!l.length)l=[...Array(n).keys()];const i=fSorteia(l);return {i,usadas:us.concat(i).slice(-Math.max(1,Math.min(guarda||40,n-3)))};}
-function nvMais(e,k,g,x,semEntrada){return jMais(e,fRenunciaHTML(e,k,g,x.rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,x.rod):'')+(x.dentro&&!semEntrada?'<button class="tfim" data-act="fLobby"'+x.attr+'>Voltar para a entrada do jogo</button>':''));}
+function nvMais(e,k,g,x,semEntrada){return jMais(e,fRenunciaHTML(e,k,g,x.rod)+fReiniHTML(e,k,g)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,x.rod):'')+(semEntrada?'':fEntradaHTML(e,k,g)));}
 function nvTx(e,k,fn){const ref=db.doc('games/'+fGid(e,k));return db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};const up=fn(G);if(up)t.update(ref,up);}).catch(()=>toast('Não consegui gravar. Confira a internet.'));}
 const nvDuplo=(kk,fn)=>{if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}delete state.draft[kk];fn();};
 const nvChips=(l,ok,extra)=>'<div class="avrow" style="gap:6px;justify-content:center">'+l.map(m=>'<span class="chip'+(ok(m)?' ok':'')+'">'+(ok(m)?'✓ ':'')+esc(iNome(m))+(extra?extra(m):'')+'</span>').join('')+'</div>';
@@ -4069,7 +4111,7 @@ function gNovaRodada(e,k,g,rod){
 /* ---------- telas ---------- */
 function gRodada(e,k,g,x){
   const rod=x.rod,me=x.me,eu=me&&rod.includes(me.id)?me.id:null,attr=x.attr,vez=gVez(g,me),b=(a,t,ex,cls)=>'<button class="btn'+(cls?' '+cls:'')+'" data-act="fG" data-a="'+a+'"'+attr+(ex||'')+'>'+t+'</button>';
-  const sair='<button class="tfim" data-act="fLobby"'+attr+'>Voltar para a entrada do jogo</button>',vezTxt=m=>'<div class="cidfala">'+(eu===m?'<b>Sua vez</b>':'Vez de <b>'+esc(gNome(m))+'</b>')+'</div>';
+  const sair='',vezTxt=m=>'<div class="cidfala">'+(eu===m?'<b>Sua vez</b>':'Vez de <b>'+esc(gNome(m))+'</b>')+'</div>';
   let h='';
   if(k==='bin'){
     const bolas=g.bolas||[],venc=Object.keys(g.venc||{}),ult=bolas[bolas.length-1],letra=n=>'BINGO'[Math.floor((n-1)/15)];
@@ -5571,7 +5613,7 @@ app.addEventListener('click',async ev=>{
   if(act==='cVer'){{const er=state.events.find(x=>x.id===state.room),gr=er&&cGame(er);if(gr)state.cidFn=gr.fn;}state.cidVer=!state.cidVer;clearTimeout(state.cidT);if(state.cidVer)state.cidT=setTimeout(()=>{state.cidVer=false;scheduleRender();},8000);render();return;}
   if(act==='cSel'){state.cidSel=d.m;render();return;}
   if(act==='cReini'&&evn){
-    if(!d.ja){const k='cr_'+evn.id;if(!state.draft[k]){state.draft[k]=1;el.textContent='Toque de novo para reiniciar (papéis novos)';setTimeout(()=>{delete state.draft[k];},6000);return;}delete state.draft[k];}
+    if(!d.ja){const k='cr_'+evn.id;if(!state.draft[k]){state.draft[k]=1;el.textContent='Toque de novo para reiniciar a partida (papéis novos)';setTimeout(()=>{delete state.draft[k];},6000);return;}delete state.draft[k];}
     cReiniciar(evn);return;
   }
   if(act==='jTirarAbre'){state.draft[d.k]=!state.draft[d.k];render();return;}
@@ -5605,6 +5647,9 @@ app.addEventListener('click',async ev=>{
   if(act==='iSair'&&evn){state.impVer=false;iSalvar(evn,{jog:{[state.uid]:null}},'Você saiu do jogo.');return;}
   if(act==='iTema'&&evn){if(!IMP_TEMAS[d.v]||(iGame(evn)||{}).status==='playing')return;iSalvar(evn,{tema:d.v});return;}
   if(act==='iComecar'&&evn){iComecar(evn);return;}
+  if(act==='iReini'&&evn){const gi=iGame(evn)||{},kk='irei_'+evn.id+'_'+gi.n;if(gi.status!=='playing'||!(gi.jog&&gi.jog[state.uid]))return;
+    if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}
+    delete state.draft[kk];state.draft['mais_'+evn.id]=false;iComecar(evn);return;}
   if(act==='iDica'&&evn){const g=iGame(evn)||{};if(g.status==='playing')return;iSalvar(evn,{dica:!g.dica});return;}
   if(act==='iVolta'&&evn){const g=iGame(evn)||{};if(g.status!=='playing'||String(+g.vi||0)!==String(d.vi))return;const vz=iVez(g);if(!vz||vz.vi<1)return;iSalvar(evn,{vi:vz.vi-1});return;}
   if(act==='iProx'&&evn){const g=iGame(evn)||{};if(g.status!=='playing'||String(+g.vi||0)!==String(d.vi))return;const vz=iVez(g);if(!vz)return;jFalar('Vez de '+iNome(vz.prox)+'.');iSalvar(evn,{vi:vz.vi+1});return;}
@@ -6021,7 +6066,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216012102';
+const VER='20261216014844';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
