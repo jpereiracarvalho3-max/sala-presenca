@@ -1776,10 +1776,9 @@ function impScreen(e){
       if(state.jAnimVi!==vz.vi){state.jAnimDir=(state.jAnimVi==null||vz.vi>state.jAnimVi)?'jin':'jout';state.jAnimVi=vz.vi;state.jAnimT=Date.now();}
       const an=Date.now()-(state.jAnimT||0)<450?' '+state.jAnimDir:'',euVez=!!me&&vz.atual===me.id;
       const seta=(act,txt,rot,off)=>naRodada?'<button class="jseta" data-act="'+act+'" data-e="'+E+'" data-vi="'+vz.vi+'" aria-label="'+rot+'"'+(off?' disabled':'')+'>'+txt+'</button>':'<span class="jseta vazia"></span>';
-      h+='<div class="jvez'+(euVez?' eu':'')+'">'+seta('iVolta','‹','Voltar a vez',vz.vi===0)+
-        '<div class="jmeio"><span class="small muted">'+(vz.vi===0?'Quem começa':'Vez de')+(vz.volta>1?' · volta '+vz.volta:'')+'</span><b class="jnome'+an+'">'+(euVez?'Você':esc(iNome(vz.atual)))+'</b><span class="small muted">Depois: '+(me&&vz.prox===me.id?'você':esc(iNome(vz.prox)))+'</span></div>'+
-        seta('iProx','›','Já falou, passar a vez',false)+'</div>'+
-        '<div class="jpontos" aria-hidden="true">'+vz.vez.map((m,i)=>'<i class="'+(i===vz.pos?'on':i<vz.pos?'ja':'')+'"></i>').join('')+'</div>';
+      /* só sorteia quem começa: sem passar a vez, sem lista de quem vem depois */
+      const ini=vz.vez[0],euIni=!!me&&ini===me.id;
+      h+='<div class="jvez jmini'+(euIni?' eu':'')+'"><div class="jmeio"><span class="small muted">Quem começa</span><b class="jnome">'+(euIni?'Você':esc(iNome(ini)))+'</b></div></div>';
     }
     if(naRodada){
       h+='<button class="btn primary" data-act="iRevelar" data-e="'+E+'">Revelar o impostor</button>'+jMais(e,iEmpHTML(e,rod,g,me)+jTirarHTML(e,'imp',rod,g)+iReiniHTML(e,g)+'<button class="tfim" data-act="iSair" data-e="'+E+'">Sair do jogo</button>');
@@ -6100,7 +6099,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216020230';
+const VER='20261216020256';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
