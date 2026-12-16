@@ -4420,7 +4420,7 @@ function alertasHTML(){
   /* uma lista só: cada notificação diz o que é (tipo), de qual evento, quando, e se é só para você ou para todos */
   const lista=[],nt=(o)=>lista.push(o);
   sts.forEach(x=>{const q=stDoc(x);nt({at:q.at||0,fixo:1,ic:'🎁',tipo:'Sorteio',de:x.title,todos:false,novo:!stVi(q),h:'<div class="item">'+(q.valor?'<div class="small">Presente de até <b>'+brl(q.valor)+'</b></div>':'')+(stVi(q)?'':'<button class="btn primary" data-act="stIr" data-e="'+esc(x.id)+'">Realize o seu sorteio</button>')+(stTemDica(q)?'':'<label>O que você quer ganhar?<textarea id="st_dn_'+esc(x.id)+'" rows="2" maxlength="300" placeholder="Escreva dicas para quem tirou você">'+esc(val('st_dn_'+x.id,''))+'</textarea></label><button class="btn'+(stVi(q)?' primary':'')+'" data-act="stDicaSalvar" data-e="'+esc(x.id)+'" data-c="st_dn_'+esc(x.id)+'">Salvar o que eu quero ganhar</button>')+'</div>'});});
-  const rc=Object.entries(state.feats.splits||{}).map(([id,r])=>({id,...r})).filter(r=>{if(r.eventId&&!ev(r.eventId))return false;if(r.aberto)return true;const p=r.partes||{},meu=me&&p[me.id];return (meu&&meu.st!=='pago'&&rachaAtivo(r))||(r.uid===state.uid&&Object.values(p).some(x=>x.st!=='pago'));}).sort((a,b)=>(b.at||0)-(a.at||0));
+  const rc=Object.entries(state.feats.splits||{}).map(([id,r])=>({id,...r})).filter(r=>{if(r.eventId&&!ev(r.eventId))return false;if(r.aberto)return true;const p=r.partes||{},meu=me&&p[me.id];return (meu&&meu.st!=='pago'&&meu.st!=='fora'&&rachaAtivo(r))||(r.uid===state.uid&&Object.values(p).some(x=>x.st!=='pago'&&x.st!=='fora'));}).sort((a,b)=>(b.at||0)-(a.at||0));
   rc.forEach(r=>{const meu=me&&(r.partes||{})[me.id];nt({at:r.at||0,fixo:(meu&&meu.st==='devendo')||r.uid===state.uid?1:0,ic:'🧾',tipo:r.aberto?'Racha aberto':'Racha',de:r.eventId?ev(r.eventId).title:'Sem evento',todos:!!r.aberto,novo:(r.at||0)>v&&r.uid!==state.uid,h:rachaCard(r,'')});});
   for(const [id,q] of Object.entries(state.feats.polls||{}))if(!q.tipo&&ev(q.eventId)&&evAtivo(ev(q.eventId))&&(q.uid===state.uid||vouNo(q.eventId)))nt({at:q.at||0,fixo:0,ic:'📊',tipo:'Enquete',de:ev(q.eventId).title,todos:true,novo:(q.at||0)>v&&q.uid!==state.uid,h:enqCard({id,...q},'')});
   for(const p of Object.values(state.feats.posts||{}))if(ev(p.eventId)&&evAtivo(ev(p.eventId))&&(p.uid===state.uid||vouNo(p.eventId)))nt({at:p.at||0,fixo:0,ic:'📌',tipo:'Recado',de:ev(p.eventId).title,todos:true,novo:p.uid!==state.uid&&p.at>v,h:'<div class="ntf-txt"><b>'+esc(p.nome||nomeDe(p.mid))+':</b> '+esc(p.text)+'</div>'});
@@ -5823,7 +5823,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216002214';
+const VER='20261216002726';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
