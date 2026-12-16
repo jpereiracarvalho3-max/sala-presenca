@@ -719,6 +719,14 @@ button.ludp.pode::after{content:'';position:absolute;left:50%;top:50%;width:38px
 @media (max-height:620px){.avprev svg{width:84px;height:117px}}
 .stl{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600;color:var(--ink)}
 .stl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.stocats{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft);min-height:60px;align-content:flex-start}
+.stocat{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.stocat button{flex:none;border:0;background:none;color:var(--muted);font-size:14px;width:30px;height:30px;border-radius:50%;cursor:pointer}
+.stocat button:active{background:var(--line)}
+.stoic{min-width:44px;padding:6px 10px}
+.stoic.bad{border-color:#e5534b;color:#ff8a80}
+.stoenv{flex:none;min-width:52px}
+.stosug{padding:6px 10px;font-size:14px;border-radius:999px;font-weight:500;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.pisca{animation:none!important}.led{animation:none!important}.smk{animation:none!important;opacity:.6}.fig svg,.th-festa .floor::after,.tw,.sm,.flick{animation:none!important}#toast{transition:none}}
 
 /* jogos novos de conversa (16/12) */
@@ -2240,7 +2248,7 @@ const F_JOGOS={
   tel:{nome:'Telefone sem fio',min:3,max:10,desc:'Cada um escreve uma frase, o próximo desenha, o seguinte adivinha o desenho... No fim, todos veem como a frase mudou pelo caminho.',
     regras:['Cada um entra pelo próprio celular. De 3 a 10 pessoas. Na entrada dá para escolher o tempo para desenhar e quantas rodadas tem a partida.','Começo: cada um escreve uma frase secreta. Sem ideia? Toque em Sortear uma frase.','Os álbuns passam pela roda. Quem recebe uma frase desenha a frase. Quem recebe um desenho escreve o que acha que é. Cada um só vê o que veio logo antes.','A etapa passa quando todos tocam em Pronto ou o tempo acaba (vale o que estiver feito). Para escrever e para adivinhar são 45 segundos.','No fim, os álbuns aparecem um por um, passo a passo, no celular de todos. É a hora de rir de como a frase mudou.','Em cada álbum, dê ❤️ no que você mais gostou (não vale o seu). Cada ❤️ é 1 ponto para quem fez.','Quem ganhar menos ❤️ na rodada bebe. No fim da partida, quem somou mais pontos vence.']},
   sto:{nome:'Stop',min:2,desc:'Sai uma letra e cada um preenche as categorias no celular. Quem completar tudo primeiro grita STOP.',
-    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos, e tudo começa válido. Achou uma resposta errada? Toque no ✗. Depois toque em Avaliar. Dá para tocar de novo e mudar seus votos. Os pontos saem quando todos avaliarem ou em 1 minuto.','Uma resposta é anulada quando a maioria de quem avaliou marca ✗. Quem não avalia não vota. Se todos só validarem a própria resposta, a rodada é anulada e ninguém pontua.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.','Na entrada dá para escolher quantas rodadas tem a partida (3, 5, 8 ou sem fim). Entre uma rodada e outra, cada um toca em Estou pronto e a próxima letra sai quando todos estiverem prontos. Na última rodada aparece quem venceu, e quem fez menos pontos na partida bebe.']},
+    regras:['Cada um entra pelo próprio celular. Na entrada dá para montar as categorias (de 4 a 12): toque numa sugestão ou escreva uma nova, e toque no ✕ para tirar. Também dá para escolher se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos, e tudo começa válido. Achou uma resposta errada? Toque no ✗. Depois toque em Avaliar. Dá para tocar de novo e mudar seus votos. Os pontos saem quando todos avaliarem ou em 1 minuto.','Uma resposta é anulada quando a maioria de quem avaliou marca ✗. Quem não avalia não vota. Se todos só validarem a própria resposta, a rodada é anulada e ninguém pontua.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.','Na entrada dá para escolher quantas rodadas tem a partida (3, 5, 8 ou sem fim). Entre uma rodada e outra, cada um toca em Estou pronto e a próxima letra sai quando todos estiverem prontos. Na última rodada aparece quem venceu, e quem fez menos pontos na partida bebe.']},
   nun:{nome:'Eu nunca',min:2,desc:'Aparece uma frase "Eu nunca...". Quem já fez, bebe. Todo mundo vê quem bebeu.',
     regras:['Cada um entra pelo próprio celular.','Aparece uma frase, por exemplo "Eu nunca dormi na aula".','Cada um toca em Eu já ou Eu nunca, em segredo. Dá para trocar até todos responderem.','Quando todos respondem, aparece quem já fez. Essas pessoas bebem.','O app vai contando quem mais bebeu. Toque em Próxima frase para continuar.']},
   qse:{nome:'Quem sou eu',min:2,desc:'Cada um recebe um famoso ou personagem que só os outros veem. Descubra quem você é com perguntas de sim ou não.',
@@ -2371,7 +2379,7 @@ function fNovaRodada(e,k,g,rod){
   if(k==='che'){const l=rod.filter(m=>m!==g.chefe);d.chefe=fSorteia(l.length?l:rod);d.regra=-1;}
   if(k==='sto'){const us=Array.isArray(g.usadas)?g.usadas:[];let l=STO_LETRAS.filter(c=>!us.includes(c));if(!l.length)l=STO_LETRAS;
     d.letra=fSorteia(l);d.usadas=us.concat(d.letra).slice(-15);d.fase='esc';d.resp={};d.inval={};d.ok={};d.cfT0=0;d.anul=false;d.prontos={};
-    if(g.fimP){d.pts={};d.tot=somaPts(g.tot,g.pts);d.rd=1;}else d.rd=(g.rd||0)+1;d.fimP=false;d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
+    if(g.fimP){d.pts={};d.tot=somaPts(g.tot,g.pts);d.rd=1;}else d.rd=(g.rd||0)+1;d.fimP=false;d.stopPor='';d.rp={};d.cs=stoCatsJogo(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
   if(k==='des')Object.assign(d,desNova(g,rod));
   if(k==='tel')Object.assign(d,telNova(g,rod));
   if(NOV[k])Object.assign(d,NOV[k].nova(e,g,rod));
@@ -2597,6 +2605,7 @@ function fAcao(act,d,evn){
     const jog=fJog(evn,g);if(!(g.jog&&g.jog[state.uid]))return toast('Sente na mesa primeiro.');
     if(jog.length<J.min)return toast('Este jogo precisa de pelo menos '+J.min+' pessoas.');
     if(J.max&&jog.length>J.max)return toast('Este jogo aceita no máximo '+J.max+' pessoas.');
+    if(k==='sto'&&g.st!=='jogo'&&stoLobbyCats(g).length<STO_MIN){state.fAj=state.fAj||{};state.fAj.sto=true;render();return toast('Coloque pelo menos '+STO_MIN+' categorias.');}
     state.fPronto=null;const cont=(g.st!=='jogo'||!!g.fimP);if(cont)avisaInicio(evn,k,jog);if(k==='tel')telLimpa(evn,g);fUp(evn,k,{st:'jogo',n:(g.n||0)+1,at:Date.now()+(k==='sto'&&cont?CONT_MS:0),cont,host:state.uid,rod:jog,...fNovaRodada(evn,k,g,jog)});return;
   }
   if(g.st!=='jogo')return;
@@ -2626,7 +2635,11 @@ const STO_TEMPOS=[0,60,120,180];
 const STO_RODS=[0,3,5,8];
 const stoRod=g=>{const r=g&&g.rodadas;return STO_RODS.includes(r)?r:5;};
 const stoNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const stoLobbyCats=g=>{const l=Array.isArray(g&&g.cats)?g.cats.filter(c=>STO_CATS.includes(c)):[];return l.length>=4?l:STO_PAD;};
+/* categorias da entrada: as sugestões ou qualquer nome que alguém escrever (sem repetir, até 12). Sem lista gravada, valem as do começo. */
+const STO_MIN=4,STO_MAX=12;
+const stoLimpa=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,24);
+const stoLobbyCats=g=>{if(!Array.isArray(g&&g.cats))return STO_PAD;const vis={},l=[];g.cats.forEach(c=>{const t=stoLimpa(c),nk=stoNorm(t);if(t&&nk&&!vis[nk]&&l.length<STO_MAX){vis[nk]=1;l.push(t);}});return l;};
+const stoCatsJogo=g=>{const l=stoLobbyCats(g);return l.length>=STO_MIN?l:STO_PAD;};
 const stoCats=g=>Array.isArray(g&&g.cs)&&g.cs.length?g.cs:stoLobbyCats(g);
 const stoMinhas=g=>stoCats(g).map((c,i)=>String(val('sto_'+g.n+'_'+i,'')).trim().slice(0,30));
 /* conta os pontos da rodada a partir das respostas e das marcações de ✗ */
@@ -2662,6 +2675,9 @@ function stoSalva(force){
   fUp(e,'sto',{['resp.'+me.id]:arr});
 }
 app.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id&&t.id.startsWith('sto_')){clearTimeout(stoT);stoT=setTimeout(()=>stoSalva(false),700);}});
+/* campo de categoria nova: Enter coloca, e o ➤ não fecha o teclado (dá para colocar várias seguidas) */
+app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id==='stocat_nova'){ev.preventDefault();const b=app.querySelector('.stoenv');if(b)b.click();}});
+app.addEventListener('pointerdown',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('.stoenv');if(b&&document.activeElement&&document.activeElement.id==='stocat_nova')ev.preventDefault();});
 /* Enter passa para a próxima categoria */
 app.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id&&t.id.startsWith('sto_')){ev.preventDefault();const p=t.id.split('_'),nx=document.getElementById('sto_'+p[1]+'_'+(+p[2]+1));if(nx)nx.focus();else t.blur();}});
 /* tocar no STOP com o teclado aberto não tira o foco antes do toque valer */
@@ -2703,7 +2719,14 @@ function stoTick(e,k,g,L){
 }
 function stoLobbyHTML0(e,g,attr){
   const sel=stoLobbyCats(g),t=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0,pts=g.pts||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
-  return '<div class="item"><b>Categorias</b><span class="small muted">'+sel.length+' escolhidas. Toque para tirar ou colocar (de 4 a 12).</span><div class="avrow">'+STO_CATS.map(c=>'<button class="stl" data-act="fStoTema"'+attr+' data-v="'+esc(c)+'" aria-pressed="'+sel.includes(c)+'">'+esc(c)+'</button>').join('')+'</div></div>'+
+  const tem={};sel.forEach(c=>{tem[stoNorm(c)]=1;});const sug=STO_CATS.filter(c=>!tem[stoNorm(c)]),limpa=!!state.draft['stocl_'+e.id];
+  return '<div class="item"><div class="row between" style="flex-wrap:nowrap"><b>Categorias ('+sel.length+')</b><span class="row" style="gap:6px;flex-wrap:nowrap">'+
+      '<button class="stl stoic" data-act="fStoCatPad"'+attr+' aria-label="Voltar às categorias do começo">↺</button>'+
+      '<button class="stl stoic'+(limpa?' bad':'')+'" data-act="fStoCatLimpa"'+attr+' aria-label="Tirar todas as categorias">'+(limpa?'Tirar todas?':'🗑')+'</button></span></div>'+
+    '<div class="stocats">'+(sel.length?sel.map(c=>'<span class="stocat">'+esc(c)+'<button data-act="fStoCatTira"'+attr+' data-v="'+esc(c)+'" aria-label="Tirar '+esc(c)+'">✕</button></span>').join(''):'<span class="small muted">Nenhuma categoria. Escreva uma abaixo ou toque numa sugestão.</span>')+'</div>'+
+    '<div class="row" style="flex-wrap:nowrap;gap:8px"><input id="stocat_nova" class="grow" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" placeholder="Nova categoria, ex.: Famoso" value="'+esc(val('stocat_nova',''))+'"><button class="btn primary stoenv" data-act="fStoCatAdd"'+attr+' aria-label="Colocar a categoria">➤</button></div>'+
+    '<span class="small muted">'+(sel.length<STO_MIN?'Faltam '+(STO_MIN-sel.length)+' para começar. ':'')+'De '+STO_MIN+' a '+STO_MAX+' categorias. Toque no ✕ para tirar.</span>'+
+    (sug.length&&sel.length<STO_MAX?'<span class="small muted">Sugestões (toque para colocar)</span><div class="avrow">'+sug.map(c=>'<button class="stl stosug" data-act="fStoCatAdd"'+attr+' data-v="'+esc(c)+'">+ '+esc(c)+'</button>').join('')+'</div>':'')+'</div>'+
     '<div class="item"><b>Tempo da rodada</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+STO_TEMPOS.map(s=>'<button data-act="fStoTempo"'+attr+' data-v="'+s+'" aria-pressed="'+(t===s)+'">'+(s?s/60+' min':'Sem tempo')+'</button>').join('')+'</div><span class="small muted">'+(t?'Quando o tempo acabar, a rodada para sozinha.':'A rodada só para quando alguém der STOP.')+'</span></div>'+
     '<div class="item"><b>Rodadas da partida</b><div class="seg2" style="grid-template-columns:repeat(4,1fr)">'+STO_RODS.map(r=>'<button data-act="fStoRod"'+attr+' data-v="'+r+'" aria-pressed="'+(stoRod(g)===r)+'">'+(r?r:'Sem fim')+'</button>').join('')+'</div><span class="small muted">'+(stoRod(g)?'Depois da última rodada aparece quem venceu.':'A partida continua até vocês pararem.')+'</span></div>'+
     (quem.length?'<div class="item"><b>Placar</b><div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fStoZera"'+attr+'>'+(state.draft['stoz_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'');
@@ -2784,9 +2807,20 @@ function stoAcao(act,d,evn,k,g,me,rod){
   if(act==='salaIr'&&evn){state.room=evn.id;state.jogoP=null;state.jogoQual='';render();return;}
   if(act==='noiteVer'){state.noiteAberto=!state.noiteAberto;render();return;}
   if(act==='fAjusta'){state.fAj=state.fAj||{};state.fAj[d.k]=!state.fAj[d.k];render();return;}
-  if(act==='fStoTema'){if(g.st==='jogo'||!dentro||!STO_CATS.includes(d.v))return;const l=stoLobbyCats(g).slice(),i=l.indexOf(d.v);
-    if(i>=0){if(l.length<=4)return toast('Deixe pelo menos 4 categorias.');l.splice(i,1);}else{if(l.length>=12)return toast('No máximo 12 categorias.');l.push(d.v);}
-    fSet(evn,k,{cats:STO_CATS.filter(c=>l.includes(c))});return;}
+  if(/^fStoCat/.test(act)){
+    if(g.st==='jogo'||!dentro)return;
+    const l=stoLobbyCats(g).slice(),grava=nl=>{if(fGame(evn,k))fGame(evn,k).cats=nl;fSet(evn,k,{cats:nl});};
+    if(act!=='fStoCatLimpa')delete state.draft['stocl_'+evn.id];
+    if(act==='fStoCatAdd'){
+      const inp=d.v==null?document.getElementById('stocat_nova'):null,t=stoLimpa(d.v!=null?d.v:(inp?inp.value:''));
+      if(!t||!stoNorm(t)){if(inp)inp.focus();return toast('Escreva o nome da categoria.');}
+      if(l.some(c=>stoNorm(c)===stoNorm(t)))return toast('Essa categoria já está na lista.');
+      if(l.length>=STO_MAX)return toast('No máximo '+STO_MAX+' categorias.');
+      l.push(t);if(inp){inp.value='';state.draft.stocat_nova='';}grava(l);render();return;}
+    if(act==='fStoCatTira'){const i=l.findIndex(c=>stoNorm(c)===stoNorm(d.v));if(i<0)return;l.splice(i,1);grava(l);render();return;}
+    if(act==='fStoCatPad'){grava(STO_PAD.slice());render();return;}
+    if(act==='fStoCatLimpa'){const kk='stocl_'+evn.id;if(!l.length)return;if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}delete state.draft[kk];grava([]);render();return;}
+    return;}
   if(act==='fStoTempo'){if(g.st==='jogo'||!dentro)return;const t=parseInt(d.v,10);if(STO_TEMPOS.includes(t))fSet(evn,k,{tempo:t});return;}
   if(act==='fStoRod'){if(g.st==='jogo'||!dentro)return;const t=parseInt(d.v,10);if(STO_RODS.includes(t))fSet(evn,k,{rodadas:t});return;}
   if(act==='fStoZera'){if(g.st==='jogo'||!dentro)return;const kk='stoz_'+evn.id;if(!state.draft[kk]){state.draft[kk]=1;render();return;}delete state.draft[kk];fUp(evn,k,{pts:{},tot:somaPts(g.tot,g.pts),rd:0,fimP:false});return;}
@@ -5234,7 +5268,7 @@ function render(){
   if(state.room){
     const sala0=state.events.find(x=>x.id===state.room);
     /* no Stop, a tela pode redesenhar bem quando a pessoa passa de uma categoria para a outra: o campo novo volta a ficar em foco */
-    const fa=document.activeElement,faId=fa&&fa.id&&/^(sto_|des_txt$)/.test(fa.id)?fa.id:'';
+    const fa=document.activeElement,faId=fa&&fa.id&&/^(sto_|des_txt$|stocat_nova$)/.test(fa.id)?fa.id:'';
     h=(isOnline(sala0)?'':h)+convHTML(true)+roomScreen(sala0);app.innerHTML=h;desFixa();try{telFixa();}catch(x){}
     if(faId){const nf=document.getElementById(faId);if(nf){try{nf.focus({preventScroll:true});const n=nf.value.length;nf.setSelectionRange(n,n);}catch(x){}}}
     const q0=document.getElementById('qr');
@@ -6066,7 +6100,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216014844';
+const VER='20261216020003';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
