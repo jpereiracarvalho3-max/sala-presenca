@@ -1520,7 +1520,7 @@ function avatarHTML(){
 /* ===================== JOGOS PRESENCIAIS: IMPOSTOR =====================
    Todos os participantes recebem a mesma palavra no celular, menos o impostor (2 impostores a partir de 6 jogadores).
    O jogo acontece na conversa; o app só mostra a palavra e, no fim, revela quem era o impostor. */
-const IMP_NOMES={lugar:'Lugar',comida:'Comida',bebida:'Bebida',objeto:'Objeto',animal:'Animal'};
+const IMP_NOMES={lugar:'Lugar',comida:'Comida',bebida:'Bebida',objeto:'Objeto',animal:'Animal',profissao:'Profissão',esporte:'Esporte',famoso:'Famoso',filme:'Filme/Série',corpo:'Parte do corpo',pais:'País'};
 /* o tema pode ser mais de um: g.tema guarda os nomes separados por vírgula (ex.: 'lugar,comida') */
 const iTemas=v=>{const l=String(v||'').split(',').filter((t,i,a)=>IMP_TEMAS[t]&&a.indexOf(t)===i);return l.length?l:['lugar'];};
 const IMP_TEMAS={
@@ -1528,7 +1528,13 @@ const IMP_TEMAS={
   comida:['Pizza','Feijoada','Churrasco','Pão de queijo','Coxinha','Brigadeiro','Lasanha','Hambúrguer','Sushi','Tapioca','Pastel','Açaí','Estrogonofe','Macarrão','Farofa','Torresmo','Cuscuz','Moqueca','Pamonha','Feijão tropeiro','Empada','Cachorro-quente','Batata frita','Panqueca','Sorvete','Pudim','Paçoca','Acarajé','Vaca atolada','Miojo'],
   bebida:['Cerveja','Cachaça','Caipirinha','Vinho','Whisky','Vodca','Gin tônica','Tequila','Chope','Champanhe','Café','Refrigerante','Suco de laranja','Água de coco','Energético','Chá gelado','Leite','Guaraná','Batida de coco','Licor','Conhaque','Saquê','Quentão','Cerveja sem álcool','Vitamina','Milk-shake','Chimarrão','Limonada','Catuaba','Água com gás'],
   objeto:['Celular','Chinelo','Guarda-chuva','Controle remoto','Escova de dentes','Geladeira','Cadeira de praia','Abridor de garrafa','Isopor','Churrasqueira','Violão','Baralho','Óculos escuros','Travesseiro','Carteira','Chave','Relógio','Ventilador','Micro-ondas','Mochila','Espelho','Tesoura','Caixa de som','Copo americano','Panela de pressão','Garrafa térmica','Rede de dormir','Capacete','Bola de futebol','Carregador'],
-  animal:['Cachorro','Gato','Galinha','Vaca','Cavalo','Porco','Macaco','Jacaré','Capivara','Onça','Papagaio','Tucano','Tartaruga','Cobra','Sapo','Tubarão','Baleia','Golfinho','Elefante','Girafa','Leão','Pinguim','Coruja','Morcego','Formiga','Abelha','Barata','Mosquito','Tatu','Bicho-preguiça']
+  animal:['Cachorro','Gato','Galinha','Vaca','Cavalo','Porco','Macaco','Jacaré','Capivara','Onça','Papagaio','Tucano','Tartaruga','Cobra','Sapo','Tubarão','Baleia','Golfinho','Elefante','Girafa','Leão','Pinguim','Coruja','Morcego','Formiga','Abelha','Barata','Mosquito','Tatu','Bicho-preguiça'],
+  profissao:['Médico','Dentista','Advogado','Professor','Motorista','Padeiro','Pedreiro','Cabeleireiro','Bombeiro','Policial','Cozinheiro','Garçom','Engenheiro','Jornalista','Fotógrafo','Piloto','Veterinário','Eletricista','Músico','Youtuber','Açougueiro','Barista','Personal trainer','Padre'],
+  esporte:['Futebol','Basquete','Vôlei','Natação','Tênis','Boxe','Judô','Corrida','Surfe','Skate','Ciclismo','Handebol','Golfe','Muay thai','Xadrez','Escalada','Remo','Crossfit','Futevôlei','Sinuca'],
+  famoso:['Neymar','Anitta','Silvio Santos','Pelé','Xuxa','Faustão','Ivete Sangalo','Ayrton Senna','Gugu','Luciano Huck','Whindersson Nunes','Gustavo Lima','Marília Mendonça','Cristiano Ronaldo','Messi','Michael Jackson','Rihanna','Bruna Marquezine','Tiago Leifert','Padre Fábio de Melo'],
+  filme:['Titanic','Vingadores','Harry Potter','Shrek','Tropa de Elite','Cidade de Deus','Toy Story','Rei Leão','Round 6','Stranger Things','La Casa de Papel','Breaking Bad','Game of Thrones','Friends','Todo Mundo Odeia o Cris','Carrossel','Avatar','Homem-Aranha','Matrix'],
+  corpo:['Cotovelo','Joelho','Barriga','Pescoço','Ombro','Tornozelo','Sobrancelha','Umbigo','Calcanhar','Queixo','Testa','Bochecha','Cílios','Punho','Costela','Nuca','Dedão','Língua','Unha','Cabelo'],
+  pais:['Brasil','Argentina','Portugal','Japão','Itália','França','Estados Unidos','México','Canadá','Alemanha','Espanha','Egito','Chile','Austrália','Índia','China','Inglaterra','Rússia','Peru','Uruguai']
 };
 /* dica do impostor (opcional, liga na sala de espera): uma palavra ligada à palavra secreta, sem entregar */
 const IMP_DICA={
@@ -6101,7 +6107,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216020330';
+const VER='20261216020358';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
