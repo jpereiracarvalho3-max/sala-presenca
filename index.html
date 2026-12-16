@@ -1672,8 +1672,8 @@ function iComecar(e){
 function jFalar(txt){try{if(!('speechSynthesis' in window)||window.__cidMudo)return;const u=new SpeechSynthesisUtterance(txt),vs=speechSynthesis.getVoices()||[],v=vs.find(x=>/^pt[-_]BR/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang));u.lang='pt-BR';if(v)u.voice=v;u.rate=0.95;if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{try{speechSynthesis.speak(u);}catch(e){}},150);}else speechSynthesis.speak(u);}catch(e){}}
 /* vez das dicas: vi conta quantas vezes já passou; a pessoa da vez é vez[vi % tamanho] */
 const iVez=g=>{const rod=Array.isArray(g.rod)?g.rod:[],vez=(Array.isArray(g.vez)?g.vez:[]).filter(m=>rod.includes(m)),L=vez.length,vi=Math.max(0,+g.vi||0);return L?{vez,L,pos:vi%L,volta:Math.floor(vi/L)+1,atual:vez[vi%L],prox:vez[(vi+1)%L],vi}:null;};
-/* tirar do jogo quem foi embora: na sala de espera e no meio da partida; pode quem está no jogo, o líder do evento ou o administrador */
-const jPodeTirar=(e,dentro)=>!!(dentro||adm()||isLeader(e));
+/* tirar do jogo quem foi embora: na sala de espera e no meio da partida; pode qualquer pessoa da sala (decisão do João, 15/12), sempre com dois toques */
+const jPodeTirar=(e,dentro)=>!!(dentro||adm()||isLeader(e)||(myMember()&&!readOnly()));
 function jPartHTML(e,jogo,js,pode){
   if(!js.length)return '<span class="small muted">Ninguém entrou ainda.</span>';
   return js.map(x=>pode&&x.uid!==state.uid
@@ -4072,8 +4072,8 @@ function eventosHTML(){
       const ch=(state.avatars[state.uid]||{}).cheg,nao=((state.ctl[e.id]||{}).chegNao||{})[me.id]||0;
       const pedi=!!(ch&&ch.e===e.id&&Date.now()-(ch.at||0)<CHEG_MS),recusou=pedi&&nao>=(ch.at||0);
       const num=/^\d+$/.test(e.code||''),tam=(e.code||'').length||6;
-      codeBox='<div class="entrar3"><button class="btn primary" data-act="qrLer" data-e="'+esc(e.id)+'">📷 Ler o QR</button><button class="btn'+(pedi&&!recusou?' good':'')+'" data-act="cheg" data-e="'+esc(e.id)+'">'+(pedi&&!recusou?'✓ Pedido enviado':'🙋 Cheguei')+'</button></div>'+
-        '<div class="small muted">'+(recusou?'O líder não confirmou o seu pedido. Fale com ele ou peça de novo.':pedi?'Aguarde: o líder confirma no celular dele.':'Ler o QR: aponte para o celular do líder. Cheguei: o líder confirma pelo celular dele.')+'</div>'+
+      codeBox='<div class="entrar3"><button class="btn primary" data-act="qrLer" data-e="'+esc(e.id)+'">📷 Ler o QR</button><button class="btn'+(pedi&&!recusou?' good':'')+'" data-act="'+(pedi&&!recusou?'chegCancel':'cheg')+'" data-e="'+esc(e.id)+'">'+(pedi&&!recusou?(state.draft['chc_'+e.id]?'Cancelar o pedido?':'✓ Pedido enviado'):'🙋 Cheguei')+'</button></div>'+
+        '<div class="small muted">'+(recusou?'O líder não confirmou o seu pedido. Fale com ele ou peça de novo.':pedi?(state.draft['chc_'+e.id]?'Toque de novo para cancelar o pedido.':'Aguarde: o líder confirma no celular dele. Tocou sem querer? Toque no pedido para cancelar.'):'Ler o QR: aponte para o celular do líder. Cheguei: o líder confirma pelo celular dele.')+'</div>'+
         '<div class="row" style="flex-wrap:nowrap"><input id="code_'+esc(e.id)+'" class="grow" inputmode="'+(num?'numeric':'latin')+'"'+(num?' pattern="[0-9]*"':' autocapitalize="characters"')+' autocomplete="off" maxlength="'+tam+'" placeholder="Ou digite: '+tam+(num?' números':' letras')+'" value="'+esc(val('code_'+e.id))+'"><button class="btn" style="flex:none" data-act="validate" data-e="'+esc(e.id)+'">OK</button></div>';
     }
     const dt=new Date(e.date+'T12:00:00'),falta=evTime(e)-Date.now();
@@ -4194,7 +4194,9 @@ function abonoHTML(){
     let h='<div class="item"><div class="row between"><h3>'+esc(mem.name)+'</h3><span class="chip '+(dec==='abonada'?'info':dec==='negada'?'bad':'warn')+'">'+(dec==='abonada'?'Abonada':dec==='negada'?'Negada':'Em votação')+'</span></div>'+
       '<div class="small muted">'+esc(ev.title)+' - '+esc(fmtDay(ev.date))+'</div><p>'+esc(j.text)+'</p><div class="small">Votos do grupo: <b>'+sim+' a favor</b> e <b>'+nao+' contra</b></div>';
     if(!dec&&me&&j.memberId!==me.id&&!readOnly())h+='<div class="row"><button class="btn'+(mine==='sim'?' primary':'')+'" data-act="vote" data-k="'+esc(k)+'" data-v="sim">Votar a favor</button><button class="btn'+(mine==='nao'?' primary':'')+'" data-act="vote" data-k="'+esc(k)+'" data-v="nao">Votar contra</button></div>';
-    if((adm()||isLeader(ev))&&!readOnly()&&(!dec||adm()))h+='<div class="row"><span class="small muted">'+(isLeader(ev)?'Você é o líder deste evento:':'Decisão do administrador:')+'</span><button class="btn good" data-act="decide" data-k="'+esc(k)+'" data-v="abonada">Abonar</button><button class="btn danger" data-act="decide" data-k="'+esc(k)+'" data-v="negada">Negar</button></div>';
+    if((adm()||isLeader(ev))&&!readOnly()&&!dec)h+='<div class="row"><span class="small muted">'+(isLeader(ev)?'Você é o líder deste evento:':'Decisão do administrador:')+'</span><button class="btn good" data-act="decide" data-k="'+esc(k)+'" data-v="abonada">Abonar</button><button class="btn danger" data-act="decide" data-k="'+esc(k)+'" data-v="negada">Negar</button></div>';
+    /* já decidido: os botões somem e fica só Desfazer (dois toques), que volta o pedido para a votação */
+    else if(adm()&&!readOnly()&&dec){const dk='desf_'+k;h+='<div class="row between"><span class="small muted">'+(j.decidedAt?(dec==='abonada'?'Abonada':'Negada')+' em '+esc(fmtShort(j.decidedAt))+'.':'')+'</span><button class="tfim'+(state.draft[dk]?' per':'')+'" data-act="desfDec" data-k="'+esc(k)+'">'+(state.draft[dk]?'Toque de novo para desfazer':'↩ Desfazer decisão')+'</button></div>';}
     return h+'</div>';
   }).join('')+'</div>':(pedir?'':'<div class="empty">Nenhum pedido de abono esperando.</div>'))+verDec+'</div>';
 }
@@ -4584,6 +4586,11 @@ app.addEventListener('click',async ev=>{
     const cheg={e:evn.id,at:Date.now()};state.avatars[state.uid]={...(state.avatars[state.uid]||{}),cheg};render();
     if(await w(()=>db.doc('avatars/'+state.uid).set({cheg},{merge:true}),'Pedido enviado ao líder.')&&evn.leaderId&&evn.leaderId!==me.id)avisar([evn.leaderId],'Pedido de presença',me.name+' chegou em '+evn.title+'. Toque para confirmar.',evn.id);
     return;}
+  if(act==='chegCancel'&&evn){
+    if(readOnly())return;const kk='chc_'+evn.id;
+    if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}
+    delete state.draft[kk];const av={...(state.avatars[state.uid]||{})};delete av.cheg;state.avatars[state.uid]=av;render();
+    await w(()=>db.doc('avatars/'+state.uid).set({cheg:null},{merge:true}),'Pedido cancelado.');return;}
   if(act==='chegSim'&&evn){if(!canManage(evn))return;const key=evn.id+'_'+d.m;await w(()=>db.doc('checkins/'+key).set({eventId:evn.id,memberId:d.m,at:Date.now(),by:'lider'}),'Presença confirmada.');return;}
   if(act==='chegNao'&&evn){if(!canManage(evn))return;await w(()=>db.doc('ctl/'+evn.id).set({chegNao:{[d.m]:Date.now()}},{merge:true}),'Pedido recusado.');return;}
   if(act==='chegVer'&&evn){state.room=evn.id;state.jogoP=null;state.jogoQual='';render();setTimeout(()=>{const c=document.getElementById('chegcard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},60);return;}
@@ -4768,6 +4775,9 @@ app.addEventListener('click',async ev=>{
     return;
   }
   if(act==='vote'){await w(()=>db.doc('justifs/'+d.k).update({['votes.'+state.uid]:d.v}),'Voto registrado.');return;}
+  if(act==='desfDec'&&d.k){if(!adm()||readOnly())return;const dk='desf_'+d.k;
+    if(!state.draft[dk]){state.draft[dk]=1;render();setTimeout(()=>{if(state.draft[dk]){delete state.draft[dk];scheduleRender();}},6000);return;}
+    delete state.draft[dk];await w(()=>db.doc('justifs/'+d.k).update({decision:null,decidedBy:null,decidedAt:null}),'Decisão desfeita. O pedido voltou para a votação.');return;}
   if(act==='decide'){const me=myMember();await w(()=>db.doc('justifs/'+d.k).update({decision:d.v,decidedBy:me?me.id:'admin',decidedAt:Date.now()}),d.v==='abonada'?'Falta abonada.':'Pedido negado.');return;}
   if(act==='saveRules'){
     const lim=parseInt((document.getElementById('r_lim')||{}).value,10),dias=parseInt((document.getElementById('r_dias')||{}).value,10),link=((document.getElementById('r_link')||{}).value||'').trim();
@@ -5017,7 +5027,7 @@ function boot(){
   });
 }
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261214124414';
+const VER='20261215224725';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
