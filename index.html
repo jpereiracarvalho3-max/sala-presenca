@@ -720,6 +720,39 @@ button.ludp.pode::after{content:'';position:absolute;left:50%;top:50%;width:38px
 .stl{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600;color:var(--ink)}
 .stl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 @media (prefers-reduced-motion:reduce){.pisca{animation:none!important}.led{animation:none!important}.smk{animation:none!important;opacity:.6}.fig svg,.th-festa .floor::after,.tw,.sm,.flick{animation:none!important}#toast{transition:none}}
+
+/* jogos novos de conversa (16/12) */
+.nvbig{min-height:62px;font-size:18px}
+.btn.nvbig[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink) inset;filter:brightness(1.12)}
+.nvfr b{font-size:24px}
+.nvop{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);padding:12px;font-weight:600;font-size:16px;line-height:1.3;cursor:pointer;touch-action:manipulation;min-height:52px;font-family:inherit}
+.nvop[aria-pressed="true"]{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px var(--accent)}
+.nvop.men{border-color:var(--bad);background:var(--bad-bg)}
+.nvop.ver{border-color:var(--ok);background:var(--ok-bg)}
+.nvl{flex:none;width:30px;height:30px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:800}
+.nvlin{display:flex;gap:6px;align-items:center}.nvlin input{flex:1;min-width:0}
+.nvmen{flex:none;white-space:nowrap}.nvmen.on{border-color:var(--bad);color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.nvqse.vez{border-radius:10px;background:var(--soft);padding:4px 6px}
+.nvqn{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+.flado.nvvez{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.nvpts{font-family:var(--font-head);font-size:30px}
+.segredo b.mimpal{font-size:34px;word-break:break-word}
+.sonesc{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.sonbar{position:relative;height:44px;border-radius:12px;background:linear-gradient(90deg,#4FA3FF,#F5E6A8 50%,#FF6B4A);margin:14px 14px 6px}
+.sonzona{position:absolute;top:-3px;bottom:-3px;width:24%;transform:translateX(-50%);border:2px dashed #fff;border-radius:10px;background:rgba(255,255,255,.18)}
+.sonalvo{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:22px}
+.sonpin{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:26px;height:26px;padding:0 3px;border-radius:13px;background:#16181d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.sonpin.eu{background:var(--accent);color:var(--accent-ink)}
+input.sonr{width:100%;height:44px;accent-color:var(--accent)}
+.sonval{font-family:var(--font-head);font-size:30px;text-align:center;line-height:1}
+.altmesa{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 0;perspective:600px}
+.altseta{font-size:28px}
+.fcarta.gg.altvira{animation:altvira .55s ease both}
+@keyframes altvira{from{transform:rotateY(90deg)}to{transform:none}}
+.dados{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.dado{font-size:54px;line-height:1}.dado.p{font-size:30px}.dado.on{color:var(--accent)}.dado.off{opacity:.35}
+.nvstep{display:flex;align-items:center;justify-content:center;gap:12px}.nvstep b{font-family:var(--font-head);font-size:32px;min-width:40px;text-align:center}.nvstep .btn{min-width:52px;min-height:48px;font-size:22px}
+.dadfaces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.dadfaces button{font-size:30px;line-height:1;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;touch-action:manipulation}.dadfaces button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 </style>
 </head>
 <body>
@@ -1908,7 +1941,7 @@ const cDorme=(sub)=>'<div class="cidnoite">'+cLua+'<b>A cidade dorme</b><span cl
 function cLista(ids,sel,bloq){return '<div class="cidlista">'+ids.map(m=>'<button class="stl" data-act="cSel" data-m="'+esc(m)+'" aria-pressed="'+(sel===m)+'"'+(bloq&&bloq[m]?' disabled':'')+'>'+esc(iNome(m))+(bloq&&bloq[m]?' <span class="small muted">('+bloq[m]+')</span>':'')+'</button>').join('')+'</div>';}
 function jogosTopo(e,qual){return '<div class="row between"><button class="btn" data-act="jogoQual" data-v="">Voltar aos jogos</button><span class="chip info">'+(qual==='cid'?'A Cidade Dorme':'Impostor')+'</span></div>';}
 /* tela do botão Jogos: lista os jogos da sala presencial com as regras de cada um; a pessoa escolhe um e entra */
-const J_IC={tel:'📞',sto:'🛑',cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
+const J_IC={nun:'🙊',qse:'🏷️',mim:'🎭',dvm:'🤥',son:'🎚️',ful:'🧐',alt:'↕️',dad:'⚅',tel:'📞',sto:'🛑',cav:'🐎',rol:'🎡',vod:'😈',bom:'💣',car:'🃏',sin:'🚦',pro:'🤔',mai:'👥',che:'👑',imp:'🕵️',cid:'🌙',lud:'🎲',pok:'♠️',bin:'🔢',vin:'🂡',nav:'🚢',dam:'⚫',des:'✏️',tru:'🎴'};
 /* CONVITES: quando alguém senta na mesa de um jogo, aparece uma faixa no alto do app para quem está na mesma sala entrar com
    um toque. O convite vale por 30 minutos depois da última pessoa que sentou e some quando a partida começa.
    A mesma faixa mostra ao líder quem tocou em "Cheguei" e espera a presença. */
@@ -2048,7 +2081,7 @@ async function qrLer(){
 function somaPts(a,b){const o={...(a||{})};for(const m of Object.keys(b||{}))o[m]=(o[m]||0)+(+b[m]||0);return o;}
 function noiteHTML(e){
   let t={};
-  for(const k of ['sto','des','tel']){const g=fGame(e,k);if(g)t=somaPts(t,somaPts(g.tot,g.pts));}
+  for(const k of ['sto','des','tel','dvm','son','ful','alt']){const g=fGame(e,k);if(g)t=somaPts(t,somaPts(g.tot,g.pts));}
   const l=Object.keys(t).filter(m=>t[m]>0).sort((a,b)=>t[b]-t[a]);
   if(!l.length)return '';
   if(!state.noiteAberto)return '<div class="card"><div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><b>Placar da noite</b><div class="small muted">🏆 '+esc(iNome(l[0]))+' lidera com '+t[l[0]]+'</div></div><button class="btn" style="flex:none" data-act="noiteVer">Ver</button></div></div>';
@@ -2205,11 +2238,27 @@ const F_JOGOS={
   tel:{nome:'Telefone sem fio',min:3,max:10,desc:'Cada um escreve uma frase, o próximo desenha, o seguinte adivinha o desenho... No fim, todos veem como a frase mudou pelo caminho.',
     regras:['Cada um entra pelo próprio celular. De 3 a 10 pessoas. Na entrada dá para escolher o tempo para desenhar e quantas rodadas tem a partida.','Começo: cada um escreve uma frase secreta. Sem ideia? Toque em Sortear uma frase.','Os álbuns passam pela roda. Quem recebe uma frase desenha a frase. Quem recebe um desenho escreve o que acha que é. Cada um só vê o que veio logo antes.','A etapa passa quando todos tocam em Pronto ou o tempo acaba (vale o que estiver feito). Para escrever e para adivinhar são 45 segundos.','No fim, os álbuns aparecem um por um, passo a passo, no celular de todos. É a hora de rir de como a frase mudou.','Em cada álbum, dê ❤️ no que você mais gostou (não vale o seu). Cada ❤️ é 1 ponto para quem fez.','Quem ganhar menos ❤️ na rodada bebe. No fim da partida, quem somou mais pontos vence.']},
   sto:{nome:'Stop',min:2,desc:'Sai uma letra e cada um preenche as categorias no celular. Quem completar tudo primeiro grita STOP.',
-    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos, e tudo começa válido. Achou uma resposta errada? Toque no ✗. Depois toque em Avaliar. Dá para tocar de novo e mudar seus votos. Os pontos saem quando todos avaliarem ou em 1 minuto.','Uma resposta é anulada quando a maioria de quem avaliou marca ✗. Quem não avalia não vota. Se todos só validarem a própria resposta, a rodada é anulada e ninguém pontua.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.','Na entrada dá para escolher quantas rodadas tem a partida (3, 5, 8 ou sem fim). Entre uma rodada e outra, cada um toca em Estou pronto e a próxima letra sai quando todos estiverem prontos. Na última rodada aparece quem venceu, e quem fez menos pontos na partida bebe.']}
+    regras:['Cada um entra pelo próprio celular. Na entrada dá para escolher as categorias (de 4 a 12) e se a rodada tem tempo.','Alguém toca em Sortear a letra. Todos recebem a mesma letra.','Escreva uma palavra com essa letra em cada categoria, por exemplo Nome, Animal, CEP e Fruta.','Quem preencher todas pode tocar em STOP. A rodada para no celular de todo mundo. Com tempo ligado, ela também para quando o tempo acaba.','Na conferência, cada categoria aparece com a resposta de todos, e tudo começa válido. Achou uma resposta errada? Toque no ✗. Depois toque em Avaliar. Dá para tocar de novo e mudar seus votos. Os pontos saem quando todos avaliarem ou em 1 minuto.','Uma resposta é anulada quando a maioria de quem avaliou marca ✗. Quem não avalia não vota. Se todos só validarem a própria resposta, a rodada é anulada e ninguém pontua.','Resposta única vale 10 pontos. Repetida (igual à de outra pessoa) vale 5. Vazia, anulada ou que não começa com a letra vale 0.','Quem fizer menos pontos na rodada bebe. O placar vai somando de uma rodada para a outra.','Na entrada dá para escolher quantas rodadas tem a partida (3, 5, 8 ou sem fim). Entre uma rodada e outra, cada um toca em Estou pronto e a próxima letra sai quando todos estiverem prontos. Na última rodada aparece quem venceu, e quem fez menos pontos na partida bebe.']},
+  nun:{nome:'Eu nunca',min:2,desc:'Aparece uma frase "Eu nunca...". Quem já fez, bebe. Todo mundo vê quem bebeu.',
+    regras:['Cada um entra pelo próprio celular.','Aparece uma frase, por exemplo "Eu nunca dormi na aula".','Cada um toca em Eu já ou Eu nunca, em segredo. Dá para trocar até todos responderem.','Quando todos respondem, aparece quem já fez. Essas pessoas bebem.','O app vai contando quem mais bebeu. Toque em Próxima frase para continuar.']},
+  qse:{nome:'Quem sou eu',min:2,desc:'Cada um recebe um famoso ou personagem que só os outros veem. Descubra quem você é com perguntas de sim ou não.',
+    regras:['Cada um entra pelo próprio celular.','O app dá a cada pessoa um famoso ou personagem. Você vê o de todos, menos o seu.','Na sua vez, faça uma pergunta de sim ou não sobre você, por exemplo "Eu sou homem?". Os outros respondem.','A resposta foi não ou o chute errou? Toque em Passar a vez. Qualquer um pode passar a vez de quem esqueceu.','Descobriu? Toque em Acertei quem eu sou (dois toques).','O último que não descobrir quem é, bebe.']},
+  mim:{nome:'Mímica',min:2,desc:'Dois times. Na sua vez, o app mostra a palavra e você faz a mímica para o seu time acertar o máximo antes do tempo acabar.',
+    regras:['Cada um entra pelo próprio celular. O app separa dois times, Laranja e Azul.','A vez passa pela roda, um de cada time por vez. Quem vai fazer a mímica toca em Começar.','A palavra aparece no celular de quem faz a mímica e no do outro time, que confere.','Sem falar e sem apontar para as coisas. O seu time chuta em voz alta. Acertaram? Toque em Acertaram e vem outra palavra. Difícil? Toque em Pular.','Cada palavra acertada vale 1 ponto para o time. Quem não fizer o time acertar nenhuma na sua vez, bebe.','Na entrada dá para escolher o tempo de cada vez e quantas voltas. No fim, o time que fez menos pontos bebe.']},
+  dvm:{nome:'Duas verdades e uma mentira',min:3,desc:'Cada um escreve três frases sobre si, e uma é mentira. O grupo vota na mentira. Quem cair, bebe.',
+    regras:['Cada um entra pelo próprio celular.','Escreva três frases sobre você: duas verdadeiras e uma mentira. Toque em Mentira? na que é mentira e depois em Pronto.','Quando todos estão prontos, aparecem as frases de uma pessoa por vez, em ordem embaralhada.','Os outros tocam na frase que acham que é a mentira. Quem escreveu pode contar uma história para enganar.','Quem caiu na mentira bebe. Se ninguém cair, quem escreveu bebe.','Acertar a mentira vale 1 ponto. Quem escreveu ganha 1 ponto por pessoa que enganou. No fim aparece quem venceu.']},
+  son:{nome:'Sintonia',min:3,desc:'Uma régua entre duas palavras, como Frio e Quente. Um vê o alvo escondido e dá uma dica. Os outros tentam acertar o lugar.',
+    regras:['Cada um entra pelo próprio celular.','Aparecem duas palavras opostas, por exemplo Frio e Quente.','Quem dá a dica vê um alvo 🎯 escondido na régua e fala em voz alta uma coisa que fique nesse ponto. Se o alvo está perto do quente, a dica pode ser "café".','Os outros arrastam o marcador até onde acham que está o alvo e tocam em Fechar palpite.','Quando todos fecham, o alvo aparece. Bem perto vale 3 pontos, perto vale 2, mais ou menos vale 1. Quem deu a dica ganha 1 ponto por pessoa que chegou perto.','Quem ficou mais longe do alvo bebe. A vez de dar a dica passa pela roda e no fim aparece quem venceu.']},
+  ful:{nome:'Quem conhece melhor',min:3,desc:'A pergunta é sobre uma pessoa da mesa. Ela responde sobre si mesma e os outros tentam acertar o que ela respondeu.',
+    regras:['Cada um entra pelo próprio celular.','A cada pergunta o app escolhe uma pessoa da roda, por exemplo "Qual bebida a Ana pede primeiro?".','Essa pessoa responde com sinceridade. Os outros tentam adivinhar o que ela respondeu.','Quando todos respondem, a resposta aparece. Quem acertou ganha 1 ponto. Quem errou bebe.','A vez passa pela roda. No fim aparece quem conhece melhor a turma.']},
+  alt:{nome:'Mais alto ou mais baixo',min:2,desc:'O app vira uma carta. Todos apostam se a próxima é maior ou menor. Quem errar, bebe.',
+    regras:['Cada um entra pelo próprio celular.','Aparece uma carta. Cada um aposta em segredo se a próxima é maior ou menor.','Quando todos apostam, a próxima carta vira. Quem errou bebe. Se der igual, todo mundo bebe.','O ás vale 1 e é a mais baixa. O rei é a mais alta.','Cada acerto vale 1 ponto. Na entrada dá para escolher quantas cartas tem a partida. No fim aparece quem venceu.']},
+  dad:{nome:'Dado mentiroso',min:2,max:8,desc:'Cada um vê só os próprios dados. Aumente a aposta sobre os dados da mesa ou chame o outro de mentiroso.',
+    regras:['Cada um entra pelo próprio celular e recebe dados que só ele vê.','Na sua vez, aposte quantos dados de um número tem na mesa, somando os de todo mundo. Por exemplo, "pelo menos 3 dados de 5".','O próximo tem que aumentar (mais dados, ou a mesma quantidade com um número maior) ou tocar em Mentiroso!','No Mentiroso, todos os dados aparecem. Se tinha pelo menos o que foi apostado, quem chamou de mentiroso perde. Se não tinha, quem apostou perde.','Quem perde bebe e fica com um dado a menos. O 1 não é coringa.','Quem fica sem dados sai. O último com dados vence e os outros bebem.']}
 };
 const F_ORDEM=['cav','rol','vod','bom','car','sin','pro','mai','che'];
 /* jogos de conversa da base dos jogos de shot: valem na sala presencial e na chamada online */
-const F_CONV=['sto','des','tel'];
+const F_CONV=['sto','des','tel','nun','qse','mim','dvm','son','ful','alt','dad'];
 /* pré-requisito de cada jogo, mostrado no menu e na entrada: quantas pessoas e quantos celulares */
 const fReq=k=>{const J=F_JOGOS[k];return !J.um?'Um celular por pessoa':J.lim?'Até 2 pessoas por celular':'Todos em um celular só';};
 const fReqHTML=(k,e)=>{const on=!!(e&&isOnline(e)),J=F_JOGOS[k];return '<div class="avrow" style="gap:6px;margin:4px 0 2px"><span class="chip">'+(J.max?(J.max===J.min?J.min+' pessoas':'De '+J.min+' a '+J.max+' pessoas'):J.min+'+ pessoas')+'</span><span class="chip'+(on||F_JOGOS[k].um?' info':' warn')+'">'+(on?(k==='tru'?'2 ou 4 nesta mesa':'Só quem está nesta mesa'):fReq(k))+'</span></div>';};
@@ -2321,6 +2370,7 @@ function fNovaRodada(e,k,g,rod){
     if(g.fimP){d.pts={};d.tot=somaPts(g.tot,g.pts);d.rd=1;}else d.rd=(g.rd||0)+1;d.fimP=false;d.stopPor='';d.rp={};d.cs=stoLobbyCats(g);d.tempo=STO_TEMPOS.includes(+g.tempo)?+g.tempo:0;}
   if(k==='des')Object.assign(d,desNova(g,rod));
   if(k==='tel')Object.assign(d,telNova(g,rod));
+  if(NOV[k])Object.assign(d,NOV[k].nova(e,g,rod));
   if(F_MESA.includes(k))Object.assign(d,gNovaRodada(e,k,g,rod));
   return d;
 }
@@ -2346,7 +2396,7 @@ function fVotoHTML(e,k,g,rod,opcoes){
 function fScreen(e,k){
   const J=F_JOGOS[k],g=fGame(e,k)||{},me=myMember(),E=esc(e.id),jog=fJog(e,g),dentro=!!(g.jog&&g.jog[state.uid]),attr=' data-e="'+E+'" data-k="'+k+'"';
   const podeAdd=g.st!=='jogo'&&dentro&&J.um&&!isOnline(e)&&fPresentes(e).some(m=>!fProprios(e,g).includes(m));
-  let h='<div class="row between">'+(dentro?'<button class="btn" data-act="fVoltar"'+attr+'>':'<button class="btn" data-act="jogoQual" data-v="">')+'Voltar aos jogos</button><span class="chip info">'+J.nome+'</span></div><div class="card"><div class="row between" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">'+J.nome+'</h2>'+(g.st==='jogo'?'<span class="chip ok">Rodada '+(k==='sto'&&g.rd?g.rd+(stoRod(g)?' de '+stoRod(g):''):k==='tel'&&g.rd?g.rd+(telRods(g)?' de '+telRods(g):''):k==='des'&&g.rd?'Desenho '+g.rd+(desVoltas(g)?' de '+desVoltas(g)*(g.rod||[]).length:''):(g.n||1))+'</span>':podeAdd?'<button class="chip" data-act="fAdd" data-v="'+k+'" aria-expanded="'+(state.fAdd===k)+'" style="cursor:pointer;flex-shrink:0;padding:6px 12px;color:var(--accent);border-color:var(--accent)">+ Pessoa</button>':'')+'</div>';
+  let h='<div class="row between">'+(dentro?'<button class="btn" data-act="fVoltar"'+attr+'>':'<button class="btn" data-act="jogoQual" data-v="">')+'Voltar aos jogos</button><span class="chip info">'+J.nome+'</span></div><div class="card"><div class="row between" style="flex-wrap:nowrap"><h2 style="margin:0;min-width:0">'+J.nome+'</h2>'+(g.st==='jogo'?'<span class="chip ok">'+(NOV[k]&&NOV[k].chip?NOV[k].chip(g):'Rodada '+(k==='sto'&&g.rd?g.rd+(stoRod(g)?' de '+stoRod(g):''):k==='tel'&&g.rd?g.rd+(telRods(g)?' de '+telRods(g):''):k==='des'&&g.rd?'Desenho '+g.rd+(desVoltas(g)?' de '+desVoltas(g)*(g.rod||[]).length:''):(g.n||1)))+'</span>':podeAdd?'<button class="chip" data-act="fAdd" data-v="'+k+'" aria-expanded="'+(state.fAdd===k)+'" style="cursor:pointer;flex-shrink:0;padding:6px 12px;color:var(--accent);border-color:var(--accent)">+ Pessoa</button>':'')+'</div>';
   if(state.gamesErr)return h+'<span class="chip warn">Os jogos ainda não foram liberados no banco. Peça ao administrador para atualizar as regras do Firebase.</span></div>';
   if(g.st!=='jogo'){
     h+='<div class="small muted">'+J.desc+'</div>'+fReqHTML(k,e)+fRegrasHTML(k);
@@ -2356,13 +2406,14 @@ function fScreen(e,k){
     if(k==='sto'&&dentro)h+=stoLobbyHTML(e,g,attr);
     if(k==='des'&&dentro)h+=desLobbyHTML(e,g,attr);
     if(k==='tel'&&dentro)h+=telLobbyHTML(e,g,attr);
+    if(NOV[k]&&NOV[k].lobby&&dentro)h+=NOV[k].lobby(e,g,attr);
     if(!dentro&&cheia)h+='<div class="empty">A mesa deste jogo está cheia. Você pode assistir quando começar.</div>';
     else if(!dentro)h+='<button class="btn primary" data-act="fEntrar"'+attr+'>Sentar na mesa</button>'+(J.um&&!isOnline(e)?'<div class="small muted" style="text-align:center">Está sem celular? Peça para alguém que já sentou tocar em + Pessoa e colocar você no celular dela.</div>':'');
     else if(J.um){
       const pr=fProprios(e,g),c=fConv(g),meus=fMeus(g),fora=fPresentes(e).filter(m=>!pr.includes(m)),cheio=!!J.lim&&meus.length>=J.lim;
       if(fora.length&&state.fAdd===k)h+='<div class="item"><b>Quem vai jogar pelo seu celular?</b><span class="small muted">'+(J.lim?'Escolha 1 pessoa que está sem celular. Ela joga com você, no seu aparelho.':'Toque em quem está sem celular e quer jogar. Essas pessoas jogam pelo seu aparelho.')+' Quem não quiser jogar agora, é só não colocar.</span><div class="avrow">'+fora.map(m=>{const dono=c[m]&&(g.jog||{})[c[m]]?c[m]:'',meu=dono===state.uid,off=(dono&&!meu)||(cheio&&!meu);return '<button class="stl" data-act="fLista"'+attr+' data-m="'+esc(m)+'" aria-pressed="'+meu+'"'+(off?' disabled style="opacity:.45"':'')+'>'+esc(iNome(m))+(dono&&!meu?' <span class="small muted">(com '+esc(iNome(g.jog[dono]))+')</span>':'')+'</button>';}).join('')+'</div></div>';
     }
-    if(dentro)h+='<button class="btn primary" data-act="fStart"'+attr+(jog.length>=J.min?'':' disabled')+'>'+({cav:'Largar',rol:'Girar a roleta',vod:'Girar',bom:'Acender a bomba',car:'Dar as cartas',sin:'Começar',pro:'Sortear a frase',mai:'Sortear a pergunta',che:'Sortear o chefe',lud:'Começar o ludo',pok:'Dar as cartas',bin:'Começar o bingo',vin:'Dar as cartas',nav:'Começar a batalha',dam:'Começar a partida',des:'Começar a desenhar',sto:'Sortear a letra',tel:'Começar o telefone sem fio'})[k]+'</button>'+(jog.length<J.min?'<div class="small muted" style="text-align:center">Mínimo de '+J.min+' pessoas</div>':'');
+    if(dentro)h+='<button class="btn primary" data-act="fStart"'+attr+(jog.length>=J.min?'':' disabled')+'>'+({cav:'Largar',rol:'Girar a roleta',vod:'Girar',bom:'Acender a bomba',car:'Dar as cartas',sin:'Começar',pro:'Sortear a frase',mai:'Sortear a pergunta',che:'Sortear o chefe',lud:'Começar o ludo',pok:'Dar as cartas',bin:'Começar o bingo',vin:'Dar as cartas',nav:'Começar a batalha',dam:'Começar a partida',des:'Começar a desenhar',sto:'Sortear a letra',tel:'Começar o telefone sem fio',nun:'Começar o Eu nunca',qse:'Sortear quem é quem',mim:'Separar os times',dvm:'Começar',son:'Começar a Sintonia',ful:'Começar',alt:'Virar a primeira carta',dad:'Rolar os dados'})[k]+'</button>'+(jog.length<J.min?'<div class="small muted" style="text-align:center">Mínimo de '+J.min+' pessoas</div>':'');
     if(dentro)h+='<button class="tfim" data-act="fSair"'+attr+'>Sair da mesa</button>';
     return h+'</div>';
   }
@@ -2371,6 +2422,7 @@ function fScreen(e,k){
   if(k==='sto')return h+stoRodada(e,k,g,{rod,me,dentro,attr,denovo})+'</div>';
   if(k==='des')return h+desRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(k==='tel')return h+telRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
+  if(NOV[k])return h+NOV[k].rodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(F_MESA.includes(k))return h+gRodada(e,k,g,{rod,me,dentro,attr,el,denovo})+'</div>';
   if(k==='cav'){
     const ordem=g.ordem||rod;
@@ -2493,6 +2545,7 @@ function fTick(){
   if(k==='sto')stoTick(e,k,g,L);
   if(k==='des')desTick(e,k,g,L,el);
   if(k==='tel')telTick(e,k,g,L);
+  if(NOV[k]&&NOV[k].tick)NOV[k].tick(e,k,g,L);
   if(F_MESA.includes(k))gTick(e,k,g,L,el);
   const et=fEtapa(k,g,el);if(et!==L.est){L.est=et;scheduleRender();}
 }
@@ -2522,6 +2575,7 @@ function fAcao(act,d,evn){
   if(k==='sto'&&/^fSto/.test(act)){stoAcao(act,d,evn,k,g,me,rod);return;}
   if(k==='des'&&/^fDes/.test(act)){desAcao(act,d,evn,k,g,me,rod);return;}
   if(k==='tel'&&/^fTel/.test(act)){telAcao(act,d,evn,k,g,me,rod);return;}
+  if(NOV[k]&&/^fNv/.test(act)){nvAcao(act,d,evn,k,g,me,rod);return;}
   if(act==='fTira'){fTira(evn,k,g,d.m);return;}
   if(act==='fRenuncia'){fRenuncia(evn,k,g);return;}
   if(act==='fLobby'){fUp(evn,k,{st:'lobby'});return;}
@@ -2765,6 +2819,7 @@ function fTiraFaz(evn,k,g,m,msg){
   if(uid)dd.jog={[uid]:null};if(fConv(g)[m])dd.conv={[m]:null};
   if(g.st==='jogo'){
     const rod=(Array.isArray(g.rod)?g.rod:[]).filter(x=>x!==m);dd.rod=rod;
+    if(NOV[k]&&NOV[k].tira)Object.assign(dd,NOV[k].tira(g,m,rod)||{});
     if(k==='des'&&(g.fase==='esc'||g.fase==='des')){
       if(m===g.des)Object.assign(dd,desFimDados(g,'saiu',rod));
       else if(g.fase==='des'){const ac=(Array.isArray(g.ac)?g.ac:[]).filter(x=>x!==m);dd.ac=ac;
@@ -3279,6 +3334,437 @@ function telAcao(act,d,evn,k,g,me,rod){
   const L=telLocal(evn,g,eu);
   if(act==='fTelDesfaz'){L.tr.pop();L.mexeu=true;telGuarda(evn,g,eu);render();return;}
   if(act==='fTelLimpa'){duplo('tell_'+g.n+'_'+s,()=>{state.telAtual=null;L.tr=[];L.mexeu=true;telGuarda(evn,g,eu);render();});return;}
+}
+
+/* ===================== JOGOS NOVOS DE CONVERSA (16/12) =====================
+   Eu nunca, Quem sou eu, Mímica, Duas verdades e uma mentira, Sintonia, Quem conhece melhor, Mais alto ou mais baixo e
+   Dado mentiroso. Usam a base dos jogos de shot (games/{evento}_f{jogo}), na sala presencial e na chamada, cada um no
+   próprio celular. Tudo fica no documento do jogo (nada de documento extra). Cada jogo é um objeto em NOV com:
+   nova (começo da partida ou da rodada), lobby (ajustes da entrada), chip (texto do selo do alto), rodada (a tela),
+   tick (só atualiza o texto do relógio, sem redesenhar), acao (toques) e tira (quem saiu no meio).
+   Passar de etapa é feito por transação, conferindo a etapa, para dois toques juntos não pularem duas etapas. */
+const NOV={};
+const nvEu=g=>{const me=myMember();return me&&(Array.isArray(g.rod)?g.rod:[]).includes(me.id)?me.id:null;};
+const nvFones=g=>(Array.isArray(g.rod)?g.rod:[]).filter(m=>Object.values(g.jog||{}).includes(m));
+const nvGet=(g,c,vals,def)=>vals.includes(+(g&&g[c]))?+g[c]:def;
+function nvIdx(n,us,guarda){us=Array.isArray(us)?us:[];let l=[...Array(n).keys()].filter(i=>!us.includes(i));if(!l.length)l=[...Array(n).keys()];const i=fSorteia(l);return {i,usadas:us.concat(i).slice(-Math.max(1,Math.min(guarda||40,n-3)))};}
+function nvMais(e,k,g,x,semEntrada){return jMais(e,fRenunciaHTML(e,k,g,x.rod)+(jPodeTirar(e,x.dentro)?fTiraHTML(e,k,g,x.rod):'')+(x.dentro&&!semEntrada?'<button class="tfim" data-act="fLobby"'+x.attr+'>Voltar para a entrada do jogo</button>':''));}
+function nvTx(e,k,fn){const ref=db.doc('games/'+fGid(e,k));return db.runTransaction(async t=>{const s=await t.get(ref),G=s.data()||{};const up=fn(G);if(up)t.update(ref,up);}).catch(()=>toast('Não consegui gravar. Confira a internet.'));}
+const nvDuplo=(kk,fn)=>{if(!state.draft[kk]){state.draft[kk]=1;render();setTimeout(()=>{if(state.draft[kk]){delete state.draft[kk];scheduleRender();}},6000);return;}delete state.draft[kk];fn();};
+const nvChips=(l,ok,extra)=>'<div class="avrow" style="gap:6px;justify-content:center">'+l.map(m=>'<span class="chip'+(ok(m)?' ok':'')+'">'+(ok(m)?'✓ ':'')+esc(iNome(m))+(extra?extra(m):'')+'</span>').join('')+'</div>';
+const nvNota=t=>'<div class="small muted" style="text-align:center">'+t+'</div>';
+function nvPlacar(rod,pts,rp){
+  const o=rod.slice().sort((a,b)=>(pts[b]||0)-(pts[a]||0)||((rp||{})[b]||0)-((rp||{})[a]||0));
+  return '<div class="list" style="gap:6px">'+o.map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(j+1)+'º '+esc(iNome(m))+'</span><span class="row" style="gap:6px;flex-wrap:nowrap">'+(rp&&rp[m]?'<span class="chip ok">+'+rp[m]+'</span>':'')+'<b style="min-width:40px;text-align:right">'+(pts[m]||0)+'</b></span></div>').join('')+'</div>';
+}
+/* fim da partida: quem somou mais vence e quem somou menos bebe */
+function nvFimHTML(rod,pts){
+  if(!rod.length)return '';
+  const o=rod.slice().sort((a,b)=>(pts[b]||0)-(pts[a]||0)),top=pts[o[0]]||0,bot=pts[o[o.length-1]]||0,camp=o.filter(m=>(pts[m]||0)===top),ult=o.length>1&&top>bot?o.filter(m=>(pts[m]||0)===bot):[];
+  return '<div class="cidfala">🏆 Fim da partida! '+(camp.length>1?'Empate entre ':'Quem venceu: ')+'<b>'+esc(camp.map(iNome).join(', '))+'</b> com '+top+(top===1?' ponto.':' pontos.')+'</div>'+(ult.length?fBebe(ult):'<div class="empty">Empatou todo mundo. Ninguém bebe.</div>');
+}
+function nvOpc(attr,titulo,campo,vals,atual,rot,nota){return '<div class="item"><b>'+titulo+'</b><div class="seg2" style="grid-template-columns:repeat('+vals.length+',1fr)">'+vals.map(v=>'<button data-act="fNvAj"'+attr+' data-c="'+campo+'" data-v="'+v+'" aria-pressed="'+(atual===v)+'">'+rot(v)+'</button>').join('')+'</div>'+(nota?'<span class="small muted">'+nota+'</span>':'')+'</div>';}
+function nvPlacarLobby(e,k,g,attr,campo,titulo){const pts=(g&&g[campo||'pts'])||{},quem=Object.keys(pts).filter(m=>pts[m]>0);
+  return quem.length?'<div class="item"><b>Placar</b>'+(titulo?'<span class="small muted">'+titulo+'</span>':'')+'<div class="avrow" style="gap:6px">'+quem.sort((a,b)=>pts[b]-pts[a]).map(m=>'<span class="chip">'+esc(iNome(m))+' '+pts[m]+'</span>').join('')+'</div><button class="tfim" style="align-self:flex-start;padding-left:0" data-act="fNvZera"'+attr+'>'+(state.draft['nvz_'+k+'_'+e.id]?'Toque de novo para zerar o placar':'Zerar o placar')+'</button></div>':'';}
+const NV_VOLTAS=[1,2,0],nvVoltaRot=v=>v?v+(v>1?' voltas':' volta'):'Sem fim';
+const nvVoltaNota='Uma volta: cada um tem a sua vez uma vez. No fim aparece quem venceu.';
+/* começo de partida: o placar da partida anterior vai para o placar da noite */
+const nvPartida=g=>({pts:{},tot:somaPts(g.tot,g.pts)});
+/* relógio local de uma etapa: quando este celular viu a etapa começar; quem chega atrasado usa o horário gravado */
+function nvVi(e,k,g,chave,t0,dur){
+  state.nvVi=state.nvVi||{};const id=fGid(e,k)+'_'+g.n+'_'+chave;let t=state.nvVi[id];
+  if(t==null){t=Date.now();if(t0){const atr=Date.now()-t0;if(atr>2500&&atr<dur+120000)t=t0;}state.nvVi[id]=t;}
+  return Date.now()-t;
+}
+const nvRelHTML=(rest,T,el)=>'<div class="row between"><span class="small muted">Tempo</span><span class="chip warn'+(rest<=10?' bad':'')+'" id="nvRel">'+rest+' s</span></div><div class="desbar'+(rest<=10?' bad':'')+'" aria-hidden="true"><i id="nvBar" style="width:'+Math.max(0,Math.min(100,100*(T-el)/T)).toFixed(1)+'%"></i></div>';
+function nvRelTick(rest,T,el){const r=document.getElementById('nvRel');if(r){const s=r.textContent;if(s!==rest+' s')r.textContent=rest+' s';r.classList.toggle('bad',rest<=10);}
+  const b=document.getElementById('nvBar');if(b){b.style.width=Math.max(0,Math.min(100,100*(T-el)/T)).toFixed(1)+'%';b.parentNode.classList.toggle('bad',rest<=10);}}
+/* a vez passa pela roda: a próxima pessoa que ainda está no jogo */
+const nvRoda=(G,campo)=>{const r=Array.isArray(G.rod)?G.rod:[];return (Array.isArray(G[campo||'ord'])?G[campo||'ord']:[]).filter(m=>r.includes(m));};
+const nvTotal=(G,voltas)=>{const n=nvRoda(G).length;return voltas?n*voltas:0;};
+
+/* ---------- 1. EU NUNCA ---------- */
+const NUN_FR=['dormi na aula','fingi que estava doente para faltar','mandei mensagem para o ex bêbado','stalkeei o ex de alguém desta mesa','fiquei com alguém desta mesa','menti a idade','fui expulso de uma festa','vomitei numa festa','dormi na casa de alguém que tinha acabado de conhecer','esqueci o nome de quem eu estava ficando','beijei duas pessoas na mesma noite','fui pego colando na prova','chorei bêbado','dei PT antes da meia-noite','acordei sem lembrar como cheguei em casa','mandei mensagem para a pessoa errada','fingi que não vi alguém na rua','li a conversa de outra pessoa escondido','dei um perdido em alguém','fui pego no flagra','fiz xixi na rua','entrei numa festa sem ser convidado','menti para os meus pais sobre onde eu estava','paguei mico na frente do crush','dei em cima do ex de um amigo','criei perfil fake','dei unfollow por raiva','mandei nude','recebi nude sem pedir','fiquei com alguém só por causa de aposta','tomei um fora em público','fiz tatuagem e me arrependi','gastei tudo numa noite só','dormi em pé','perdi o celular numa festa','caí na frente de todo mundo','bebi algo que achei no chão da festa','ri num velório','fui barrado na balada','fingi gostar de um presente','beijei alguém e me arrependi na hora','cantei no karaokê achando que arrasava','fiquei com o crush de um amigo','me declarei bêbado','apaguei mensagem antes de a pessoa ver','dei vexame num casamento','mexi no celular de alguém sem deixar','usei a escova de dente de outra pessoa','fiquei preso num lugar trancado','briguei por causa de futebol','fiz algo ilegal e ninguém soube','me perdi voltando para casa','acordei de ressaca no dia de uma prova','dei carona bêbado','fui embora de uma festa sem avisar ninguém','fingi que estava dormindo para não falar com alguém','comi comida do chão','repeti a mesma roupa três dias seguidos','fui pego mentindo','tirei foto pelado','fiquei com alguém mais velho que os meus pais'];
+NOV.nun={
+  nova(e,g,rod){const s=nvIdx(NUN_FR.length,g.usadas,50);let gol={...(g.gol||{})};
+    if(g.resp&&g.cn!==g.n)for(const m of Object.keys(g.resp))if(g.resp[m]===1&&(g.rod||[]).includes(m))gol[m]=(gol[m]||0)+1;
+    return {fr:s.i,usadas:s.usadas,resp:{},rev:false,gol,cn:g.n||0};},
+  chip:g=>'Frase '+(g.n||1),
+  lobby(e,g,attr){const gol={...(g.gol||{})};if(g.resp&&g.cn!==g.n)for(const m of Object.keys(g.resp))if(g.resp[m]===1)gol[m]=(gol[m]||0)+1;return nvPlacarLobby(e,'nun',{gol},attr,'gol','Quantas vezes cada um bebeu.');},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),r=g.resp||{},nr=rod.filter(m=>m in r).length,todos=rod.length>0&&nr===rod.length,rev=g.rev||todos;
+    let h='<div class="segredo aberto nvfr" style="cursor:default;min-height:130px"><span class="small">Eu nunca...</span><b>'+esc(NUN_FR[g.fr]||'')+'</b></div>';
+    if(!rev){
+      h+=eu?'<div class="row" style="flex-wrap:nowrap"><button class="btn danger grow nvbig" data-act="fNvNun" data-v="1"'+x.attr+' aria-pressed="'+(r[eu]===1)+'">🍺 Eu já</button><button class="btn good grow nvbig" data-act="fNvNun" data-v="0"'+x.attr+' aria-pressed="'+(r[eu]===0)+'">😇 Eu nunca</button></div>'+(eu in r?nvNota('Resposta guardada. Dá para trocar até todos responderem.'):'')
+        :'<div class="empty">Você está assistindo esta rodada.</div>';
+      h+=nvChips(rod,m=>m in r)+nvNota(nr+' de '+rod.length+' responderam. Quem bebeu aparece quando todos responderem.');
+      if(nr&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvRev"'+x.attr+'>Mostrar já</button>';
+      return h+nvMais(e,k,g,x);
+    }
+    const ja=rod.filter(m=>r[m]===1),nunca=rod.filter(m=>r[m]===0),gol={...(g.gol||{})};ja.forEach(m=>{gol[m]=(gol[m]||0)+1;});
+    h+=ja.length?fBebe(ja):'<div class="empty">Ninguém fez isso. Ninguém bebe.</div>';
+    if(nunca.length)h+=nvNota('Nunca fizeram: '+esc(nunca.map(iNome).join(', ')));
+    const gl=Object.keys(gol).filter(m=>gol[m]>0).sort((a,b)=>gol[b]-gol[a]);
+    if(gl.length)h+='<div class="item"><b>Quem mais bebeu</b><div class="avrow" style="gap:6px">'+gl.map((m,i)=>'<span class="chip'+(i===0?' warn':'')+'">'+(i===0?'🍺 ':'')+esc(iNome(m))+' '+gol[m]+'</span>').join('')+'</div></div>';
+    return h+x.denovo('Próxima frase')+nvMais(e,k,g,x,true);
+  },
+  acao(act,d,evn,k,g,me,rod){const eu=nvEu(g),r=g.resp||{};
+    if(act==='fNvNun'&&eu&&!(g.rev||rod.every(m=>m in r))){fUp(evn,k,{['resp.'+eu]:d.v==='1'?1:0});return;}
+  },
+  zera:{gol:{},resp:{}}
+};
+
+/* ---------- 2. QUEM SOU EU ---------- */
+const QSE_NOMES=['Neymar','Anitta','Silvio Santos','Faustão','Xuxa','Pelé','Ayrton Senna','Gusttavo Lima','Marília Mendonça','Ivete Sangalo','Galvão Bueno','Ronaldinho Gaúcho','Gisele Bündchen','Ana Maria Braga','Luan Santana','Whindersson Nunes','Casimiro','Roberto Carlos','Zeca Pagodinho','Tiririca','Pabllo Vittar','Ludmilla','Vini Jr.','Cristiano Ronaldo','Messi','Michael Jackson','Beyoncé','Taylor Swift','Shakira','Elon Musk','Albert Einstein','Papai Noel','Coelhinho da Páscoa','Saci','Curupira','Chaves','Seu Madruga','Dona Florinda','Mônica','Cebolinha','Cascão','Magali','Bob Esponja','Patrick Estrela','Shrek','Burro do Shrek','Homem-Aranha','Batman','Coringa','Super-Homem','Mulher-Maravilha','Hulk','Homem de Ferro','Thor','Capitão América','Harry Potter','Voldemort','Darth Vader','Yoda','Mickey','Pato Donald','Pateta','Pikachu','Mario','Sonic','Elsa (Frozen)','Branca de Neve','Cinderela','Rapunzel','Pinóquio','Peter Pan','Capitão Gancho','Sherlock Holmes','James Bond','Rocky Balboa','Forrest Gump','Jack Sparrow','Simba','Nemo','Buzz Lightyear','Woody','Mestre dos Magos','Tarzan','Hermione','Gandalf','Bruxa do 71','Professor Girafales','Cleópatra','Napoleão','Tiradentes','Dom Pedro I','Mona Lisa','Barbie','Ken','Bob Marley','Elvis Presley','Madonna','Lady Gaga','Usain Bolt','Michael Jordan','Gugu','Luciano Huck','Fausto Silva','Datena','Tom Cruise','Leonardo DiCaprio','Bruno Mars','Frodo','Minion','Grinch','Drácula','Frankenstein','Zé Carioca','Chapolin Colorado','Didi Mocó','Mr. Bean','Chuck Norris','Sid (A Era do Gelo)','Garfield','Scooby-Doo','Tom (Tom e Jerry)','Pica-Pau','Pernalonga','Popeye'];
+const qseProx=(G,de)=>{const o=nvRoda(G),ac=Array.isArray(G.ac)?G.ac:[],N=o.length,i=o.indexOf(de);for(let j=1;j<=N;j++){const m=o[((i<0?-1:i)+j+N)%N];if(!ac.includes(m)&&m!==de)return m;}return o.find(m=>!ac.includes(m))||'';};
+NOV.qse={
+  nova(e,g,rod){const us=Array.isArray(g.usadas)?g.usadas:[];let l=fEmbaralha([...Array(QSE_NOMES.length).keys()].filter(i=>!us.includes(i)));if(l.length<rod.length)l=fEmbaralha([...Array(QSE_NOMES.length).keys()]);
+    const nm={};rod.forEach((m,i)=>{nm[m]=l[i];});const ord=fEmbaralha(rod);
+    return {nm,ord,vez:ord[0],ac:[],usadas:us.concat(rod.map(m=>nm[m])).slice(-80)};},
+  chip:g=>(Array.isArray(g.ac)?g.ac.length:0)+' de '+(Array.isArray(g.rod)?g.rod.length:0)+' acertaram',
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),nm=g.nm||{},ac=(Array.isArray(g.ac)?g.ac:[]).filter(m=>rod.includes(m)),falta=nvRoda(g).filter(m=>!ac.includes(m)),acabou=rod.length<2||falta.length<=1;
+    const nome=m=>QSE_NOMES[nm[m]]||'?';
+    if(acabou){
+      let h='<div class="cidfala">🎉 Fim! '+(falta.length?'<b>'+esc(iNome(falta[0]))+'</b> foi o último e não descobriu que era <b>'+esc(nome(falta[0]))+'</b>.':'Todo mundo acertou.')+'</div>'+(falta.length&&rod.length>1?fBebe(falta):'');
+      h+='<div class="list" style="gap:6px">'+ac.concat(falta).map((m,j)=>'<div class="row between" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span>'+(ac.includes(m)?(j+1)+'º ':'')+esc(iNome(m))+'</span><b class="small">'+esc(nome(m))+'</b></div>').join('')+'</div>';
+      return h+x.denovo('Nova partida')+nvMais(e,k,g,x,true);
+    }
+    const vez=rod.includes(g.vez)&&!ac.includes(g.vez)?g.vez:falta[0];
+    let h='<div class="jvez'+(vez===eu?' eu':'')+'"><span class="fmini">'+fig(fM(vez))+'</span><div class="jmeio"><span class="small muted">Vez de perguntar</span><b class="jnome">'+(vez===eu?'Você':esc(iNome(vez)))+'</b></div></div>';
+    if(eu&&!ac.includes(eu))h+='<div class="segredo" style="cursor:default;min-height:120px"><span class="small">Quem é você?</span><b>???</b><span class="small muted">Faça perguntas de sim ou não. Os outros respondem.</span></div>';
+    else if(eu)h+='<div class="segredo aberto" style="cursor:default;min-height:100px"><span class="small">Você era</span><b>'+esc(nome(eu))+'</b><span class="small muted">Agora ajude a responder os outros.</span></div>';
+    if(eu&&!ac.includes(eu)){
+      if(vez===eu)h+='<button class="btn primary nvbig" data-act="fNvQsePassa"'+x.attr+' data-m="'+esc(vez)+'">Errei, passar a vez ›</button>';
+      h+='<button class="btn good" data-act="fNvQseAc"'+x.attr+'>'+(state.draft['qse_'+g.n]?'Toque de novo para confirmar':'✅ Acertei quem eu sou')+'</button>';
+    }
+    if(vez!==eu&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvQsePassa"'+x.attr+' data-m="'+esc(vez)+'">'+esc(iNome(vez))+' errou? Passar a vez ›</button>';
+    h+='<div class="list" style="gap:6px">'+nvRoda(g).map(m=>{const meu=m===eu&&!ac.includes(eu),i=ac.indexOf(m);
+      return '<div class="row between nvqse'+(m===vez?' vez':'')+'" style="flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><span class="fmini">'+fig(fM(m))+'</span><span style="min-width:0">'+(m===eu?'Você':esc(iNome(m)))+'</span></span><span class="row" style="gap:6px;flex-wrap:nowrap;min-width:0">'+(i>=0?'<span class="chip ok">'+(i+1)+'º</span>':'')+'<b class="nvqn">'+(meu?'???':esc(nome(m)))+'</b></span></div>';}).join('')+'</div>';
+    return h+nvNota('O último a descobrir quem é, bebe.')+nvMais(e,k,g,x);
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g);
+    if(act==='fNvQsePassa'&&(eu||dentro)){const de=d.m;nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n)return null;const ac=Array.isArray(G.ac)?G.ac:[],ok=nvRoda(G).includes(G.vez)&&!ac.includes(G.vez);return G.vez===de||!ok?{vez:qseProx(G,de)}:null;});return;}
+    if(act==='fNvQseAc'&&eu&&!(g.ac||[]).includes(eu)){nvDuplo('qse_'+g.n,()=>nvTx(evn,k,G=>{const ac=Array.isArray(G.ac)?G.ac:[];if(G.st!=='jogo'||G.n!==g.n||ac.includes(eu))return null;const up={ac:ac.concat(eu)};if(G.vez===eu)up.vez=qseProx({...G,ac:up.ac},eu);return up;}));return;}
+  },
+  tira(g,m,rod){return g.vez===m?{vez:qseProx({...g,rod},m)}:{};}
+};
+
+/* ---------- 3. MÍMICA (dois times) ---------- */
+const MIM_EXTRA=['Titanic','Rei Leão','Homem-Aranha','Harry Potter','Procurando Nemo','Velozes e Furiosos','Tropa de Elite','Cidade de Deus','Os Vingadores','Shrek','Frozen','Matrix','Jurassic Park','Tubarão','O Exorcista','Avatar','Toy Story','Carros','Karatê Kid','Rocky','Piratas do Caribe','O Rei do Gado','Big Brother','Chaves','Pantanal','Avenida Brasil','Bob Esponja','dentista','bombeiro','mágico','garçom','salva-vidas','astronauta','palhaço','pedreiro','cabeleireiro','motoboy','jogador de futebol','goleiro','juiz de futebol','DJ','personal trainer','manicure','médico','policial','piloto de avião','cozinheiro','fotógrafo','pescar um peixe grande','trocar fralda','andar a cavalo','fazer churrasco','passar maquiagem','dançar funk','cantar sertanejo','levar um choque','andar na corda bamba','pisar num Lego','perder o ônibus','acordar atrasado','fazer flexão','pegar onda','andar de patins','fazer um bolo','tocar bateria','tocar violão','procurar a chave','soltar pipa','ser picado por abelha','ordenhar uma vaca','plantar bananeira','escalar uma montanha','jogar boliche','jogar tênis','lutar boxe','tirar a sobrancelha','ganhar na loteria','tomar uma injeção','cortar cebola','espirrar sem parar','passear com o cachorro','beber até cair','ir ao banheiro com pressa','assistir um filme de terror'];
+let MIM_POOL=null;
+const mimPool=()=>{if(!MIM_POOL){const s=new Set();Object.values(typeof DES_PAL==='object'?DES_PAL:{}).forEach(l=>(l||[]).forEach(p=>s.add(p)));MIM_EXTRA.forEach(p=>s.add(p));MIM_POOL=[...s];}return MIM_POOL;};
+const MIM_TEMPOS=[45,60,90];
+const mimTempo=g=>nvGet(g,'tempo',MIM_TEMPOS,60);
+const mimVoltas=g=>nvGet(g,'voltas',[1,2,3],1);
+const mimAtor=G=>{const o=nvRoda(G);return o.length?o[(G.tv|0)%o.length]:'';};
+const mimTime=(G,m)=>(G.tm||{})[m]==='b'?'b':'a';
+const mimNomeT=t=>t==='b'?'Time Azul':'Time Laranja';
+function mimPal(G){const P=mimPool(),s=nvIdx(P.length,G.usadas,150);return {pal:s.i,usadas:s.usadas};}
+function mimFimVez(G){const o=nvRoda(G),tv=(G.tv|0)+1,total=o.length*mimVoltas(G);return {ult:{m:mimAtor(G),ok:G.ok|0},tv,fase:tv>=total||o.length<2?'fim':'pre',pal:-1,ok:0,pul:0};}
+NOV.mim={
+  aj:{tempo:MIM_TEMPOS,voltas:[1,2,3]},
+  nova(e,g,rod){const sh=fEmbaralha(rod),A=sh.filter((m,i)=>i%2===0),B=sh.filter((m,i)=>i%2===1),ord=[],tm={};
+    for(let i=0;i<Math.max(A.length,B.length);i++){if(A[i]){ord.push(A[i]);tm[A[i]]='a';}if(B[i]){ord.push(B[i]);tm[B[i]]='b';}}
+    return {ord,tm,tv:0,fase:'pre',pa:0,pb:0,pal:-1,ok:0,pul:0,ult:null,t0:0};},
+  chip:g=>'Vez '+Math.min((g.tv|0)+1,Math.max(1,nvTotal(g,mimVoltas(g))))+' de '+nvTotal(g,mimVoltas(g)),
+  lobby(e,g,attr){const t=mimTempo(g),v=mimVoltas(g);
+    return lobbyAjusta('mim',attr,t+' s por vez · '+nvVoltaRot(v),nvOpc(attr,'Tempo de cada vez','tempo',MIM_TEMPOS,t,s=>s+' s','Na sua vez, faça o seu time acertar o máximo de palavras nesse tempo.')+nvOpc(attr,'Voltas','voltas',[1,2,3],v,nvVoltaRot,'Uma volta: cada um faz mímica uma vez.'));},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),ator=mimAtor(g),ta=mimTime(g,ator),tm=t=>nvRoda(g).filter(m=>mimTime(g,m)===t);
+    const placar='<div class="flados"><div class="flado'+(ta==='a'&&g.fase!=='fim'?' nvvez':'')+'"><b>🟠 '+mimNomeT('a')+'</b><b class="nvpts">'+(g.pa|0)+'</b><span class="small muted">'+esc(tm('a').map(iNome).join(', '))+'</span></div><div class="flado'+(ta==='b'&&g.fase!=='fim'?' nvvez':'')+'"><b>🔵 '+mimNomeT('b')+'</b><b class="nvpts">'+(g.pb|0)+'</b><span class="small muted">'+esc(tm('b').map(iNome).join(', '))+'</span></div></div>';
+    if(g.fase==='fim'){const pa=g.pa|0,pb=g.pb|0,perde=pa===pb?'':pa<pb?'a':'b';
+      return '<div class="cidfala">🏆 Fim da partida! '+(perde?'<b>'+mimNomeT(perde==='a'?'b':'a')+'</b> venceu.':'Empate.')+'</div>'+placar+(perde?fBebe(tm(perde)):'<div class="empty">Empate. Ninguém bebe.</div>')+x.denovo('Nova partida')+nvMais(e,k,g,x,true);}
+    let h='';
+    if(g.fase==='pre'){
+      const u=g.ult;
+      if(u&&u.m)h+=(u.ok|0)>0?nvNota(esc(iNome(u.m))+' fez o time acertar '+u.ok+(u.ok===1?' palavra.':' palavras.')):'<div class="small muted" style="text-align:center">'+esc(iNome(u.m))+' não fez ninguém acertar.</div>'+fBebe([u.m]);
+      h+=placar;
+      if(eu===ator)h+='<div class="cidfala">Sua vez de fazer a mímica! O <b>'+mimNomeT(ta)+'</b> adivinha. Sem falar e sem apontar para as coisas.</div><button class="btn primary nvbig" data-act="fNvMimVai"'+x.attr+' data-v="'+(g.tv|0)+'">Começar ('+mimTempo(g)+' s)</button>';
+      else h+='<div class="jvez"><span class="fmini">'+fig(fM(ator))+'</span><div class="jmeio"><span class="small muted">Agora faz a mímica</span><b class="jnome">'+esc(iNome(ator))+'</b><span class="small muted">'+(eu&&mimTime(g,eu)===ta?'Você adivinha, junto com o seu time.':'O '+mimNomeT(ta)+' adivinha.')+'</span></div></div>'+((x.dentro||eu)?'<button class="tfim" data-act="fNvMimPula"'+x.attr+' data-v="'+(g.tv|0)+'">'+(state.draft['mimp_'+g.n+'_'+g.tv]?'Toque de novo para pular '+esc(iNome(ator)):esc(iNome(ator))+' não está? Pular a vez')+'</button>':'');
+      return h+nvMais(e,k,g,x);
+    }
+    const T=mimTempo(g)*1000,el=nvVi(e,k,g,'t'+g.tv,g.t0,T),rest=Math.max(0,Math.ceil((T-Math.max(0,el))/1000));
+    h+=nvRelHTML(rest,T,el);
+    const P=mimPool(),pal=P[g.pal]||'';
+    if(eu===ator){
+      h+='<div class="segredo aberto" style="cursor:default;min-height:150px"><span class="small">Faça a mímica de</span><b class="mimpal">'+esc(pal)+'</b></div>';
+      h+='<div class="row" style="flex-wrap:nowrap"><button class="btn good grow nvbig" data-act="fNvMimOk"'+x.attr+' data-v="'+g.pal+'">✅ Acertaram</button><button class="btn grow nvbig" data-act="fNvMimPul"'+x.attr+' data-v="'+g.pal+'">Pular</button></div>';
+    }else if(eu&&mimTime(g,eu)===ta)h+='<div class="desesc"><span style="font-size:42px" aria-hidden="true">🎭</span><b>Adivinhe! Fale em voz alta.</b><span class="small muted">'+esc(iNome(ator))+' está fazendo a mímica para o seu time.</span></div>';
+    else h+='<div class="segredo" style="cursor:default;min-height:110px"><span class="small">'+esc(iNome(ator))+' está fazendo a mímica de</span><b class="mimpal">'+esc(pal)+'</b><span class="small muted">Só o outro time vê a palavra, para conferir.</span></div>';
+    h+=nvNota('Acertos nesta vez: <b>'+(g.ok|0)+'</b>'+((g.pul|0)?' · pulou '+g.pul:''))+placar;
+    return h+nvMais(e,k,g,x);
+  },
+  tick(e,k,g,L){
+    if(g.fase!=='vez')return;const T=mimTempo(g)*1000,el=nvVi(e,k,g,'t'+g.tv,g.t0,T),rest=Math.max(0,Math.ceil((T-Math.max(0,el))/1000)),ch=g.n+'_'+g.tv;
+    nvRelTick(rest,T,el);
+    const eu=nvEu(g),ator=mimAtor(g);
+    if(eu===ator&&rest<=5&&rest>0&&L.mimV!==ch+'_'+rest){L.mimV=ch+'_'+rest;vibra(60);}
+    if(el>=T&&L.mimFim!==ch&&(eu===ator||el>=T+6000)){L.mimFim=ch;const tv=g.tv|0;vibra([160]);nvTx(e,k,G=>G.st==='jogo'&&G.n===g.n&&G.fase==='vez'&&(G.tv|0)===tv?mimFimVez(G):null);}
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g),ator=mimAtor(g),tv=g.tv|0;
+    if(act==='fNvMimVai'&&g.fase==='pre'&&eu===ator&&+d.v===tv){nvTx(evn,k,G=>G.st==='jogo'&&G.n===g.n&&G.fase==='pre'&&(G.tv|0)===tv?{fase:'vez',t0:Date.now(),ok:0,pul:0,...mimPal(G)}:null);return;}
+    if(act==='fNvMimPula'&&g.fase==='pre'&&(eu||dentro)&&+d.v===tv){nvDuplo('mimp_'+g.n+'_'+tv,()=>nvTx(evn,k,G=>G.st==='jogo'&&G.n===g.n&&G.fase==='pre'&&(G.tv|0)===tv?{...mimFimVez(G),ult:null}:null));return;}
+    if(g.fase!=='vez'||eu!==ator||+d.v!==(g.pal|0))return;
+    const T=mimTempo(g)*1000,el=nvVi(evn,k,g,'t'+tv,g.t0,T);if(el>=T+800)return;
+    if(act==='fNvMimOk'){vibra(40);fUp(evn,k,{ok:(g.ok|0)+1,[mimTime(g,ator)==='b'?'pb':'pa']:(mimTime(g,ator)==='b'?g.pb|0:g.pa|0)+1,...mimPal(g)});return;}
+    if(act==='fNvMimPul'){fUp(evn,k,{pul:(g.pul|0)+1,...mimPal(g)});return;}
+  },
+  tira(g,m,rod){if(g.fase!=='vez'&&g.fase!=='pre')return {};const H={...g,rod},o=nvRoda(H),tv=g.tv|0,fim=tv>=o.length*mimVoltas(g)||o.length<2;
+    if(mimAtor(g)===m&&g.fase==='vez')return {tv,fase:fim?'fim':'pre',pal:-1,ok:0,pul:0,ult:null};return fim?{fase:'fim'}:{};}
+};
+
+/* ---------- 4. DUAS VERDADES E UMA MENTIRA ---------- */
+const dvmF=(g,m)=>iDec((g.fr||{})[m]);
+function dvmRp(G){
+  const a=(G.au||[])[G.ai|0],F=dvmF(G,a),rod=Array.isArray(G.rod)?G.rod:[],vt=G.vt||{},rp={};if(!F)return rp;
+  rod.filter(m=>m!==a).forEach(m=>{if(!(m in vt))return;if(+vt[m]===F.m)rp[m]=(rp[m]||0)+1;else rp[a]=(rp[a]||0)+1;});
+  return rp;
+}
+function dvmVot(G){if(G.st!=='jogo'||G.fase!=='esc')return null;const rod=Array.isArray(G.rod)?G.rod:[],au=fEmbaralha(rod.filter(m=>dvmF(G,m)));if(!au.length)return null;const pm={};au.forEach(m=>{pm[m]=fEmbaralha([0,1,2]);});return {fase:'vot',au,ai:0,pm,vt:{},rev:false};}
+NOV.dvm={
+  nova(e,g,rod){return {fase:'esc',fr:{},au:[],ai:0,pm:{},vt:{},rev:false,...nvPartida(g)};},
+  chip:g=>g.fase==='vot'?'Vez '+((g.ai|0)+1)+' de '+(g.au||[]).length:g.fase==='fim'?'Fim':'Escrevendo',
+  lobby(e,g,attr){return nvPlacarLobby(e,'dvm',g,attr);},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),fr=g.fr||{};
+    if(g.fase==='esc'){
+      const prontos=rod.filter(m=>fr[m]);let h='';
+      if(eu&&fr[eu])h+='<div class="desesc"><span style="font-size:42px" aria-hidden="true">✅</span><b>Pronto! Esperando os outros...</b></div><button class="tfim" data-act="fNvDvmMuda"'+x.attr+'>Mudar as minhas frases</button>';
+      else if(eu){const mi=state.draft['dvm_'+g.n+'_m_'+eu];
+        h+='<div class="cidfala">Escreva duas verdades e uma mentira sobre você. Toque em <b>Mentira?</b> na que é mentira.</div><div class="list" style="gap:8px">'+[0,1,2].map(i=>'<div class="nvlin"><input id="dvm_'+g.n+'_'+i+'" maxlength="90" autocomplete="off" enterkeyhint="'+(i<2?'next':'done')+'" placeholder="'+['Ex.: já andei de helicóptero','Ex.: tenho medo de palhaço','Ex.: já fui a um show do Gusttavo Lima'][i]+'" value="'+esc(val('dvm_'+g.n+'_'+i,''))+'"><button class="stl nvmen'+(mi===i?' on':'')+'" data-act="fNvDvmM"'+x.attr+' data-v="'+i+'" aria-pressed="'+(mi===i)+'">'+(mi===i?'🤥 Mentira':'Mentira?')+'</button></div>').join('')+'</div><button class="btn primary" data-act="fNvDvmOk"'+x.attr+'>Pronto</button>';}
+      else h+='<div class="empty">Você está assistindo esta rodada.</div>';
+      h+=nvChips(rod,m=>!!fr[m])+nvNota(prontos.length+' de '+rod.length+' prontos. A votação começa quando todos estiverem prontos.');
+      if(prontos.length>=2&&prontos.length<rod.length&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvDvmJa"'+x.attr+'>'+(state.draft['dvmja_'+g.n]?'Toque de novo para começar sem quem falta':'Começar sem quem falta')+'</button>';
+      return h+nvMais(e,k,g,x);
+    }
+    const pts=g.pts||{};
+    if(g.fase==='fim')return nvPlacar(rod,pts)+nvFimHTML(rod,pts)+x.denovo('Nova partida')+nvMais(e,k,g,x,true);
+    const au=g.au||[],ai=g.ai|0,a=au[ai],F=dvmF(g,a)||{a:['','',''],m:0},pm=(g.pm||{})[a]||[0,1,2],vt=g.vt||{},vot=rod.filter(m=>m!==a),nv=vot.filter(m=>m in vt).length,todos=vot.length>0&&nv===vot.length,rev=g.rev||todos;
+    let h='<div class="jvez'+(a===eu?' eu':'')+'"><span class="fmini">'+fig(fM(a))+'</span><div class="jmeio"><span class="small muted">'+(ai+1)+' de '+au.length+'</span><b class="jnome">'+(a===eu?'Suas frases':esc(iNome(a)))+'</b></div></div>';
+    if(!rev){
+      if(eu===a)h+='<div class="cidfala">Os outros estão votando. Faça cara de paisagem 😐</div>'+pm.map((j,p)=>'<div class="nvop'+(j===F.m?' men':'')+'" style="cursor:default"><span class="nvl">'+'ABC'[p]+'</span><span>'+esc(F.a[j])+'</span></div>').join('');
+      else{h+='<div class="cidfala">'+(eu?'Qual é a mentira? Toque nela.':'Qual é a mentira?')+'</div>';
+        h+=pm.map((j,p)=>eu?'<button class="nvop" data-act="fNvDvmVoto"'+x.attr+' data-v="'+j+'" aria-pressed="'+(eu in vt&&+vt[eu]===j)+'"><span class="nvl">'+'ABC'[p]+'</span><span>'+esc(F.a[j])+'</span></button>':'<div class="nvop" style="cursor:default"><span class="nvl">'+'ABC'[p]+'</span><span>'+esc(F.a[j])+'</span></div>').join('');}
+      h+=nvChips(vot,m=>m in vt)+nvNota(nv+' de '+vot.length+' votaram.');
+      if(nv&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvRev"'+x.attr+'>Revelar já</button>';
+      return h+nvMais(e,k,g,x);
+    }
+    const rp=dvmRp(g),err=vot.filter(m=>(m in vt)&&+vt[m]!==F.m),sem=vot.filter(m=>!(m in vt));
+    h+=pm.map((j,p)=>{const q=vot.filter(m=>(m in vt)&&+vt[m]===j);return '<div class="nvop '+(j===F.m?'men':'ver')+'" style="cursor:default"><span class="nvl">'+(j===F.m?'🤥':'✅')+'</span><span>'+esc(F.a[j])+(q.length?'<span class="small muted" style="display:block">'+esc(q.map(iNome).join(', '))+'</span>':'')+'</span></div>';}).join('');
+    h+=err.length?'<div class="small muted" style="text-align:center">Caíram na mentira de '+esc(iNome(a))+':</div>'+fBebe(err):'<div class="empty">Ninguém caiu. '+esc(iNome(a))+' bebe por mentir mal!</div>'+(vot.some(m=>m in vt)?fBebe([a]):'');
+    if(sem.length)h+=nvNota('Não votaram: '+esc(sem.map(iNome).join(', ')));
+    h+=nvNota('Acertou a mentira: +1 ponto. Quem mentiu ganha +1 por pessoa enganada.');
+    if(eu||x.dentro)h+='<button class="btn primary" data-act="fNvDvmProx"'+x.attr+' data-v="'+ai+'">'+(ai+1>=au.length?'Ver o resultado':'Próximo')+'</button>';
+    return h+nvPlacar(rod,somaPts(pts,rp),rp)+nvMais(e,k,g,x);
+  },
+  tick(e,k,g,L){
+    if(g.fase!=='esc')return;const rod=g.rod||[],fr=g.fr||{};
+    if(rod.length&&rod.every(m=>fr[m])){const ch=g.n;L.dvmT=L.dvmCh===ch?L.dvmT:Date.now();L.dvmCh=ch;
+      if(L.dvmFoi!==ch&&(g.host===state.uid||Date.now()-L.dvmT>4000)){L.dvmFoi=ch;nvTx(e,k,G=>G.n===g.n?dvmVot(G):null);}}
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g);
+    if(g.fase==='esc'){
+      if(act==='fNvDvmM'&&eu){const i=parseInt(d.v,10);state.draft['dvm_'+g.n+'_m_'+eu]=state.draft['dvm_'+g.n+'_m_'+eu]===i?undefined:i;render();return;}
+      if(act==='fNvDvmOk'&&eu){const a=[0,1,2].map(i=>{const el=document.getElementById('dvm_'+g.n+'_'+i);return String(el?el.value:val('dvm_'+g.n+'_'+i,'')).trim().slice(0,90);}),mi=state.draft['dvm_'+g.n+'_m_'+eu];
+        const falta=a.findIndex(s=>!s);if(falta>=0){const el=document.getElementById('dvm_'+g.n+'_'+falta);if(el)el.focus();return toast('Escreva as três frases.');}
+        if(!(mi>=0&&mi<=2))return toast('Toque em Mentira? na frase que é mentira.');
+        const ae=document.activeElement;if(ae&&ae.blur)ae.blur();fUp(evn,k,{['fr.'+eu]:iCod({a,m:mi})});return;}
+      if(act==='fNvDvmMuda'&&eu){const F=dvmF(g,eu);if(F){F.a.forEach((s,i)=>{state.draft['dvm_'+g.n+'_'+i]=s;});state.draft['dvm_'+g.n+'_m_'+eu]=F.m;}fUp(evn,k,{['fr.'+eu]:null});return;}
+      if(act==='fNvDvmJa'&&(eu||dentro)){nvDuplo('dvmja_'+g.n,()=>nvTx(evn,k,G=>G.n===g.n?dvmVot(G):null));return;}
+      return;
+    }
+    if(g.fase!=='vot')return;const a=(g.au||[])[g.ai|0];
+    if(act==='fNvDvmVoto'&&eu&&eu!==a&&!g.rev){const j=parseInt(d.v,10);if(j>=0&&j<=2)fUp(evn,k,{['vt.'+eu]:j});return;}
+    if(act==='fNvDvmProx'&&(eu||dentro)){const ai=parseInt(d.v,10);nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase!=='vot'||(G.ai|0)!==ai)return null;const pts=somaPts(G.pts,dvmRp(G));return ai+1>=(G.au||[]).length?{fase:'fim',pts}:{ai:ai+1,vt:{},rev:false,pts};});return;}
+  }
+};
+
+/* ---------- 5. SINTONIA ---------- */
+const SON_PARES=[['Frio','Quente'],['Barato','Caro'],['Fraco','Forte'],['Sem graça','Engraçado'],['Feio','Bonito'],['Inútil','Útil'],['Seguro','Perigoso'],['Saudável','Gorduroso'],['Esquecível','Inesquecível'],['Coisa de criança','Coisa de adulto'],['Fácil','Difícil'],['Raro','Comum'],['Lento','Rápido'],['Fofo','Assustador'],['Brega','Chique'],['Calmo','Agitado'],['Pequeno','Gigante'],['Ruim de beber','Bom de beber'],['Nojento','Delicioso'],['Romântico','Nada romântico'],['Velho','Moderno'],['Tranquilo','Dá ressaca'],['Normal','Esquisito'],['Silencioso','Barulhento'],['Herói','Vilão'],['Mole','Duro'],['Sóbrio','Bêbado'],['Superestimado','Subestimado'],['Coisa de pobre','Coisa de rico'],['Leve','Pesado'],['Triste','Feliz'],['Desconhecido','Famoso'],['Péssimo presente','Ótimo presente'],['Sem cheiro','Fedido'],['Saudade nenhuma','Muita saudade'],['Inocente','Safado'],['Péssimo encontro','Encontro perfeito'],['Cedo demais','Tarde demais'],['Bom para o verão','Bom para o inverno'],['Antissocial','Festeiro']];
+const sonVoltas=g=>nvGet(g,'voltas',NV_VOLTAS,1);
+const sonDador=G=>{const o=nvRoda(G);return o.length?o[(G.ti|0)%o.length]:'';};
+const sonPts=d=>d<=5?3:d<=12?2:d<=20?1:0;
+function sonVez(G){const s=nvIdx(SON_PARES.length,G.usadas,30),u=new Uint32Array(1);crypto.getRandomValues(u);return {par:s.i,usadas:s.usadas,alvo:8+(u[0]%85),pal:{},rev:false};}
+function sonRp(G){const d=sonDador(G),pal=G.pal||{},rp={};let bons=0;
+  (Array.isArray(G.rod)?G.rod:[]).filter(m=>m!==d&&typeof pal[m]==='number').forEach(m=>{const p=sonPts(Math.abs(pal[m]-(G.alvo|0)));if(p)rp[m]=p;if(p>=2)bons++;});
+  if(bons)rp[d]=(rp[d]||0)+bons;return rp;}
+const sonBar=(g,pins,alvo)=>'<div class="sonbar">'+(alvo?'<i class="sonzona" style="left:'+(g.alvo|0)+'%"></i><i class="sonalvo" style="left:'+(g.alvo|0)+'%">🎯</i>':'')+(pins||[]).map(p=>'<span class="sonpin'+(p.eu?' eu':'')+'" style="left:'+p.v+'%" title="'+esc(p.n)+'">'+esc(p.n.slice(0,2))+'</span>').join('')+'</div>';
+NOV.son={
+  aj:{voltas:NV_VOLTAS},
+  nova(e,g,rod){return {ord:fEmbaralha(rod),ti:0,fase:'jogo',...sonVez(g),...nvPartida(g)};},
+  chip:g=>g.fase==='fim'?'Fim':'Vez '+((g.ti|0)+1)+(sonVoltas(g)?' de '+nvTotal(g,sonVoltas(g)):''),
+  lobby(e,g,attr){const v=sonVoltas(g);return lobbyAjusta('son',attr,nvVoltaRot(v),nvOpc(attr,'Voltas','voltas',NV_VOLTAS,v,nvVoltaRot,nvVoltaNota)+nvPlacarLobby(e,'son',g,attr));},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),pts=g.pts||{};
+    if(g.fase==='fim')return nvPlacar(rod,pts)+nvFimHTML(rod,pts)+x.denovo('Nova partida')+nvMais(e,k,g,x,true);
+    const d=sonDador(g),par=SON_PARES[g.par]||['Frio','Quente'],pal=g.pal||{},adv=rod.filter(m=>m!==d),np=adv.filter(m=>typeof pal[m]==='number').length,todos=adv.length>0&&np===adv.length,rev=g.rev||todos;
+    let h='<div class="jvez'+(d===eu?' eu':'')+'"><span class="fmini">'+fig(fM(d))+'</span><div class="jmeio"><span class="small muted">Quem dá a dica</span><b class="jnome">'+(d===eu?'Você':esc(iNome(d)))+'</b></div></div>';
+    h+='<div class="sonesc"><span>❄️ '+esc(par[0])+'</span><span>'+esc(par[1])+' 🔥</span></div>';
+    if(!rev){
+      if(eu===d)h+=sonBar(g,[],true)+'<div class="cidfala">O alvo é o 🎯. Fale em voz alta uma coisa que fique bem nesse ponto entre <b>'+esc(par[0])+'</b> e <b>'+esc(par[1])+'</b>. Ex.: para Frio e Quente, "café" fica perto do quente.</div>';
+      else if(eu&&typeof pal[eu]==='number')h+=sonBar(g,[{v:pal[eu],n:'Você',eu:true}])+nvNota('Palpite guardado: <b>'+pal[eu]+'</b>')+'<button class="tfim" data-act="fNvSonMuda"'+x.attr+'>Mudar o meu palpite</button>';
+      else if(eu){const id='son_'+g.n+'_'+(g.ti|0),v=Math.max(0,Math.min(100,parseInt(val(id,'50'),10)||0));
+        h+='<div class="cidfala">Ouça a dica de '+esc(iNome(d))+' e arraste até onde você acha que está o alvo.</div><input type="range" class="sonr" id="'+id+'" min="0" max="100" step="1" value="'+v+'" aria-label="Seu palpite"><div class="sonval" id="sonVal">'+v+'</div><button class="btn primary" data-act="fNvSonOk"'+x.attr+'>Fechar palpite</button>';}
+      else h+=sonBar(g,[])+'<div class="empty">Você está assistindo esta rodada.</div>';
+      h+=nvChips(adv,m=>typeof pal[m]==='number')+nvNota(np+' de '+adv.length+' palpites.');
+      if(np&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvRev"'+x.attr+'>Revelar já</button>';
+      return h+nvMais(e,k,g,x);
+    }
+    const rp=sonRp(g),com=adv.filter(m=>typeof pal[m]==='number').map(m=>({m,v:pal[m],dd:Math.abs(pal[m]-(g.alvo|0))})).sort((a,b)=>a.dd-b.dd);
+    h+=sonBar(g,com.map(c=>({v:c.v,n:iNome(c.m),eu:c.m===eu})),true)+nvNota('O alvo era <b>'+(g.alvo|0)+'</b>');
+    h+='<div class="list" style="gap:6px">'+com.map(c=>'<div class="row between" style="flex-wrap:nowrap"><span>'+esc(iNome(c.m))+' <span class="small muted">'+c.v+'</span></span><span class="chip'+(sonPts(c.dd)?' ok':'')+'">'+(sonPts(c.dd)?'+'+sonPts(c.dd):'errou por '+c.dd)+'</span></div>').join('')+'</div>';
+    const pior=com.length>1?com[com.length-1].dd:-1,bebem=com.length>1&&pior>com[0].dd?com.filter(c=>c.dd===pior).map(c=>c.m):[];
+    h+=bebem.length?'<div class="small muted" style="text-align:center">Mais longe do alvo:</div>'+fBebe(bebem):'';
+    if(rp[d])h+=nvNota(esc(iNome(d))+' ganha +'+rp[d]+' pela dica.');
+    if(eu||x.dentro)h+='<button class="btn primary" data-act="fNvSonProx"'+x.attr+' data-v="'+(g.ti|0)+'">Próxima dica</button>';
+    return h+nvPlacar(rod,somaPts(pts,rp),rp)+nvMais(e,k,g,x);
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g),dd=sonDador(g);
+    if(act==='fNvSonOk'&&eu&&eu!==dd&&!g.rev){const id='son_'+g.n+'_'+(g.ti|0),el=document.getElementById(id),v=Math.max(0,Math.min(100,parseInt(el?el.value:val(id,'50'),10)||0));fUp(evn,k,{['pal.'+eu]:v});return;}
+    if(act==='fNvSonMuda'&&eu&&!g.rev){fUp(evn,k,{['pal.'+eu]:null});return;}
+    if(act==='fNvSonProx'&&(eu||dentro)){const ti=parseInt(d.v,10);nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase==='fim'||(G.ti|0)!==ti)return null;const pts=somaPts(G.pts,sonRp(G)),tot=nvTotal(G,sonVoltas(G));
+      return (tot&&ti+1>=tot)||nvRoda(G).length<2?{fase:'fim',pts}:{ti:ti+1,pts,...sonVez(G)};});return;}
+  }
+};
+app.addEventListener('input',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('sonr')){const o=document.getElementById('sonVal');if(o)o.textContent=t.value;}});
+
+/* ---------- 6. QUEM CONHECE MELHOR ---------- */
+const FUL_PERG=[['Qual bebida {n} pede primeiro?',['Cerveja','Destilado','Drink doce','Refrigerante']],['Onde {n} passaria as férias?',['Praia','Montanha','Cidade grande','Em casa']],['Qual é o pior defeito de {n}?',['Atraso','Ciúme','Teimosia','Preguiça']],['O que {n} faz primeiro quando acorda?',['Pega o celular','Toma café','Vai ao banheiro','Volta a dormir']],['Que horas {n} costuma ir embora da festa?',['Antes da meia-noite','Lá pelas 2h','Quando acaba','Vai para outra']],['Qual comida {n} escolheria para sempre?',['Pizza','Churrasco','Japonesa','Hambúrguer']],['Qual estilo de música {n} mais ouve?',['Sertanejo','Funk','Pagode','Rock ou pop']],['Como {n} reage a uma briga?',['Grita','Fica quieto','Faz piada','Vai embora']],['Qual app {n} mais usa?',['Instagram','WhatsApp','TikTok','YouTube']],['O que {n} faria com um milhão?',['Viajaria','Investiria','Compraria um carro','Daria festa']],['Qual animal combina mais com {n}?',['Cachorro','Gato','Preguiça','Leão']],['Bêbado, {n} fica...',['Carinhoso','Dançando','Chorando','Dormindo']],['Qual é o maior medo de {n}?',['Altura','Barata','Ficar sozinho','Escuro']],['Num encontro, {n} prefere...',['Barzinho','Jantar','Cinema','Na casa de alguém']],['Quanto tempo {n} leva para se arrumar?',['10 minutos','Meia hora','Uma hora','Mais de uma hora']],['Qual é a sobremesa de {n}?',['Brigadeiro','Sorvete','Pudim','Açaí']],['Qual esporte {n} toparia jogar agora?',['Futebol','Vôlei','Nenhum','Truco vale?']],['Com quem {n} desabafa?',['Família','Amigos','Ninguém','Com o travesseiro']],['O que {n} mais odeia?',['Gente atrasada','Fila','Calor','Acordar cedo']],['Qual superpoder {n} escolheria?',['Voar','Ficar invisível','Ler mentes','Teletransporte']],['Num apocalipse zumbi, {n}...',['Lidera o grupo','Morre primeiro','Se esconde','Vira zumbi e nem percebe']],['Qual é o dia preferido de {n}?',['Sexta','Sábado','Domingo','Feriado']],['O que {n} posta mais?',['Foto de comida','Selfie','Meme','Não posta nada']],['Qual é o rolê ideal de {n}?',['Balada','Churrasco','Barzinho','Ficar em casa']]];
+const fulVoltas=g=>nvGet(g,'voltas',NV_VOLTAS,1);
+const fulAlvo=G=>{const o=nvRoda(G);return o.length?o[(G.ti|0)%o.length]:'';};
+const fulQ=q=>q<FUL_PERG.length?FUL_PERG[q]:['O que {n} escolheria?',(F_ESCOLHAS[q-FUL_PERG.length]||['Sim','Não'])];
+function fulVez(G){const s=nvIdx(FUL_PERG.length+F_ESCOLHAS.length,G.usadas,40);return {q:s.i,usadas:s.usadas,resp:{},rev:false};}
+function fulRp(G){const f=fulAlvo(G),r=G.resp||{},rp={};if(!(f in r))return rp;(Array.isArray(G.rod)?G.rod:[]).forEach(m=>{if(m!==f&&(m in r)&&+r[m]===+r[f])rp[m]=1;});return rp;}
+NOV.ful={
+  aj:{voltas:NV_VOLTAS},
+  nova(e,g,rod){return {ord:fEmbaralha(rod),ti:0,fase:'jogo',...fulVez(g),...nvPartida(g)};},
+  chip:g=>g.fase==='fim'?'Fim':'Pergunta '+((g.ti|0)+1)+(fulVoltas(g)?' de '+nvTotal(g,fulVoltas(g)):''),
+  lobby(e,g,attr){const v=fulVoltas(g);return lobbyAjusta('ful',attr,nvVoltaRot(v),nvOpc(attr,'Voltas','voltas',NV_VOLTAS,v,nvVoltaRot,'Uma volta: cada um é o assunto da pergunta uma vez.')+nvPlacarLobby(e,'ful',g,attr));},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),pts=g.pts||{};
+    if(g.fase==='fim')return nvPlacar(rod,pts)+nvFimHTML(rod,pts)+x.denovo('Nova partida')+nvMais(e,k,g,x,true);
+    const f=fulAlvo(g),Q=fulQ(g.q|0),op=Q[1],r=g.resp||{},nr=rod.filter(m=>m in r).length,todos=rod.length>0&&nr===rod.length,rev=(g.rev&&(f in r))||todos;
+    const txt=Q[0].replace('{n}',f===eu?'você':iNome(f));
+    let h='<div class="jvez'+(f===eu?' eu':'')+'"><span class="fmini">'+fig(fM(f))+'</span><div class="jmeio"><span class="small muted">A pergunta é sobre</span><b class="jnome">'+(f===eu?'Você':esc(iNome(f)))+'</b></div></div><div class="cidfala">'+esc(txt.charAt(0).toUpperCase()+txt.slice(1))+'</div>';
+    if(!rev){
+      if(eu)h+='<div class="small muted" style="text-align:center">'+(eu===f?'Responda com sinceridade. Os outros vão tentar acertar o que você escolheu.':'O que '+esc(iNome(f))+' respondeu? Tente acertar.')+'</div>'+op.map((o,i)=>'<button class="nvop" data-act="fNvFul"'+x.attr+' data-v="'+i+'" aria-pressed="'+((eu in r)&&+r[eu]===i)+'"><span class="nvl">'+'ABCD'[i]+'</span><span>'+esc(o)+'</span></button>').join('');
+      else h+='<div class="empty">Você está assistindo esta rodada.</div>';
+      h+=nvChips(rod,m=>m in r)+nvNota(nr+' de '+rod.length+' responderam.'+(f in r?'':' Falta '+esc(iNome(f))+' responder.'));
+      if((f in r)&&nr>=2&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvRev"'+x.attr+'>Revelar já</button>';
+      return h+nvMais(e,k,g,x);
+    }
+    const rf=+r[f],rp=fulRp(g),out=rod.filter(m=>m!==f),err=out.filter(m=>!rp[m]);
+    h+=op.map((o,i)=>{const q=out.filter(m=>(m in r)&&+r[m]===i);return '<div class="nvop'+(i===rf?' ver':'')+'" style="cursor:default"><span class="nvl">'+(i===rf?'✅':'ABCD'[i])+'</span><span>'+esc(o)+(q.length?'<span class="small muted" style="display:block">'+esc(q.map(iNome).join(', '))+'</span>':'')+'</span></div>';}).join('');
+    h+=err.length?'<div class="small muted" style="text-align:center">Não conhecem '+esc(iNome(f))+' tão bem assim:</div>'+fBebe(err):'<div class="empty">Todo mundo acertou! Ninguém bebe.</div>';
+    if(eu||x.dentro)h+='<button class="btn primary" data-act="fNvFulProx"'+x.attr+' data-v="'+(g.ti|0)+'">Próxima pergunta</button>';
+    return h+nvPlacar(rod,somaPts(pts,rp),rp)+nvMais(e,k,g,x);
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g),f=fulAlvo(g),r=g.resp||{};
+    if(act==='fNvFul'&&eu){const i=parseInt(d.v,10),op=fulQ(g.q|0)[1];if(!(i>=0&&i<op.length))return;if((g.rev&&(f in r))||rod.every(m=>m in r))return;fUp(evn,k,{['resp.'+eu]:i});return;}
+    if(act==='fNvFulProx'&&(eu||dentro)){const ti=parseInt(d.v,10);nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase==='fim'||(G.ti|0)!==ti)return null;const pts=somaPts(G.pts,fulRp(G)),tot=nvTotal(G,fulVoltas(G));
+      return (tot&&ti+1>=tot)||nvRoda(G).length<2?{fase:'fim',pts}:{ti:ti+1,pts,...fulVez(G)};});return;}
+  }
+};
+
+/* ---------- 7. MAIS ALTO OU MAIS BAIXO ---------- */
+const ALT_LIM=[10,20,0];
+const altLim=g=>nvGet(g,'cartas',ALT_LIM,10);
+const altCarta=(g,i)=>gBaralho(((g.seed|0)+Math.floor(i/52)*7919)>>>0)[i%52];
+function altRp(G){const a=altCarta(G,G.ci|0),b=altCarta(G,(G.ci|0)+1),res=b.v>a.v?1:b.v<a.v?-1:0,ap=G.ap||{},rp={};if(!res)return rp;Object.keys(ap).forEach(m=>{if(+ap[m]===res&&(G.rod||[]).includes(m))rp[m]=1;});return rp;}
+NOV.alt={
+  aj:{cartas:ALT_LIM},
+  nova(e,g,rod){const u=new Uint32Array(1);crypto.getRandomValues(u);return {seed:(u[0]%900000)+1,ci:0,ap:{},rev:false,fase:'jogo',...nvPartida(g)};},
+  chip:g=>g.fase==='fim'?'Fim':'Carta '+((g.ci|0)+1)+(altLim(g)?' de '+altLim(g):''),
+  lobby(e,g,attr){const l=altLim(g);return lobbyAjusta('alt',attr,(l?l+' cartas':'sem fim'),nvOpc(attr,'Cartas da partida','cartas',ALT_LIM,l,v=>v?v+' cartas':'Sem fim','Cada acerto vale 1 ponto. No fim aparece quem venceu.')+nvPlacarLobby(e,'alt',g,attr));},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),pts=g.pts||{};
+    if(g.fase==='fim')return nvPlacar(rod,pts)+nvFimHTML(rod,pts)+x.denovo('Nova partida')+nvMais(e,k,g,x,true);
+    const ci=g.ci|0,a=altCarta(g,ci),b=altCarta(g,ci+1),ap=g.ap||{},na=rod.filter(m=>m in ap).length,todos=rod.length>0&&na===rod.length,rev=g.rev||todos;
+    const kv=fGid(e,k)+'_'+g.n+'_'+ci;state.altVi=state.altVi||{};if(rev&&!state.altVi[kv])state.altVi[kv]=Date.now();const anima=rev&&Date.now()-state.altVi[kv]<700;
+    let h='<div class="altmesa">'+gCarta(a,'gg')+'<span class="altseta">'+(rev?(b.v>a.v?'⬆️':b.v<a.v?'⬇️':'🟰'):'❔')+'</span>'+(rev?gCarta(b,'gg'+(anima?' altvira':'')):gCarta(null,'gg'))+'</div>'+nvNota('O ás vale 1, a carta mais baixa. O rei é a mais alta.');
+    if(!rev){
+      h+=eu?'<div class="cidfala">A próxima carta é maior ou menor que '+fCartaTxt(a)+'?</div><div class="row" style="flex-wrap:nowrap"><button class="btn primary grow nvbig" data-act="fNvAlt" data-v="1"'+x.attr+' aria-pressed="'+(+ap[eu]===1)+'">⬆️ Maior</button><button class="btn primary grow nvbig" data-act="fNvAlt" data-v="-1"'+x.attr+' aria-pressed="'+(+ap[eu]===-1)+'">⬇️ Menor</button></div>':'<div class="empty">Você está assistindo esta rodada.</div>';
+      h+=nvChips(rod,m=>m in ap)+nvNota(na+' de '+rod.length+' apostaram. A carta vira quando todos apostarem.');
+      if(na&&(x.dentro||eu))h+='<button class="tfim" data-act="fNvRev"'+x.attr+'>Virar já</button>';
+      return h+nvMais(e,k,g,x);
+    }
+    const res=b.v>a.v?1:b.v<a.v?-1:0,rp=altRp(g),err=rod.filter(m=>!rp[m]);
+    h+=!res?'<div class="cidfala">Deu igual! Todo mundo bebe.</div>'+fBebe(rod):err.length?fBebe(err):'<div class="empty">Todo mundo acertou! Ninguém bebe.</div>';
+    const lim=altLim(g);
+    if(eu||x.dentro)h+='<button class="btn primary" data-act="fNvAltProx"'+x.attr+' data-v="'+ci+'">'+(lim&&ci+1>=lim?'Ver o resultado':'Próxima carta')+'</button>';
+    return h+nvPlacar(rod,somaPts(pts,rp),rp)+nvMais(e,k,g,x);
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g),ap=g.ap||{};
+    if(act==='fNvAlt'&&eu&&!(g.rev||rod.every(m=>m in ap))){fUp(evn,k,{['ap.'+eu]:d.v==='-1'?-1:1});return;}
+    if(act==='fNvAltProx'&&(eu||dentro)){const ci=parseInt(d.v,10);nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase==='fim'||(G.ci|0)!==ci)return null;const pts=somaPts(G.pts,altRp(G)),lim=altLim(G);
+      return lim&&ci+1>=lim?{fase:'fim',pts}:{ci:ci+1,ap:{},rev:false,pts};});return;}
+  }
+};
+
+/* ---------- 8. DADO MENTIROSO ---------- */
+const DAD_F=['','⚀','⚁','⚂','⚃','⚄','⚅'],DAD_N=[3,4,5];
+const dadN=g=>nvGet(g,'dados',DAD_N,3);
+const dadVivos=G=>(Array.isArray(G.rod)?G.rod:[]).filter(m=>((G.dq||{})[m]|0)>0);
+const dadProx=(G,de)=>{const r=Array.isArray(G.rod)?G.rod:[],v=dadVivos(G),N=r.length,i=r.indexOf(de);for(let j=1;j<=N;j++){const m=r[((i<0?-1:i)+j+N)%N];if(v.includes(m)&&m!==de)return m;}return v[0]||'';};
+function dadRola(G){const o={},u=new Uint32Array(6);dadVivos(G).forEach(m=>{crypto.getRandomValues(u);o[m]=[...Array((G.dq||{})[m]|0).keys()].map(i=>1+(u[i]%6));});return iCod(o);}
+const dadTodos=G=>iDec(G.dd)||{};
+const dadTotal=G=>dadVivos(G).reduce((s,m)=>s+((G.dq||{})[m]|0),0);
+const dadMin=ap=>!ap?{q:1,f:1}:ap.f<6?{q:ap.q,f:ap.f+1}:{q:ap.q+1,f:1};
+const dadMaior=(q,f,ap)=>!ap||q>ap.q||(q===ap.q&&f>ap.f);
+const dadDado=(f,cls)=>'<span class="dado'+(cls?' '+cls:'')+'">'+DAD_F[f]+'</span>';
+NOV.dad={
+  aj:{dados:DAD_N},
+  nova(e,g,rod){const dq={};rod.forEach(m=>{dq[m]=dadN(g);});const G={rod,dq};return {dq,dd:dadRola(G),vez:fSorteia(rod),ap:null,fase:'apo',res:null,rr:1};},
+  chip:g=>g.fase==='fim'?'Fim':'Rodada '+(g.rr|0||1),
+  lobby(e,g,attr){const n=dadN(g);return lobbyAjusta('dad',attr,n+' dados por pessoa',nvOpc(attr,'Dados por pessoa','dados',DAD_N,n,v=>v+' dados','Menos dados, partida mais rápida.'));},
+  rodada(e,k,g,x){
+    const rod=x.rod,eu=nvEu(g),dq=g.dq||{},viv=dadVivos(g),todos=dadTodos(g),ap=g.ap;
+    if(g.fase==='fim'){const w=viv[0];return '<div class="cidfala">🏆 '+(w?'<b>'+esc(iNome(w))+'</b> venceu o Dado mentiroso!':'Fim da partida.')+'</div>'+(w?fBebe(rod.filter(m=>m!==w)):'')+x.denovo('Nova partida')+nvMais(e,k,g,x,true);}
+    const lista='<div class="avrow" style="gap:6px;justify-content:center">'+rod.map(m=>'<span class="chip'+(m===g.vez&&g.fase==='apo'?' warn':(dq[m]|0)?'':' bad')+'">'+esc(m===eu?'Você':iNome(m))+' 🎲'+(dq[m]|0)+'</span>').join('')+'</div>';
+    let h='<div class="cidfala">'+(ap?esc(ap.m===eu?'Você':iNome(ap.m))+' apostou: tem pelo menos <b>'+ap.q+' × '+dadDado(ap.f,'p')+'</b> na mesa':'Ninguém apostou ainda')+'<span class="small muted" style="display:block">'+dadTotal(g)+' dados na mesa. O 1 não é coringa.</span></div>';
+    if(g.fase==='rev'){
+      const R=g.res||{},f=ap?ap.f:0;
+      h+='<div class="list" style="gap:6px">'+viv.map(m=>'<div class="row between" style="flex-wrap:nowrap"><span>'+esc(m===eu?'Você':iNome(m))+'</span><span class="dados">'+(todos[m]||[]).map(v=>dadDado(v,'p '+(v===f?'on':'off'))).join('')+'</span></div>').join('')+'</div>';
+      h+='<div class="cidfala">'+esc(iNome(R.cham))+' chamou de mentiroso. Tinha <b>'+(R.cnt|0)+' × '+dadDado(f,'p')+'</b>. '+(R.perdeu===R.cham?'A aposta era verdade!':'Era mentira!')+'</div>';
+      h+=fBebe([R.perdeu])+nvNota(esc(iNome(R.perdeu))+' perde um dado.');
+      if(eu||x.dentro)h+='<button class="btn primary" data-act="fNvDadProx"'+x.attr+' data-v="'+(g.rr|0)+'">Próxima rodada</button>';
+      return h+lista+nvMais(e,k,g,x);
+    }
+    if(eu&&(dq[eu]|0)>0)h+='<div class="item" style="align-items:center"><span class="small muted">Seus dados (só você vê)</span><div class="dados">'+(todos[eu]||[]).map(v=>dadDado(v)).join('')+'</div></div>';
+    else if(eu)h+='<div class="empty">Você ficou sem dados. Agora é só assistir.</div>';
+    if(eu&&g.vez===eu){
+      const mn=dadMin(ap),tot=dadTotal(g);let q=+state.draft['dadq_'+g.n+'_'+g.rr],f=+state.draft['dadf_'+g.n+'_'+g.rr];if(!(q>=1))q=mn.q;if(!(f>=1&&f<=6))f=mn.f;q=Math.min(q,tot);
+      const ok=dadMaior(q,f,ap);
+      h+='<div class="item"><b>Sua vez: aumente a aposta</b><div class="nvstep"><button class="btn" data-act="fNvDadQ"'+x.attr+' data-v="-1" aria-label="Menos">−</button><b>'+q+'</b><span class="small muted">×</span><b>'+DAD_F[f]+'</b><button class="btn" data-act="fNvDadQ"'+x.attr+' data-v="1" aria-label="Mais">+</button></div><div class="dadfaces">'+[1,2,3,4,5,6].map(v=>'<button data-act="fNvDadF"'+x.attr+' data-v="'+v+'" aria-pressed="'+(v===f)+'">'+DAD_F[v]+'</button>').join('')+'</div>'+
+        '<button class="btn primary" data-act="fNvDadAp"'+x.attr+' data-q="'+q+'" data-v="'+f+'"'+(ok?'':' disabled')+'>Apostar '+q+' × '+DAD_F[f]+'</button>'+(ok?'':'<span class="small muted">Tem que ser mais dados, ou a mesma quantidade com um número maior.</span>')+'</div>';
+      if(ap)h+='<button class="btn danger nvbig" data-act="fNvDadMen"'+x.attr+' data-v="'+(g.rr|0)+'">🤥 Mentiroso!</button>';
+    }else h+='<div class="jvez"><span class="fmini">'+fig(fM(g.vez))+'</span><div class="jmeio"><span class="small muted">Vez de</span><b class="jnome">'+esc(iNome(g.vez))+'</b><span class="small muted">Aumenta a aposta ou chama de mentiroso.</span></div></div>';
+    return h+lista+nvMais(e,k,g,x);
+  },
+  acao(act,d,evn,k,g,me,rod,dentro){const eu=nvEu(g),kq='dadq_'+g.n+'_'+g.rr,kf='dadf_'+g.n+'_'+g.rr;
+    if(act==='fNvDadQ'&&g.fase==='apo'&&eu===g.vez){const mn=dadMin(g.ap);let q=+state.draft[kq];if(!(q>=1))q=mn.q;state.draft[kq]=Math.max(1,Math.min(dadTotal(g),q+(d.v==='-1'?-1:1)));render();return;}
+    if(act==='fNvDadF'&&g.fase==='apo'&&eu===g.vez){const f=parseInt(d.v,10);if(f>=1&&f<=6){state.draft[kf]=f;render();}return;}
+    if(act==='fNvDadAp'&&g.fase==='apo'&&eu===g.vez){const q=parseInt(d.q,10),f=parseInt(d.v,10),rr=g.rr|0;if(!(q>=1&&f>=1&&f<=6))return;
+      nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase!=='apo'||(G.rr|0)!==rr||G.vez!==eu||!dadMaior(q,f,G.ap)||q>dadTotal(G))return null;return {ap:{m:eu,q,f},vez:dadProx(G,eu)};});return;}
+    if(act==='fNvDadMen'&&g.fase==='apo'&&eu===g.vez&&g.ap){const rr=g.rr|0;
+      nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase!=='apo'||(G.rr|0)!==rr||G.vez!==eu||!G.ap)return null;const T=dadTodos(G),cnt=dadVivos(G).reduce((s,m)=>s+(T[m]||[]).filter(v=>v===G.ap.f).length,0);
+        return {fase:'rev',res:{cham:eu,cnt,perdeu:cnt>=G.ap.q?eu:G.ap.m}};});return;}
+    if(act==='fNvDadProx'&&g.fase==='rev'&&(eu||dentro)){const rr=parseInt(d.v,10);
+      nvTx(evn,k,G=>{if(G.st!=='jogo'||G.n!==g.n||G.fase!=='rev'||(G.rr|0)!==rr)return null;const per=(G.res||{}).perdeu,dq={...(G.dq||{})};if(per&&dq[per]>0)dq[per]--;const H={...G,dq},viv=dadVivos(H);
+        if(viv.length<=1)return {dq,fase:'fim'};return {dq,dd:dadRola(H),vez:viv.includes(per)?per:dadProx(H,per),ap:null,fase:'apo',res:null,rr:rr+1};});return;}
+  },
+  tira(g,m,rod){const H={...g,rod};if(g.fase==='apo'&&g.vez===m){const v=dadVivos(H);return v.length<=1?{fase:'fim'}:{vez:dadProx(H,m)};}if(dadVivos(H).length<=1&&g.fase!=='fim')return {fase:'fim'};return {};}
+};
+
+/* toques dos jogos novos (data-act começa com fNv) */
+function nvAcao(act,d,evn,k,g,me,rod){
+  const N=NOV[k],dentro=!!(g.jog&&g.jog[state.uid]);
+  if(act==='fNvAj'){if(g.st==='jogo'||!dentro||!N.aj||!N.aj[d.c])return;const v=parseInt(d.v,10);if(N.aj[d.c].includes(v))fSet(evn,k,{[d.c]:v});return;}
+  if(act==='fNvZera'){if(g.st!=='jogo'&&dentro)nvDuplo('nvz_'+k+'_'+evn.id,()=>fUp(evn,k,{pts:{},tot:somaPts(g.tot,g.pts),...(N.zera||{})}));return;}
+  if(g.st!=='jogo')return;
+  if(act==='fNvRev'){if(dentro||nvEu(g))fUp(evn,k,{rev:true});return;}
+  if(N.acao)N.acao(act,d,evn,k,g,me,rod,dentro);
 }
 
 /* ===================== JOGOS DE MESA DA CHAMADA ONLINE =====================
@@ -5337,7 +5823,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261215233411';
+const VER='20261216002214';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
