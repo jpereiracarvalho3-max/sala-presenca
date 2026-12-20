@@ -86,7 +86,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
 .qrwrap{background:#fff;padding:10px;border-radius:12px;display:inline-block;line-height:0}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
-.dot.presente{background:var(--ok)} .dot.falta{background:var(--bad)} .dot.abonada{background:var(--info)} .dot.suspenso{background:var(--muted)} .dot.analise{background:var(--warn)}
+.dot.presente{background:var(--ok)} .dot.falta{background:var(--bad)} .dot.abonada{background:var(--info)} .dot.suspenso{background:var(--muted)} .dot.mentiu{background:#9b5de5} .dot.analise{background:var(--warn)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .list{display:flex;flex-direction:column;gap:10px}
@@ -822,13 +822,48 @@ async function w(fn,ok){try{await fn();if(ok)toast(ok);return true;}catch(e){toa
 /* código do evento: 4 números, mais fácil de digitar no celular (os eventos antigos continuam com o código de 6 letras) */
 function genCode(){const u=new Uint32Array(4);crypto.getRandomValues(u);return Array.from(u,x=>String(x%10)).join('');}
 
+/* MENTIU PRESENÇA (pedido do João, 19/12): no evento presencial, qualquer integrante denuncia quem marcou presença sem estar lá.
+   A denúncia fica em polls/dn_{evento}_{pessoa} (tipo 'denuncia'). Quem pode votar fica gravado em eleit (todos os aprovados menos o denunciado)
+   e cada voto em votos[uid]={v:1 mentiu | 0 não mentiu, at}. A votação fecha quando todos votaram ou 24 horas depois de aberta.
+   Punido = mais votos "mentiu" do que "não mentiu", com pelo menos 3 votos "mentiu" (em grupo pequeno, metade de quem pode votar).
+   O administrador decide sem votação: a decisão fica no membro (members/{id}.den.{evento}={d:'punida'|'absolvida',at}), que só ele grava,
+   e vale por cima da votação. Punição: a presença naquele evento é anulada e a pessoa fica suspensa pelos mesmos dias de quem
+   chega ao limite de faltas no mês, contados a partir da decisão. */
+const DEN_T=24*36e5;
+const dnId=(eid,mid)=>'dn_'+eid+'_'+mid;
+const dnDoc=(eid,mid)=>{const q=(state.feats.polls||{})[dnId(eid,mid)];return q&&q.tipo==='denuncia'?q:null;};
+function dnRes(eid,mid){
+  const m=state.members.find(x=>x.id===mid),dec=m&&m.den&&m.den[eid];
+  const q=dnDoc(eid,mid);
+  if(dec&&(dec.d==='punida'||dec.d==='absolvida'))return {st:dec.d,at:dec.at||0,adm:true,q,sim:0,nao:0,falta:0};
+  if(!q)return null;
+  const el=Array.isArray(q.eleit)?q.eleit:[],v=q.votos||{},lim=(q.at||0)+DEN_T;
+  const vs=el.filter(u=>v[u]&&(v[u].v===1||v[u].v===0)&&(v[u].at||0)<=lim);
+  const sim=vs.filter(u=>v[u].v===1).length,nao=vs.length-sim,todos=el.length>0&&vs.length===el.length;
+  const fechada=todos||Date.now()>=lim,fim=todos?Math.max(...vs.map(u=>v[u].at||0)):lim;
+  const minimo=Math.max(1,Math.min(3,Math.ceil(el.length/2))),punida=sim>nao&&sim>=minimo;
+  return {st:fechada?(punida?'punida':'absolvida'):'votacao',at:fechada?fim:0,adm:false,q,sim,nao,falta:el.length-vs.length,fecha:lim};
+}
+const dnPunido=(eid,mid)=>{const r=dnRes(eid,mid);return !!(r&&r.st==='punida');};
+/* presença que vale: marcou presença e não foi punido por mentir naquele evento */
+const presVale=(e,m)=>!!state.checkins[e.id+'_'+m.id]&&!dnPunido(e.id,m.id);
+/* punições por mentir presença de uma pessoa: [{eid, ini}] */
+function dnPunicoes(m){
+  const eids=new Set(Object.keys(m.den||{}));
+  for(const q of Object.values(state.feats.polls||{}))if(q&&q.tipo==='denuncia'&&q.alvo===m.id)eids.add(q.eventId);
+  const out=[];
+  for(const eid of eids){const e=state.events.find(x=>x.id===eid);if(!e||isOnline(e))continue;const r=dnRes(eid,m.id);if(r&&r.st==='punida')out.push({eid,ini:r.at||evTime(e)});}
+  return out;
+}
 /* regra de faltas, calculada sempre do zero a partir dos registros */
 function analyze(m){
   const evs=state.events.filter(e=>!isOnline(e)&&getStatus(e)==='encerrado'&&(!m.since||e.date>=m.since)).sort((a,b)=>evTime(a)-evTime(b));
   const cnt={};let until=0;const hist=[];
+  const pun=dnPunicoes(m),jan=pun.map(p=>[p.ini,p.ini+state.rules.dias*864e5]),anul=new Set(pun.map(p=>p.eid)),naJan=t=>jan.some(j=>t>=j[0]&&t<j[1]);
   for(const e of evs){
     const t=evTime(e);
-    if(t<until){hist.push({e,s:'suspenso'});continue;}
+    if(t<until||naJan(t)){hist.push({e,s:'suspenso'});continue;}
+    if(anul.has(e.id)){hist.push({e,s:'mentiu'});continue;}
     if(state.checkins[e.id+'_'+m.id]){hist.push({e,s:'presente'});continue;}
     const j=state.justifs[e.id+'_'+m.id];
     if(j&&j.decision==='abonada'){hist.push({e,s:'abonada'});continue;}
@@ -837,8 +872,9 @@ function analyze(m){
     const k=e.date.slice(0,7);cnt[k]=(cnt[k]||0)+1;
     if(cnt[k]%state.rules.limite===0)until=t+state.rules.dias*864e5;
   }
-  const mk=todayStr().slice(0,7);
-  return {hist,mes:cnt[mk]||0,suspenso:until>Date.now(),until};
+  const mk=todayStr().slice(0,7),agora=Date.now();
+  for(const j of jan)if(j[0]<=agora&&j[1]>until)until=j[1];
+  return {hist,mes:cnt[mk]||0,suspenso:until>agora,until};
 }
 function curEvent(){
   const evs=state.events;if(!evs.length)return null;
@@ -1477,7 +1513,7 @@ function reactBar(e){
 function roomHTML(e,imersa){
   const st=getStatus(e),live=st==='aberto',th=themeOf(e);
   const inRoom=[],outside=[];
-  state.members.concat(guestsOf(e)).forEach(m=>{const c=state.checkins[e.id+'_'+m.id];((c&&(!e.chamada||naChamada(c)))?inRoom:outside).push(m);});
+  state.members.concat(guestsOf(e)).forEach(m=>{const c=state.checkins[e.id+'_'+m.id];((c&&(!e.chamada||naChamada(c))&&!(!isOnline(e)&&dnPunido(e.id,m.id)))?inRoom:outside).push(m);});
   const susp=m=>{if(isOnline(e))return false;const a=analyze(m);const h=a.hist.find(x=>x.e.id===e.id);return h?h.s==='suspenso':(st!=='encerrado'&&a.suspenso);};
   const mk=(m,cls,i)=>{
     const stage=cls==='in';
@@ -4638,8 +4674,40 @@ function levarHTML(e){
   if(me&&meus.length<6)h+='<div class="row" style="flex-wrap:nowrap"><input id="lv_meu" class="grow" maxlength="40" placeholder="Vou levar outra coisa..." value="'+esc(val('lv_meu',''))+'"><button class="btn primary" data-act="lvMeu" data-e="'+E+'">Vou levar</button></div>';
   return h+'</div>';
 }
+/* MENTIU PRESENÇA: telas (regra no começo, junto do analyze) */
+const dnLista=e=>{const ids=new Set();for(const q of Object.values(state.feats.polls||{}))if(q&&q.tipo==='denuncia'&&q.eventId===e.id&&state.members.some(m=>m.id===q.alvo))ids.add(q.alvo);for(const m of state.members)if(m.den&&m.den[e.id])ids.add(m.id);return [...ids];};
+const dnPodeAbrir=e=>!isOnline(e)&&getStatus(e)!=='agendado'&&evRecente(e)&&!readOnly()&&(!!myMember()||adm());
+const dnQuando=t=>{const d=new Date(t);return (fmtShort(t)===fmtShort(Date.now())?'hoje':fmtShort(t))+' às '+pad(d.getHours())+':'+pad(d.getMinutes());};
+function dnCard(eid,mid){
+  const alvo=state.members.find(x=>x.id===mid),r=dnRes(eid,mid);if(!alvo||!r)return '';
+  const q=r.q,me=myMember(),E=esc(eid),M=esc(mid),dias=state.rules.dias;
+  const chip=r.st==='punida'?'<span class="chip bad">Punido</span>':r.st==='absolvida'?'<span class="chip ok">Absolvido</span>':'<span class="chip warn">Em votação</span>';
+  let h='<div class="item"><div class="row between" style="flex-wrap:nowrap"><h3 style="margin:0">'+esc(alvo.name)+'</h3>'+chip+'</div><div class="small muted">Mentiu que estava no evento?</div>';
+  if(r.adm)h+='<div class="small">Decidido pelo administrador'+(r.at?' em '+esc(fmtShort(r.at)):'')+', sem votação.</div>';
+  else h+='<div class="small">Votos: <b>'+r.sim+' mentiu</b> e <b>'+r.nao+' não mentiu</b>'+(r.st==='votacao'?' · '+(r.falta===1?'falta 1 pessoa':'faltam '+r.falta+' pessoas')+' · fecha '+esc(dnQuando(r.fecha)):'')+'</div>';
+  if(r.st==='punida'){const fim=(r.at||0)+dias*864e5;h+='<div class="small">Presença anulada e '+(fim>Date.now()?'suspenso até '+esc(fmtShort(fim)):'suspensão de '+dias+' dias já cumprida')+'.</div>';}
+  const v=q&&(q.votos||{})[state.uid];
+  if(q&&r.st==='votacao'&&!r.adm&&(q.eleit||[]).includes(state.uid)&&!readOnly())
+    h+='<div class="row"><button class="btn'+(v&&v.v===1?' danger':'')+'" data-act="dnVoto" data-e="'+E+'" data-m="'+M+'" data-v="1" aria-pressed="'+!!(v&&v.v===1)+'">'+(v&&v.v===1?'✓ ':'')+'Mentiu</button><button class="btn'+(v&&v.v===0?' good':'')+'" data-act="dnVoto" data-e="'+E+'" data-m="'+M+'" data-v="0" aria-pressed="'+!!(v&&v.v===0)+'">'+(v&&v.v===0?'✓ ':'')+'Não mentiu</button></div>';
+  else if(me&&me.id===mid&&r.st==='votacao')h+='<div class="small muted">O grupo está votando. Você não vota na sua própria denúncia.</div>';
+  if(adm()&&!readOnly()){
+    if(!r.adm)h+='<div class="row"><span class="small muted">Decisão do administrador, sem votação:</span><button class="btn danger" data-act="dnDec" data-e="'+E+'" data-m="'+M+'" data-v="punida">Punir</button><button class="btn good" data-act="dnDec" data-e="'+E+'" data-m="'+M+'" data-v="absolvida">Absolver</button></div>';
+    else{const dk='dnd_'+eid+'_'+mid;h+='<div class="row between"><span></span><button class="tfim'+(state.draft[dk]?' per':'')+'" data-act="dnDesf" data-e="'+E+'" data-m="'+M+'">'+(state.draft[dk]?'Toque de novo para desfazer':'↩ Desfazer decisão')+'</button></div>';}
+  }
+  return h+'</div>';
+}
+function dnHTML(e){
+  const me=myMember(),lista=dnLista(e),E=esc(e.id);
+  let h='<div class="card"><h2 style="margin:0">Mentiu presença</h2><div class="small muted">Alguém marcou presença e não está no evento? Denuncie. O grupo vota em até 24 horas e, se a maioria disser que mentiu, a presença é anulada e a pessoa fica suspensa por '+state.rules.dias+' dias, igual a quem chega a '+state.rules.limite+' faltas no mês.</div>';
+  if(lista.length)h+='<div class="list">'+lista.map(mid=>dnCard(e.id,mid)).join('')+'</div>';
+  if(dnPodeAbrir(e)){
+    const cand=state.members.filter(m=>(!me||m.id!==me.id)&&state.checkins[e.id+'_'+m.id]&&!lista.includes(m.id));
+    h+='<h3 style="margin:8px 0 0">Quem mentiu?</h3>'+(cand.length?'<div class="small muted">Toque no nome e toque de novo para confirmar.</div><div class="row" style="gap:6px">'+cand.map(m=>{const c=state.dnConf===e.id+'_'+m.id;return '<button class="btn'+(c?' danger':'')+'" data-act="dnAbrir" data-e="'+E+'" data-m="'+esc(m.id)+'">'+(c?'Denunciar '+esc(m.name)+'?':esc(m.name))+'</button>';}).join('')+'</div>':'<div class="small muted">Ninguém mais marcou presença neste evento.</div>');
+  }
+  return h+'</div>';
+}
 function eventoPgHTML(e){
-  const st=getStatus(e),l=state.members.find(m=>m.id===e.leaderId),n=state.members.filter(m=>state.checkins[e.id+'_'+m.id]).length;
+  const st=getStatus(e),l=state.members.find(m=>m.id===e.leaderId),n=state.members.filter(m=>presVale(e,m)).length;
   let h='<div class="row between"><button class="btn" data-act="evVoltar">Voltar</button><span class="chip '+(st==='aberto'?'ok':st==='encerrado'?'':'info')+'">'+({agendado:'Agendado',aberto:'Sala aberta',encerrado:'Encerrado'})[st]+'</span></div>'+
     '<div class="card"><h2 style="margin:0">'+esc(e.title)+'</h2><div class="small muted">'+esc(fmtDay(e.date))+' · '+esc(e.time||'--:--')+(e.fim?' até '+esc(e.fim):'')+' · '+esc(e.local||'local a definir')+'</div><div class="small">Líder: <b>'+esc(l?l.name:'não definido')+'</b>'+(st!=='agendado'?' · '+n+' presentes':'')+'</div></div>';
   if(state.featErr)return h+'<div class="card"><span class="chip warn">Racha, recados e enquetes ainda não foram liberados no banco. O administrador precisa atualizar as regras do Firebase.</span></div>';
@@ -4649,11 +4717,12 @@ function eventoPgHTML(e){
     (sq||(canManage(e)&&!readOnly()&&Date.now()<=stFim(e)))?{k:'sorteio',ic:'🎁',n:'Sorteio',s:sq?(stSou(sq)?(stVi(sq)?'Você já viu quem tirou':'Veja quem você tirou'):'Sorteio feito'):'Criar amigo oculto'}:null,
     {k:'levar',ic:'🧺',n:'O que levar',s:lq?pl((lq.itens||[]).length,'item','itens'):(canManage(e)&&!readOnly()?'Criar a lista':'Sem lista ainda')},
     {k:'enq',ic:'📊',n:'Enquetes',s:nq?pl(nq,'enquete','enquetes'):'Fazer uma votação'},
+    (!isOnline(e)&&(st!=='agendado'||dnLista(e).length))?{k:'den',ic:'🚨',n:'Mentiu presença',s:(()=>{const ab=dnLista(e).filter(mid=>{const r=dnRes(e.id,mid);return r&&r.st==='votacao';}).length;return ab?pl(ab,'votação aberta','votações abertas'):'Denunciar quem não está';})()}:null,
     {k:'rec',ic:'📌',n:'Recados',s:np?pl(np,'recado','recados'):'Deixar um aviso'}].filter(Boolean);
   const sec=fs.some(f=>f.k===state.evSec)?state.evSec:'';
   h+='<div class="card"><h2 style="margin:0">Funções</h2><div class="fgrid">'+fs.map(f=>'<button class="ftile" data-act="evSec" data-v="'+f.k+'" aria-pressed="'+(sec===f.k)+'"><span class="fic" aria-hidden="true">'+f.ic+'</span><span class="ftx"><b>'+f.n+'</b><span>'+esc(f.s)+'</span></span></button>').join('')+'</div></div>';
   if(!sec)return h;
-  const corpo=sec==='racha'?rachaHTML(e):sec==='sorteio'?sorteioHTML(e):sec==='levar'?levarHTML(e):sec==='enq'?enquetesHTML(e):recadosHTML(e);
+  const corpo=sec==='den'?dnHTML(e):sec==='racha'?rachaHTML(e):sec==='sorteio'?sorteioHTML(e):sec==='levar'?levarHTML(e):sec==='enq'?enquetesHTML(e):recadosHTML(e);
   return h+'<div id="evSecao">'+(corpo||'<div class="card"><div class="empty">Nada por aqui ainda.</div></div>')+'</div>';
 }
 /* notificações: montadas a partir do que já está no app; "visto" fica guardado neste aparelho */
@@ -4682,6 +4751,7 @@ function alertasLista(){
   grupo='geral';
   for(const p of Object.values(state.feats.posts||{}))if(p.uid!==state.uid&&vouNo(p.eventId))add(p.at,'📌',(p.nome||nomeDe(p.mid))+': '+p.text,p.eventId);
   for(const q of Object.values(state.feats.polls||{}))if(!q.tipo&&q.uid!==state.uid&&vouNo(q.eventId))add(q.at,'📊','Enquete: '+q.q,q.eventId);
+  for(const q of Object.values(state.feats.polls||{}))if(q&&q.tipo==='denuncia'&&(q.eleit||[]).includes(state.uid)&&!(q.votos||{})[state.uid]){const r=dnRes(q.eventId,q.alvo);if(r&&r.st==='votacao'&&!r.adm)add(q.at,'🚨','Votação: '+nomeDe(q.alvo)+' mentiu que estava no evento?',q.eventId,true);}
   return out.sort((a,b)=>(b.fixo-a.fixo)||(b.at-a.at));
 }
 const alertasNovos=()=>{const v=alertasVisto();return alertasLista().filter(a=>a.ic!=='⏳'&&a.ic!=='🧾'&&(a.fixo||a.at>v)).length;};
@@ -4695,6 +4765,7 @@ function alertasHTML(){
   const rc=Object.entries(state.feats.splits||{}).map(([id,r])=>({id,...r})).filter(r=>{if(r.eventId&&!ev(r.eventId))return false;if(r.aberto)return true;const p=r.partes||{},meu=me&&p[me.id];return (meu&&meu.st!=='pago'&&meu.st!=='fora'&&rachaAtivo(r))||(r.uid===state.uid&&Object.values(p).some(x=>x.st!=='pago'&&x.st!=='fora'));}).sort((a,b)=>(b.at||0)-(a.at||0));
   rc.forEach(r=>{const meu=me&&(r.partes||{})[me.id];nt({at:r.at||0,fixo:(meu&&meu.st==='devendo')||r.uid===state.uid?1:0,ic:'🧾',tipo:r.aberto?'Racha aberto':'Racha',de:r.eventId?ev(r.eventId).title:'Sem evento',todos:!!r.aberto,novo:(r.at||0)>v&&r.uid!==state.uid,h:rachaCard(r,'')});});
   for(const [id,q] of Object.entries(state.feats.polls||{}))if(!q.tipo&&ev(q.eventId)&&evAtivo(ev(q.eventId))&&(q.uid===state.uid||vouNo(q.eventId)))nt({at:q.at||0,fixo:0,ic:'📊',tipo:'Enquete',de:ev(q.eventId).title,todos:true,novo:(q.at||0)>v&&q.uid!==state.uid,h:enqCard({id,...q},'')});
+  for(const q of Object.values(state.feats.polls||{}))if(q&&q.tipo==='denuncia'&&ev(q.eventId)){const r=dnRes(q.eventId,q.alvo);if(r&&r.st==='votacao'&&!r.adm)nt({at:q.at||0,fixo:(q.eleit||[]).includes(state.uid)&&!(q.votos||{})[state.uid]?1:0,ic:'🚨',tipo:'Mentiu presença',de:ev(q.eventId).title,todos:true,novo:(q.at||0)>v&&q.uid!==state.uid,h:dnCard(q.eventId,q.alvo)});}
   for(const p of Object.values(state.feats.posts||{}))if(ev(p.eventId)&&evAtivo(ev(p.eventId))&&(p.uid===state.uid||vouNo(p.eventId)))nt({at:p.at||0,fixo:0,ic:'📌',tipo:'Recado',de:ev(p.eventId).title,todos:true,novo:p.uid!==state.uid&&p.at>v,h:'<div class="ntf-txt"><b>'+esc(p.nome||nomeDe(p.mid))+':</b> '+esc(p.text)+'</div>'});
   lista.sort((a,b)=>(b.fixo-a.fixo)||(b.at-a.at));
   const item=o=>'<article class="ntf'+(o.novo?' novo':'')+'"><header class="ntf-top"><span class="ntf-ic" aria-hidden="true">'+o.ic+'</span><span class="ntf-t"><b>'+o.tipo+'</b><span class="small muted">'+esc(o.de)+(o.at?' · '+quando(o.at):'')+'</span></span><span class="ntf-para'+(o.todos?' todos':'')+'">'+(o.todos?'Para todos':'Só você')+'</span></header>'+o.h+'</article>';
@@ -5063,7 +5134,7 @@ function eventosHTML(){
   const evs=todosEv.filter(e=>(getStatus(e)==='encerrado')===verEnc);
   out+='<div class="card"><div class="seg2"><button data-act="evAba" data-v="atv" aria-pressed="'+!verEnc+'">Próximos'+(nAtv?' ('+nAtv+')':'')+'</button><button data-act="evAba" data-v="enc" aria-pressed="'+verEnc+'">Encerrados'+(nEnc?' ('+nEnc+')':'')+'</button></div>'+(evs.length?'<div class="list">'+evs.map(e=>{
     const st=getStatus(e),l=state.members.find(m=>m.id===e.leaderId);
-    const n=state.members.filter(m=>state.checkins[e.id+'_'+m.id]).length;
+    const n=state.members.filter(m=>presVale(e,m)).length;
     const present=!!(me&&state.checkins[e.id+'_'+me.id])&&st!=='agendado';
     let btns='',mini='';
     if(adm()||(st==='aberto'&&(present||isLeader(e))))btns+='<button class="btn primary full" data-act="enter" data-e="'+esc(e.id)+'">Entrar na sala</button>';
@@ -5116,7 +5187,7 @@ function rankHTML(){
   if(!state.members.length)return '<div class="card"><div class="empty">Nenhum membro cadastrado.</div></div>';
   const mes=state.rankMode!=='total',mk=todayStr().slice(0,7);
   const evs=state.events.filter(e=>!isOnline(e)&&evComecou(e)&&(!mes||String(e.date).slice(0,7)===mk)).sort((a,b)=>evTime(b)-evTime(a));
-  const rows=state.members.map(m=>({m,evs:evs.filter(e=>state.checkins[e.id+'_'+m.id]),a:analyze(m)})).sort((x,y)=>y.evs.length-x.evs.length||x.m.name.localeCompare(y.m.name));
+  const rows=state.members.map(m=>({m,evs:evs.filter(e=>presVale(e,m)),a:analyze(m)})).sort((x,y)=>y.evs.length-x.evs.length||x.m.name.localeCompare(y.m.name));
   const max=Math.max(1,...rows.map(r=>r.evs.length)),medal=['🥇','🥈','🥉'];
   if(!state.raceAt){state.raceAt=Date.now();setTimeout(scheduleRender,1700);}
   const dec=Date.now()-state.raceAt,correndo=dec<1600;
@@ -5135,9 +5206,9 @@ function rankHTML(){
 }
 /* números de cada membro para conquistas (só eventos presenciais) */
 function statsDe(m){
-  const evs=state.events.filter(e=>!isOnline(e)&&evComecou(e)),pres=evs.filter(e=>state.checkins[e.id+'_'+m.id]),a=analyze(m);
+  const evs=state.events.filter(e=>!isOnline(e)&&evComecou(e)),pres=evs.filter(e=>presVale(e,m)),a=analyze(m);
   let cur=0,best=0;
-  for(const h of a.hist){if(h.s==='presente'){cur++;if(cur>best)best=cur;}else if(h.s==='falta'||h.s==='suspenso')cur=0;}
+  for(const h of a.hist){if(h.s==='presente'){cur++;if(cur>best)best=cur;}else if(h.s==='falta'||h.s==='suspenso'||h.s==='mentiu')cur=0;}
   let primeiro=0;
   for(const e of pres){
     const ats=state.members.map(x=>state.checkins[e.id+'_'+x.id]).filter(c=>c&&typeof c.at==='number').map(c=>c.at),meu=state.checkins[e.id+'_'+m.id].at;
@@ -5171,7 +5242,7 @@ function conquistasHTML(m){
 function destaquesHTML(){
   const mk=todayStr().slice(0,7),evs=state.events.filter(e=>!isOnline(e)&&getStatus(e)==='encerrado'&&String(e.date).slice(0,7)===mk);
   if(!evs.length||!state.members.length)return '';
-  const rows=state.members.map(m=>({m,p:evs.filter(e=>state.checkins[e.id+'_'+m.id]).length,f:analyze(m).mes}));
+  const rows=state.members.map(m=>({m,p:evs.filter(e=>presVale(e,m)).length,f:analyze(m).mes}));
   const top=k=>{const mx=Math.max(...rows.map(r=>r[k]));if(!(mx>0))return null;const ns=rows.filter(r=>r[k]===mx).map(r=>r.m.name);return {v:mx,txt:ns.slice(0,2).join(' e ')+(ns.length>2?' e mais '+(ns.length-2):'')};};
   const p=top('p'),f=top('f');
   const tile=(ic,t,o,un)=>'<div class="dest"><i>'+ic+'</i><span class="small muted">'+t+'</span><b>'+(o?esc(o.txt):'Ninguém')+'</b>'+(o?'<span class="small muted">'+o.v+' '+un+(o.v===1?'':'s')+'</span>':'')+'</div>';
@@ -5188,7 +5259,7 @@ function perfilHTML(r,mes){
 function placarHTML(){
   if(!state.members.length)return '<div class="card"><div class="empty">Nenhum membro cadastrado.</div></div>';
   const rows=state.members.map(m=>({m,a:analyze(m)})).sort((x,y)=>(y.a.suspenso-x.a.suspenso)||(y.a.mes-x.a.mes)||x.m.name.localeCompare(y.m.name));
-  return '<div class="card"><h2>Placar do mês</h2><div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span></div><div class="list">'+
+  return '<div class="card"><h2>Placar do mês</h2><div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span><span><i style="background:#9b5de5"></i>Mentiu presença</span></div><div class="list">'+
    rows.map(({m,a})=>{
      const lim=state.rules.limite;
      const chip=a.suspenso?'<span class="chip bad">Suspenso até '+fmtShort(a.until)+'</span>':(a.mes>=lim?'<span class="chip warn">Suspensão já cumprida</span>':(a.mes===lim-1&&lim>1?'<span class="chip warn">Atenção: mais uma falta suspende</span>':'<span class="chip ok">Em dia</span>'));
@@ -5555,6 +5626,36 @@ app.addEventListener('click',async ev=>{
     const me=myMember();state.enqNova=false;state.chatEnq=false;delete state.draft.eq_q;delete state.draft.eq_ops;
     featGravar('polls','q'+Date.now().toString(36),{eventId:evn?evn.id:'chat',uid:state.uid,mid:me?me.id:'',nome:meuNome(),q:q.slice(0,80),ops,votos:{},at:Date.now()},'Enquete criada.','set');avisar('todos',evn?evn.title:'Enquete no chat',(evn?'Enquete: ':meuNome()+' perguntou: ')+q,evn?evn.id:'');return;
   }
+  /* MENTIU PRESENÇA: abrir a denúncia (dois toques), votar, decisão do administrador e desfazer */
+  if(act==='dnAbrir'&&evn){
+    if(!dnPodeAbrir(evn)||dnLista(evn).includes(d.m))return;
+    const alvo=state.members.find(m=>m.id===d.m),me=myMember();if(!alvo||!state.checkins[evn.id+'_'+alvo.id]||(me&&me.id===alvo.id))return;
+    const k=evn.id+'_'+alvo.id;
+    if(state.dnConf!==k){state.dnConf=k;clearTimeout(state.dnConfT);state.dnConfT=setTimeout(()=>{state.dnConf=null;scheduleRender();},6000);render();return;}
+    state.dnConf=null;clearTimeout(state.dnConfT);
+    const aprov=u=>state.approvals[u].status==='aprovado';
+    const uAlvo=Object.keys(state.approvals).filter(u=>aprov(u)&&state.approvals[u].memberId===alvo.id);
+    const eleit=Object.keys(state.approvals).filter(u=>aprov(u)&&!uAlvo.includes(u)&&state.members.some(m=>m.id===state.approvals[u].memberId));
+    const agora=Date.now(),votos={};if(eleit.includes(state.uid))votos[state.uid]={v:1,at:agora};
+    featGravar('polls',dnId(evn.id,alvo.id),{eventId:evn.id,tipo:'denuncia',alvo:alvo.id,uid:state.uid,mid:me?me.id:'',nome:meuNome(),q:'Mentiu presença',ops:[],eleit,votos,at:agora},'Denúncia aberta. O grupo vai votar.','set').then(ok=>{if(!ok)return;
+      const para=state.members.filter(m=>m.id!==alvo.id&&(!me||m.id!==me.id)&&avUid(m)).map(m=>m.id);
+      if(para.length)avisar(para,evn.title,'Votação: '+alvo.name+' mentiu que estava no evento? Toque para votar.',evn.id);
+      avisar([alvo.id],evn.title,'Disseram que você não está no evento. O grupo vai votar.',evn.id);});
+    return;}
+  if(act==='dnVoto'&&evn){
+    const q=dnDoc(evn.id,d.m),r=dnRes(evn.id,d.m);if(!q||!r||r.st!=='votacao'||r.adm||!(q.eleit||[]).includes(state.uid))return;
+    const v=d.v==='1'?1:0,at=Date.now();q.votos={...(q.votos||{}),[state.uid]:{v,at}};
+    featGravar('polls',dnId(evn.id,d.m),{['votos.'+state.uid]:{v,at}},'Voto registrado.');return;}
+  if(act==='dnDec'&&evn&&adm()&&!readOnly()){
+    const dv=d.v==='punida'?'punida':'absolvida',m=state.members.find(x=>x.id===d.m);if(!m)return;
+    const ok=await w(()=>db.doc('members/'+m.id).update({['den.'+evn.id]:{d:dv,at:Date.now()}}),dv==='punida'?'Punido: presença anulada e suspensão aplicada.':'Absolvido.');
+    if(ok&&dv==='punida')avisar([m.id],evn.title,'O administrador anulou a sua presença neste evento. Você ficou suspenso por '+state.rules.dias+' dias.',evn.id);
+    return;}
+  if(act==='dnDesf'&&evn&&adm()&&!readOnly()){
+    const dk='dnd_'+evn.id+'_'+d.m;
+    if(!state.draft[dk]){state.draft[dk]=1;render();setTimeout(()=>{delete state.draft[dk];scheduleRender();},6000);return;}
+    delete state.draft[dk];const FV=firebase.firestore.FieldValue;
+    await w(()=>db.doc('members/'+d.m).update({['den.'+evn.id]:FV.delete()}),'Decisão desfeita. Vale de novo a votação.');return;}
   if(act==='enqVotar'){
     const q=(state.feats.polls||{})[d.id],i=parseInt(d.i,10);if(!q||!(i>=0&&i<(q.ops||[]).length))return;
     const v=(q.votos||{})[state.uid]===i?null:i;q.votos={...(q.votos||{}),[state.uid]:v};
@@ -6107,7 +6208,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261216020358';
+const VER='20261219223822';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
