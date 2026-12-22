@@ -761,6 +761,48 @@ input.sonr{width:100%;height:44px;accent-color:var(--accent)}
 .dado{font-size:54px;line-height:1}.dado.p{font-size:30px}.dado.on{color:var(--accent)}.dado.off{opacity:.35}
 .nvstep{display:flex;align-items:center;justify-content:center;gap:12px}.nvstep b{font-family:var(--font-head);font-size:32px;min-width:40px;text-align:center}.nvstep .btn{min-width:52px;min-height:48px;font-size:22px}
 .dadfaces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.dadfaces button{font-size:30px;line-height:1;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;touch-action:manipulation}.dadfaces button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* metas e avatares especiais novos (22/12) */
+.conq{border-bottom:3px solid var(--rar,var(--line))}
+.conq.off{border-bottom-color:var(--line)}
+.esptile{position:relative;border-top:3px solid var(--rar,var(--line))}
+.esptile .rarid{position:absolute;top:4px;left:7px;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--rar)}
+.esptile.trava .rarid{opacity:.7}
+.proxmeta{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.flutua{animation:flutua 2.4s ease-in-out infinite alternate}
+@keyframes flutua{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+.nota{animation:nota 3s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nota{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(74px) rotate(300deg);opacity:0}}
+.gira{animation:gira 14s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gira{to{transform:rotate(360deg)}}
+.eq{animation:eq .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.balao{animation:balao 3s ease-in-out infinite alternate}
+@keyframes balao{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.vel{animation:vel .8s linear infinite}
+@keyframes vel{from{transform:translateX(4px);opacity:0}40%{opacity:1}to{transform:translateX(-6px);opacity:0}}
+.capa{animation:capa 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes capa{from{transform:skewX(-2deg)}to{transform:skewX(3deg)}}
+.aura{animation:aura 2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes aura{from{opacity:.35;transform:scale(.92)}to{opacity:.95;transform:scale(1.04)}}
+/* festa da conquista: fogos e o avatar novo */
+.festa{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,20,.74);animation:festaEntra .35s ease-out;cursor:pointer}
+.festa.sai{animation:festaSai .45s ease-in forwards}
+@keyframes festaEntra{from{opacity:0}to{opacity:1}}
+@keyframes festaSai{to{opacity:0}}
+.festa .fogos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.foguete{position:absolute;bottom:-14px;width:4px;height:14px;margin-left:-2px;border-radius:2px;opacity:0;animation:foguete .6s ease-out forwards}
+@keyframes foguete{0%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0;transform:translateY(calc(-1 * var(--alt)))}}
+.estouro{position:absolute;width:0;height:0}
+.estouro i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;opacity:0;animation:estoura 1.4s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes estoura{0%{opacity:1;transform:translate(0,0) scale(1.2)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 34px)) scale(.4)}}
+.festa-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;width:100%;max-width:320px;background:var(--surface);color:var(--ink);border:2px solid var(--rar);border-radius:22px;padding:18px 18px 16px;box-shadow:0 0 44px -6px var(--rar);animation:festaPula .6s cubic-bezier(.2,1.6,.4,1) .15s both;cursor:default}
+@keyframes festaPula{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.festa-tit{font-size:25px;font-weight:800}
+.festa-fig{padding:6px 0}.festa-fig svg{width:110px;height:153px;overflow:visible;animation:festaGira 1.1s ease-out .3s both}
+@keyframes festaGira{from{transform:scale(.3) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.festa-nome{font-size:20px}
+.festa-rar{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rar)}
+@media (prefers-reduced-motion:reduce){.flutua,.nota,.gira,.eq,.balao,.vel,.capa,.aura,.festa-fig svg,.festa-card{animation:none!important}.foguete,.estouro i{display:none}}
 </style>
 </head>
 <body>
@@ -912,8 +954,9 @@ function curvePts(a,c,b,n){const o=[];for(let i=0;i<n;i++){const t=(i+.5)/n,u=1-
 const LEDS=['#FF4D6D','#FFD43B','#4DABF7','#69DB7C','#DA77F2'];
 /* ===================== AVATARES ESPECIAIS (skins) =====================
    Um para cada conquista (mesma ordem de CONQ). A pessoa só usa o que desbloqueou; o rosto e o cabelo continuam os dela.
-   A escolha fica em avatars/{uid}.esp (1..10; 0 ou vazio = sem skin). */
-const ESPS=['Estreante','Fiel do boteco','Veterano','Lenda dourada','Bêbado lendário','Em chamas','Imparável','Mês perfeito','Primeiro a chegar','Líder'];
+   A escolha fica em avatars/{uid}.esp (1..20; 0 ou vazio = sem skin). Os novos entram sempre no fim. */
+const ESPS=['Estreante','Fiel do boteco','Veterano','Lenda dourada','Bêbado lendário','Em chamas','Imparável','Mês perfeito','Primeiro a chegar','Líder',
+  'Surfista','Diamante','Robô','Milionário','Madrugador','Mágico','Vampiro','DJ','Cavaleiro','Aniversariante'];
 let espCache={at:0,m:{}};
 function espLiberados(m){
   if(Date.now()-espCache.at>4000)espCache={at:Date.now(),m:{}};
@@ -996,7 +1039,63 @@ function figDraw(m){
     else if(esp===10){sl=16;slc='#2A2F45';legs=leg('#1E2230',72);feet=shoes('#11151F');
       espBack='<path d="M16 37Q8 55 11 70Q28 74.5 45 70Q48 55 40 37Z" fill="#C92A2A"/><path d="M16 37Q8 55 11 70" stroke="#8E1B1B" stroke-width="1" fill="none"/>';
       torso=T('#2A2F45')+'<path d="M17.4 38.6L38.6 56.2L36.4 59L17 43.4Z" fill="#F2C230"/><path d="M24.5 35Q28 38.8 31.5 35" stroke="#454B5C" stroke-width="1.2" fill="none"/><circle cx="33.4" cy="40.4" r="1.8" fill="#F2C230" stroke="#B8860B" stroke-width=".4"/>';av.chapeu=0;
-      espTop='<g transform="translate(0 -2.2)">'+COROA(0,'#F2C230')+'</g>';}
+      espTop='<g transform="translate(0 -2.2)">'+COROA(0,'#F2C230')+'</g>'+
+        '<path d="M14.1 54.3L8.6 41" stroke="#B8860B" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.3" cy="40.2" r="2.3" fill="#F2C230" stroke="#B8860B" stroke-width=".5"/><circle class="tw" cx="8.3" cy="40.2" r=".9" fill="#E03131"/>';
+      espBack='<g class="capa">'+espBack+'</g>';}
+    /* ===== novos (22/12) ===== */
+    else if(esp===11){sl=0;legs=skinLegs+leg('#FF922B',63);feet=flip;
+      espBack='<g transform="rotate(-16 45 44)"><ellipse cx="45" cy="44" rx="5.4" ry="22" fill="#FFD43B" stroke="#F59F00" stroke-width=".6"/><path d="M45 23V65" stroke="#E03131" stroke-width="1.8"/><path d="M41.6 52q3.4 2 6.8 0" stroke="#4DABF7" stroke-width="1.2" fill="none"/></g>';
+      torso=T('#00B4D8')+'<path d="M22.6 35Q28 42 33.4 35Z" fill="'+skin+'"/><path d="M17.4 50q2.6-2.6 5.4 0t5.4 0t5.4 0t5.4 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".85"/><path d="M17.4 54.6q2.6-2.6 5.4 0t5.4 0t5.4 0t5.4 0" stroke="#90E0EF" stroke-width="1" fill="none"/>';
+      espTop=curvePts([22.4,36],[28,46.5],[33.6,36],8).map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.9" fill="'+['#FF6FB5','#FFD43B','#FF922B','#fff'][i%4]+'"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r=".6" fill="#E8590C"/>').join('')+tw(9,58,.9,0)+tw(47,22,.9,1);}
+    else if(esp===12){sl=16;slc='#A5D8FF';legs=leg('#74C0FC',72);feet=shoes('#E7F5FF','#74C0FC');
+      espBack='<circle cx="28" cy="40" r="25" fill="#74C0FC" opacity=".13"/>';
+      torso=T('#A5D8FF')+'<path d="M17 41L28 35.4L39 41L28 59Z" fill="#D0EBFF" opacity=".75"/><path d="M17 41H39M22.5 38L28 59L33.5 38M28 35.4V41" stroke="#fff" stroke-width=".6" fill="none" opacity=".9"/>'+spark([[20,45],[36,44],[25,53],[33,55],[28,39,.7]]);av.chapeu=0;
+      espTop='<g class="flutua"><path d="M22 -13h12l4 4.6-10 11.4-10-11.4z" fill="#74C0FC" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18 -8.4h20M22 -13l3 4.6 3-4.6 3 4.6 3-4.6M25 -8.4l3 11.4 3-11.4" stroke="#fff" stroke-width=".5" fill="none" opacity=".9"/></g>'+tw(10,26,1,0)+tw(46,30,1.1,1)+tw(45,56,.8,2)+tw(11,60,.8,3);}
+    else if(esp===13){sl=16;slc='#ADB5BD';legs=leg('#868E96',72)+'<circle cx="23.6" cy="62" r="1.3" fill="#495057"/><circle cx="32.4" cy="62" r="1.3" fill="#495057"/>';feet=shoes('#495057','#ADB5BD');
+      torso=T('#CED4DA')+'<rect x="21" y="40" width="14" height="10" rx="1.6" fill="#343A40"/><circle class="led" cx="24.4" cy="45" r="1.3" fill="#3DDC97"/><circle class="led led2" cx="28" cy="45" r="1.3" fill="#FF4D6D"/><circle class="led" cx="31.6" cy="45" r="1.3" fill="#4DABF7"/><path d="M17 54.2h22" stroke="#868E96" stroke-width="2"/>'+[[19,37.4],[37,37.4],[19,57],[37,57]].map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r=".7" fill="#868E96"/>').join('');av.chapeu=0;
+      espTop='<g transform="translate(0 -2.2)"><path d="M28 8.4V-1" stroke="#868E96" stroke-width="1.4"/><circle class="led" cx="28" cy="-2.4" r="2.1" fill="#FF4D6D"/><circle cx="13.4" cy="22" r="3.5" fill="#ADB5BD" stroke="#868E96" stroke-width=".6"/><circle cx="42.6" cy="22" r="3.5" fill="#ADB5BD" stroke="#868E96" stroke-width=".6"/><circle cx="13.4" cy="22" r="1.2" fill="#495057"/><circle cx="42.6" cy="22" r="1.2" fill="#495057"/></g>';}
+    else if(esp===14){sl=16;slc='#2B8A3E';legs=leg('#1E6B30',72);feet=shoes('#11151F');
+      torso=T('#2B8A3E')+'<path d="M23.4 35L28 48L32.6 35Z" fill="#fff"/><path d="M27 36.2H29L29.9 44L28 46.8L26.1 44Z" fill="#F2C230"/><path d="M23.4 35L28 48L32.6 35" stroke="#1E6B30" stroke-width="1" fill="none"/><text x="34" y="55.4" font-size="6" font-weight="700" font-family="Arial,sans-serif" fill="#F2C230" text-anchor="middle">$</text><path d="M21 41.4Q24 46 22 52" stroke="#F2C230" stroke-width=".9" fill="none"/>';
+      espTop=[[8,0],[20,.7],[36,1.4],[47,2.1],[14,1.05]].map(q=>'<rect class="nota" style="animation-delay:-'+q[1]+'s" x="'+q[0]+'" y="-4" width="6.4" height="3.4" rx=".5" fill="#69DB7C" stroke="#2B8A3E" stroke-width=".4"/>').join('');}
+    else if(esp===15){sl=16;slc='#74C0FC';legs=leg('#74C0FC',72)+'<path d="M22 56V71M25.2 56V71M30.8 56V71M34 56V71" stroke="#fff" stroke-width="1" opacity=".7"/>';
+      feet='<ellipse cx="23" cy="72.2" rx="5.4" ry="2.9" fill="#FFC9DE"/><ellipse cx="33" cy="72.2" rx="5.4" ry="2.9" fill="#FFC9DE"/><circle cx="20.6" cy="70.2" r="1.2" fill="#FFC9DE"/><circle cx="30.6" cy="70.2" r="1.2" fill="#FFC9DE"/>';
+      espBack='<circle cx="28" cy="44" r="21" fill="#FFE066" opacity=".3"/><circle class="gira" cx="28" cy="44" r="26" fill="none" stroke="#FFD43B" stroke-width="2.2" stroke-dasharray="2.5 5" opacity=".8"/>';
+      torso=T('#74C0FC')+'<path d="M20.5 35.6V58.8M24.2 35V59M31.8 35V59M35.5 35.6V58.8" stroke="#fff" stroke-width="1.2" opacity=".7"/><path d="M28 36V59" stroke="#4DABF7" stroke-width=".8"/><circle cx="28" cy="43" r=".9" fill="#fff"/><circle cx="28" cy="49" r=".9" fill="#fff"/><circle cx="28" cy="55" r=".9" fill="#fff"/>';av.chapeu=0;
+      espTop='<g transform="translate(0 -2.2)"><path d="M14.5 13Q15 1.5 29 2Q40 2.6 46.5 13.6L43 13.6Q37 8 28 8.4Q20 8.6 14.5 13Z" fill="#4DABF7"/><path d="M14 13Q28 7.8 42 13" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="46.6" cy="15.4" r="2.6" fill="#fff"/></g>'+
+        '<rect x="10.2" y="50.6" width="6.2" height="6.4" rx="1" fill="#fff" stroke="#C9CEDD" stroke-width=".5"/><path d="M16.4 52.2q2 .4 0 3" stroke="#fff" stroke-width="1" fill="none"/><path class="sm" d="M12.4 49q-1 -1.6 0-3" stroke="#fff" stroke-width=".7" fill="none" opacity=".8"/><path class="sm" style="animation-delay:1.2s" d="M14.4 49q1-1.6 0-3" stroke="#fff" stroke-width=".7" fill="none" opacity=".8"/>';}
+    else if(esp===16){sl=16;slc='#212529';legs=leg('#212529',72);feet=shoes('#11151F');
+      espBack='<path d="M15.5 37Q8 56 10 71Q28 75 46 71Q48 56 40.5 37Z" fill="#212529"/><path d="M17 39Q11 56 12.6 69.4Q28 72.6 43.4 69.4Q45 56 39 39Z" fill="#7048E8"/>'+[[14,52],[40,48],[20,64],[37,63]].map((q,i)=>'<path class="tw" style="animation-delay:'+(i*.3)+'s" d="'+starPath(q[0],q[1],1.6,.7)+'" fill="#FFD43B"/>').join('');
+      torso=T('#212529')+'<path d="M23.4 35L28 47L32.6 35Z" fill="#fff"/><path d="M25 37.4L28 38.8L31 37.4V40.2L28 38.8L25 40.2Z" fill="#E03131"/><circle cx="28" cy="51" r=".8" fill="#868E96"/><circle cx="28" cy="55" r=".8" fill="#868E96"/>';av.chapeu=0;
+      espTop='<g transform="translate(0 -2.2)"><ellipse cx="26" cy="-8.4" rx="1.4" ry="3.6" fill="#fff" stroke="#DEE2E6" stroke-width=".4"/><ellipse cx="30" cy="-8.8" rx="1.4" ry="3.6" fill="#fff" stroke="#DEE2E6" stroke-width=".4"/><rect x="19.5" y="-6" width="17" height="14" rx="1.5" fill="#212529"/><rect x="19.5" y="3.6" width="17" height="2.8" fill="#7048E8"/><ellipse cx="28" cy="8.4" rx="13" ry="2.4" fill="#212529"/></g>'+
+        '<path d="M14.1 54.3L6.4 45.4" stroke="#212529" stroke-width="1.7" stroke-linecap="round"/><path d="M6.4 45.4l-1.3-1.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path class="tw" d="'+starPath(4.4,42.4,2.4,1)+'" fill="#FFD43B"/>'+tw(8,38,.8,1)+tw(2.6,47,.7,2);}
+    else if(esp===17){sl=16;slc='#1A1A1A';legs=leg('#1A1A1A',72);feet=shoes('#000','#495057');
+      espBack='<path d="M15 37Q6 56 9 72Q28 76 47 72Q50 56 41 37Z" fill="#1A1A1A"/><path d="M17 39Q11 56 13 70Q28 73 43 70Q45 56 39 39Z" fill="#A61E4D"/>';
+      torso=T('#1A1A1A')+'<path d="M22.6 35L28 50L33.4 35Z" fill="#fff"/><path d="M24.4 35.4L28 50L31.6 35.4L33 44Q28 52 23 44Z" fill="#A61E4D"/><circle cx="28" cy="40" r="1.6" fill="#F2C230" stroke="#B8860B" stroke-width=".4"/>';
+      over='<path d="M17.6 37.6L12.4 26.4L22 34Z" fill="#1A1A1A" stroke="#A61E4D" stroke-width=".7" stroke-linejoin="round"/><path d="M38.4 37.6L43.6 26.4L34 34Z" fill="#1A1A1A" stroke="#A61E4D" stroke-width=".7" stroke-linejoin="round"/>';
+      const morcego='<path d="M0 0q-2-2.4-4.6-1.4q1.4.6 1.2 2q-1.6-.4-2.4.6q2 0 2.6 1.4q1.6-1.6 3.2-1.4q1.6-.2 3.2 1.4q.6-1.4 2.6-1.4q-.8-1-2.4-.6q-.2-1.4 1.2-2q-2.6-1-4.6 1.4z" fill="#495057"/>';
+      espTop='<path d="M47.6 -1.6a5.6 5.6 0 1 0 4.8 8.6a4.6 4.6 0 1 1-4.8-8.6z" fill="#FFF3BF"/>'+[0,1].map(i=>'<g>'+morcego+'<animateMotion dur="4.6s" begin="-'+(i*2.3)+'s" repeatCount="indefinite" path="M6 16q10-14 22-6t22 2"/></g>').join('')+
+        '<g transform="translate(0 -2.2)"><path d="M25.4 31.3l.75 1.9.75-1.9zM29.1 31.3l.75 1.9.75-1.9z" fill="#fff"/></g>';}
+    else if(esp===18){sl=7;slc='#212529';legs=leg('#343A40',72);feet=shoes('#fff','#FF4D6D');
+      torso=T('#212529')+[20.6,23.6,26.6,29.6,32.6,35.6].map((x,i)=>'<rect class="eq" style="animation-delay:-'+(i*.23).toFixed(2)+'s" x="'+(x-1)+'" y="43" width="2" height="11" rx=".6" fill="'+['#FF4D6D','#FFD43B','#69DB7C','#4DABF7','#DA77F2','#FF922B'][i]+'"/>').join('')+'<path d="M24.5 35Q28 38.8 31.5 35" stroke="#495057" stroke-width="1.2" fill="none"/>';
+      espTop='<g transform="translate(0 -2.2)"><path d="M12.4 22Q12.4 5.2 28 5.2Q43.6 5.2 43.6 22" stroke="#343A40" stroke-width="2.6" fill="none"/><rect x="9.4" y="17.4" width="6.6" height="10.4" rx="3" fill="#FF4D6D" stroke="#C92A2A" stroke-width=".5"/><rect x="40" y="17.4" width="6.6" height="10.4" rx="3" fill="#FF4D6D" stroke="#C92A2A" stroke-width=".5"/></g>'+
+        [[45,34,'#DA77F2',0],[8,30,'#4DABF7',1],[47,48,'#FFD43B',2]].map(q=>'<text class="sm" style="animation-delay:'+q[3]+'s" x="'+q[0]+'" y="'+q[1]+'" font-size="7" font-family="Arial,sans-serif" fill="'+q[2]+'">♪</text>').join('');}
+    else if(esp===19){sl=16;slc='#ADB5BD';legs=leg('#868E96',72)+'<path d="M20 62h7.2M28.8 62h7.2" stroke="#495057" stroke-width="1"/>';feet=shoes('#495057','#ADB5BD');
+      torso=T('#ADB5BD')+'<path d="M17 41Q28 46 39 41M17 49Q28 53.4 39 49" stroke="#868E96" stroke-width=".8" fill="none"/><path d="M17 40.5Q17 35 22.5 35H26V59H19Q17 59 17 57Z" fill="#fff" opacity=".18"/><path d="M28 39.6l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#F2C230"/>';av.chapeu=0;
+      espTop='<g transform="translate(0 -2.2)"><path d="M13.6 18Q13.6 5 28 5Q42.4 5 42.4 18L40 16.4Q38 9.4 28 9.4Q18 9.4 16 16.4Z" fill="#ADB5BD" stroke="#868E96" stroke-width=".5"/><path d="M27.4 5.4Q28 -4 37.6 -6.4Q33.6 -1.6 35.4 3.8Q31.8 1.4 30 5.6Z" fill="#E03131"/></g>'+
+        '<path d="M5.4 41h11.2v7.4q0 6.4-5.6 9.2q-5.6-2.8-5.6-9.2z" fill="#1C7ED6" stroke="#F2C230" stroke-width="1"/><path d="M11 43v12.4M7.2 47.8h7.6" stroke="#F2C230" stroke-width="1.3"/>';}
+    else if(esp===20){sl=7;slc='#FF6FB5';legs=leg('#7048E8',72);feet=shoes('#FFD43B','#F59F00');
+      espBack=[[6,14,'#FF4D6D',0],[12,7,'#4DABF7',.8],[2,24,'#69DB7C',1.6]].map(q=>'<g class="balao" style="animation-delay:-'+q[3]+'s"><path d="M14.1 54Q'+(q[0]+3)+' '+(q[1]+20)+' '+q[0]+' '+(q[1]+5.6)+'" stroke="#fff" stroke-width=".5" fill="none" opacity=".85"/><ellipse cx="'+q[0]+'" cy="'+q[1]+'" rx="4.4" ry="5.4" fill="'+q[2]+'"/><ellipse cx="'+(q[0]-1.4)+'" cy="'+(q[1]-1.8)+'" rx="1" ry="1.6" fill="#fff" opacity=".5"/></g>').join('');
+      torso=T('#FF6FB5')+'<path d="M26.6 35h2.8v24h-2.8zM17 45.6h22v2.8H17z" fill="#FFD43B"/>';av.chapeu=0;
+      over='<path d="M28 36.4q-4.4-4.6-6.2-1.6q-.6 2.6 6.2 1.6q6.8 1 6.2-1.6q-1.8-3-6.2 1.6z" fill="#FFD43B" stroke="#F59F00" stroke-width=".4"/>';
+      espTop='<g transform="translate(0 -2.2)"><rect x="21" y="1" width="14" height="6.4" rx="1" fill="#FFF0F6" stroke="#F783AC" stroke-width=".5"/><path d="M21 3q1.75 2 3.5 0t3.5 0t3.5 0t3.5 0" stroke="#F783AC" stroke-width="1" fill="none"/><rect x="27.3" y="-3.6" width="1.4" height="4.6" fill="#4DABF7"/><path class="chama" d="M28 -7.6q1.7 2.1 0 3.7q-1.7-1.6 0-3.7z" fill="#FF922B"/></g>'+[[10,40,'#FFD43B'],[44,36,'#4DABF7'],[46,56,'#FF4D6D'],[9,60,'#69DB7C']].map((q,i)=>'<rect class="nota" style="animation-delay:-'+(i*.6)+'s" x="'+q[0]+'" y="'+(q[1]-40)+'" width="1.8" height="1.2" rx=".3" fill="'+q[2]+'"/>').join('');}
+    /* melhorias dos antigos (22/12): enfeites que se mexem */
+    if(esp===1)espTop+=[[12,'#FFD23F'],[22,'#FF5E7E'],[33,'#3DDC97'],[44,'#5AA9FF']].map((q,i)=>'<rect class="nota" style="animation-delay:-'+(i*.7)+'s" x="'+q[0]+'" y="-2" width="2" height="1.3" rx=".3" fill="'+q[1]+'"/>').join('');
+    if(esp===2)espTop+=[[26.6,0],[28.6,.9],[30.2,1.8]].map(q=>'<circle class="sm" style="animation-delay:'+q[1]+'s" cx="'+q[0]+'" cy="45" r=".8" fill="#fff"/>').join('');
+    if(esp===3)espTop+='<path d="M17.4 36.2h5v2.2h-5zM33.6 36.2h5v2.2h-5z" fill="#F2C230"/><path d="M18 37.3h4M34.2 37.3h4" stroke="#B8860B" stroke-width=".4" stroke-dasharray=".6 .6"/>'+tw(21.5,41.6,.6,0)+tw(25,41.6,.6,1)+tw(28.5,41.6,.6,2);
+    if(esp===4)espTop+='<g class="flutua"><path d="M44 -2h7v2.6q0 3.6-3.5 4.6q-3.5-1-3.5-4.6z" fill="#F2C230" stroke="#B8860B" stroke-width=".4"/><path d="M46.4 5.2h2.2v2h1.6v1.2h-5.4v-1.2h1.6z" fill="#B8860B"/></g>';
+    if(esp===6)espTop+=[[19,0],[36,.6],[24,1.2],[32,1.8],[16,2.4]].map(q=>'<circle class="sm" style="animation-delay:'+q[1]+'s" cx="'+q[0]+'" cy="62" r=".9" fill="'+(q[1]*10%2?'#FFD43B':'#FF6B1A')+'"/>').join('');
+    if(esp===8)espTop+=[0,1].map(i=>'<g><path d="'+starPath(0,0,2,.85)+'" fill="#FFE066"/><animateMotion dur="5s" begin="-'+(i*2.5)+'s" repeatCount="indefinite" path="M28 2a23 8 0 1 1-.01 0"/></g>').join('');
+    if(esp===9)espBack+='<path class="vel" d="M2 44h8M0 50h10M3 56h7" stroke="#FFD43B" stroke-width="1.2" stroke-linecap="round"/>';
   }
   const sleeve=x=>sl?'<rect x="'+x+'" y="36.2" width="6.6" height="'+sl+'" rx="3.3" fill="'+slc+'"/>':'';
   /* mão com polegar e dedos; d = para que lado fica o polegar */
@@ -1061,7 +1160,7 @@ function figDraw(m){
   const head='<g transform="translate(0 -2.2)">'+back+
     '<circle cx="14.2" cy="23.2" r="3" fill="'+skin+'"/><circle cx="41.8" cy="23.2" r="3" fill="'+skin+'"/><path d="M13.2 22.2q1.6 1 .4 2.6M42.8 22.2q-1.6 1-.4 2.6" stroke="'+sk2+'" stroke-width=".8" fill="none" stroke-linecap="round"/>'+
     '<circle cx="28" cy="22" r="14" fill="'+skin+'"/><path d="M28 8A14 14 0 0 1 28 36A21 21 0 0 0 28 8Z" fill="#000" opacity=".07"/><ellipse cx="21.5" cy="15.2" rx="5" ry="3" fill="#fff" opacity=".1"/>'+sombraFranja+hairSvg+brilhoCabelo+face+faceExtras(av,skin,hair,h2)+headExtras(av)+'</g>';
-  return '<svg viewBox="0 0 56 78" width="56" height="78" aria-hidden="true"'+(esp?' class="esp esp'+esp+'" style="overflow:visible"':'')+'><ellipse cx="28" cy="75" rx="'+(15*espK)+'" ry="3.2" fill="#000" opacity=".18"/>'+(espK!==1?'<g transform="translate(28 75) scale('+espK+') translate(-28 -75)">':'')+espBack+
+  return '<svg viewBox="0 0 56 78" width="56" height="78" aria-hidden="true"'+(esp?' class="esp esp'+esp+'" style="overflow:visible"':'')+'><ellipse cx="28" cy="75" rx="'+(15*espK)+'" ry="3.2" fill="#000" opacity=".18"/>'+(esp?'<ellipse class="aura" cx="28" cy="75" rx="'+(17*espK)+'" ry="4.2" fill="none" stroke="'+RAR_COR[CONQ_RAR[esp-1]]+'" stroke-width="1.3"/>':'')+(espK!==1?'<g transform="translate(28 75) scale('+espK+') translate(-28 -75)">':'')+espBack+
     legs+volPernas+feet+armL+armR+'<rect x="24.8" y="30" width="6.4" height="7.5" fill="'+skin+'"/><ellipse cx="28" cy="32.6" rx="4.4" ry="2.5" fill="#000" opacity=".17"/>'+behind+torso+vol+over+jew+head+handItem(av,skin)+espTop+(espK!==1?'</g>':'')+'</svg>';
 }
 function heart(cx,cy,k){return 'M'+cx+' '+(cy+k*.95)+'C'+(cx-k*1.5)+' '+(cy-k*.1)+' '+(cx-k*.75)+' '+(cy-k*1.25)+' '+cx+' '+(cy-k*.4)+'C'+(cx+k*.75)+' '+(cy-k*1.25)+' '+(cx+k*1.5)+' '+(cy-k*.1)+' '+cx+' '+(cy+k*.95)+'Z';}
@@ -1531,13 +1630,67 @@ function roomHTML(e,imersa){
     (imersa?'':'<div class="doorstep"><div class="cap">Fora da sala ('+outside.length+')</div>'+outside.map((m,i)=>mk(m,susp(m)?'out susp':'out',i)).join('')+'</div>')+'</div>';
 }
 function espHTML(me){
-  const lib=espLiberados(me),atual=((state.avatars[state.uid]||{}).esp|0),n=lib.filter(Boolean).length,usando=espDe(me);
-  let h='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">'+(usando?'Usando: <b style="color:var(--ink)">'+ESPS[usando-1]+'</b>':'Avatares especiais: '+n+' de '+ESPS.length+' liberados')+'</span><button class="chip'+(state.espAb?' ok':'')+'" data-act="espAbre" aria-expanded="'+!!state.espAb+'" style="border:1px solid var(--accent);background:transparent;color:var(--accent);flex:none">⭐ Especiais</button></div>';
+  const lib=espLiberados(me),n=lib.filter(Boolean).length,usando=espDe(me);
+  const pm=proxMeta(me),prox=pm?'<div class="proxmeta"><div class="row between" style="flex-wrap:nowrap"><span class="small"><b>Próxima meta:</b> '+CONQ[pm.i][0]+' '+CONQ[pm.i][1]+'</span><span class="small muted" style="flex:none">'+Math.min(pm.p[0],pm.p[1])+' de '+pm.p[1]+'</span></div><div class="barra"><span style="width:'+Math.round(Math.min(1,pm.r)*100)+'%"></span></div><span class="small muted">'+esc(CONQ[pm.i][2])+'. Libera o avatar '+ESPS[pm.i]+'.</span></div>':'<div class="proxmeta"><span class="small"><b>Todas as metas batidas!</b> Você liberou todos os avatares especiais.</span></div>';
+  let h='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">'+(usando?'Usando: <b style="color:var(--ink)">'+ESPS[usando-1]+'</b>':'Avatares especiais: '+n+' de '+ESPS.length+' liberados')+'</span><button class="chip'+(state.espAb?' ok':'')+'" data-act="espAbre" aria-expanded="'+!!state.espAb+'" style="border:1px solid var(--accent);background:transparent;color:var(--accent);flex:none">⭐ Especiais</button></div>'+prox;
   if(!state.espAb)return h;
+  let x=null;try{x=statsDe(me);}catch(e){}
   h+='<div class="espgrid"><button class="esptile" data-act="avEsp" data-v="0" aria-pressed="'+!usando+'"><span class="espfig">'+fig({...me,espVer:0,espNao:1})+'</span><b>Normal</b><span class="small muted">Seu boneco de sempre</span></button>'+
-    ESPS.map((nm,i)=>'<button class="esptile'+(lib[i]?'':' trava')+'" data-act="avEsp" data-v="'+(i+1)+'" aria-pressed="'+(usando===i+1)+'"><span class="espfig">'+fig({...me,espVer:i+1})+(lib[i]?'':'<span class="espcad" aria-hidden="true">🔒</span>')+'</span><b>'+nm+'</b><span class="small muted">'+CONQ[i][0]+' '+(lib[i]?'Liberado':esc(CONQ[i][2]))+'</span></button>').join('')+'</div><div class="small muted">Cada conquista libera um avatar especial. Ele troca a roupa e os enfeites; o rosto e o cabelo continuam os seus.</div>';
+    CONQ_ORD.map(i=>{const nm=ESPS[i],r=CONQ_RAR[i],p=x?CONQ[i][3](x):[0,1];
+      return '<button class="esptile'+(lib[i]?'':' trava')+'" style="--rar:'+RAR_COR[r]+'" data-act="avEsp" data-v="'+(i+1)+'" aria-pressed="'+(usando===i+1)+'"><span class="rarid">'+RAR_N[r]+'</span><span class="espfig">'+fig({...me,espVer:i+1})+(lib[i]?'':'<span class="espcad" aria-hidden="true">🔒</span>')+'</span><b>'+nm+'</b><span class="small muted">'+CONQ[i][0]+' '+(lib[i]?'Liberado':esc(CONQ[i][2])+' <b>('+Math.min(p[0],p[1])+' de '+p[1]+')</b>')+'</span></button>';}).join('')+'</div><div class="small muted">Cada meta batida libera um avatar especial. Ele troca a roupa e os enfeites; o rosto e o cabelo continuam os seus. Quando você bate uma meta, o app solta os fogos e mostra o avatar novo.</div>';
   return h;
 }
+async function espUsar(v){
+  const eu=myMember();if(!eu||!state.uid||!(v>=0&&v<=ESPS.length))return;
+  if(v&&!espLiberados(eu)[v-1])return toast('Bloqueado. Para liberar: '+CONQ[v-1][2]+'.');
+  const cur=state.avatars[state.uid]||{};state.avatars[state.uid]={...cur,esp:v};render();await w(()=>db.doc('avatars/'+state.uid).set({...cur,esp:v}),v?'Avatar especial: '+ESPS[v-1]+'.':'Voltou para o avatar normal.');
+}
+/* ===================== FESTA DA CONQUISTA (22/12) =====================
+   Quando a pessoa bate uma meta nova, o app solta fogos, mostra "Você ganhou!" com o avatar especial novo e some sozinho
+   depois de uns segundos (ou com um toque). "Usar agora" já veste o avatar. O que já foi mostrado fica guardado no aparelho
+   (localStorage 'conqV_<membro>'). Na primeira vez, as 10 metas antigas contam como já vistas: só as novas fazem festa. */
+let festaFila=[],festaAberta=false,festaDesde=0;
+function festaConfere(){
+  try{
+    if(!state.loaded||festaAberta||document.hidden)return;
+    const me=myMember();if(!me||readOnly())return;
+    if(!festaDesde){festaDesde=Date.now();return;}
+    if(Date.now()-festaDesde<7000)return;
+    if(state.room)return;
+    const lib=espLiberados(me);if(!lib||lib.length!==CONQ.length)return;
+    const k='conqV_'+me.id,tem=lib.map((v,i)=>v?i:-1).filter(i=>i>=0);
+    let vis=null;try{vis=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}
+    const nova=!Array.isArray(vis);if(nova)vis=tem.filter(i=>i<10);
+    const novas=tem.filter(i=>!vis.includes(i));
+    if(nova||novas.length)localStorage.setItem(k,JSON.stringify(vis.concat(novas)));
+    if(!novas.length)return;
+    festaFila=festaFila.concat(novas);festaMostra();
+  }catch(e){}
+}
+function festaMostra(){
+  if(festaAberta||!festaFila.length)return;
+  const me=myMember();if(!me)return;
+  const lista=festaFila.splice(0),top=lista.slice().sort((a,b)=>CONQ_RAR[b]-CONQ_RAR[a]||CONQ_ORD.indexOf(b)-CONQ_ORD.indexOf(a))[0];
+  const r=CONQ_RAR[top],cores=['#FFD43B','#FF4D6D','#4DABF7','#69DB7C','#DA77F2','#FF922B','#FFFFFF'];
+  let fogos='';
+  for(let b=0;b<9;b++){
+    const x=8+Math.random()*84,y=10+Math.random()*36,d=b*.42+Math.random()*.2,c=cores[b%cores.length];let ps='';
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2,R=55+Math.random()*35;ps+='<i style="--dx:'+(Math.cos(a)*R).toFixed(0)+'px;--dy:'+(Math.sin(a)*R).toFixed(0)+'px;background:'+c+';box-shadow:0 0 6px '+c+';animation-delay:'+(d+.55).toFixed(2)+'s"></i>';}
+    fogos+='<span class="foguete" style="left:'+x.toFixed(1)+'%;--alt:'+(100-y).toFixed(0)+'vh;animation-delay:'+d.toFixed(2)+'s;background:'+c+'"></span><span class="estouro" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%">'+ps+'</span>';
+  }
+  const outros=lista.filter(i=>i!==top),el=document.createElement('div');
+  el.className='festa';el.setAttribute('role','dialog');el.setAttribute('aria-label','Você ganhou o avatar especial '+ESPS[top]);
+  el.innerHTML='<div class="fogos" aria-hidden="true">'+fogos+'</div><div class="festa-card" style="--rar:'+RAR_COR[r]+'"><div class="festa-tit">🎉 Você ganhou!</div><div class="festa-fig">'+fig({...me,espVer:top+1})+'</div><b class="festa-nome">'+esc(ESPS[top])+'</b><span class="festa-rar">'+RAR_N[r]+'</span><span class="small">'+CONQ[top][0]+' '+esc(CONQ[top][1])+': '+esc(CONQ[top][2])+'</span>'+
+    (outros.length?'<span class="small muted">E também: '+outros.map(i=>CONQ[i][0]+' '+esc(ESPS[i])).join(', ')+'</span>':'')+
+    '<div class="row" style="justify-content:center"><button class="btn primary" data-f="usar">Usar agora</button><button class="btn" data-f="fechar">Depois</button></div></div>';
+  festaAberta=true;document.body.appendChild(el);
+  try{if(navigator.vibrate)navigator.vibrate([60,40,60,40,140]);}catch(e){}
+  let fechou=false;
+  const fecha=()=>{if(fechou)return;fechou=true;clearTimeout(auto);el.classList.add('sai');setTimeout(()=>{el.remove();festaAberta=false;festaMostra();},450);};
+  const auto=setTimeout(fecha,9000);
+  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b&&ev.target.closest('.festa-card'))return;if(b&&b.dataset.f==='usar')espUsar(top+1);fecha();});
+}
+setInterval(festaConfere,2500);
 function avatarHTML(){
   const me=myMember();if(!me||!state.uid||readOnly())return '';
   const av=avOf(me);
@@ -5317,10 +5470,32 @@ function statsDe(m){
     if(ats.length>1&&typeof meu==='number'){const mn=Math.min(...ats);if(meu===mn&&ats.filter(x=>x===mn).length===1)primeiro++;}
   }
   const porMes={};for(const h of a.hist){const k=String(h.e.date).slice(0,7);(porMes[k]=porMes[k]||[]).push(h.s);}
-  return {n:pres.length,seq:cur,best,primeiro,
+  /* metas novas (22/12): coruja (evento que começa às 21h ou mais tarde, ou de madrugada), palavra de honra (disse Vou e foi),
+     aniversariante (foi a um evento até 3 dias antes ou depois do aniversário cadastrado) */
+  const u=avUid(m),avd=(u&&state.avatars[u])||{},rs=avd.rsvp||{},nv=/^(\d\d)-(\d\d)$/.exec(avd.niver||'');
+  let coruja=0,honra=0,niver=0;
+  for(const e of pres){
+    const hh=parseInt(String(e.time||'').slice(0,2),10);if(hh>=21||hh<5)coruja++;
+    if(rs[e.id]==='sim')honra++;
+    if(nv&&/^\d{4}-\d\d-\d\d$/.test(String(e.date))){const d=new Date(e.date+'T12:00:00'),y=d.getFullYear();
+      if([y-1,y,y+1].some(yy=>Math.abs(d-new Date(yy,+nv[1]-1,+nv[2],12))<=3.1*864e5))niver++;}
+  }
+  const perfeitos=Object.values(porMes).filter(v=>v.length>=2&&v.every(x=>x==='presente')).length;
+  return {n:pres.length,seq:cur,best,primeiro,coruja,honra,niver,perfeitos,destaque:destaqueMeses()[m.id]||0,
     lider:evs.filter(e=>e.leaderId===m.id).length,
     abon:Object.values(state.justifs).some(j=>j.memberId===m.id&&j.decision==='abonada'),
-    perfeito:Object.values(porMes).some(v=>v.length>=2&&v.every(x=>x==='presente'))};
+    perfeito:perfeitos>0};
+}
+/* quantas vezes cada membro foi o mais presente de um mês que já fechou (empate vale para todos; mês com 2 eventos ou mais) */
+let destCache={at:0,v:null};
+function destaqueMeses(){
+  if(destCache.v&&Date.now()-destCache.at<4000)return destCache.v;
+  const mk=todayStr().slice(0,7),por={},v={};
+  for(const e of state.events){if(isOnline(e)||getStatus(e)!=='encerrado')continue;const k=String(e.date).slice(0,7);if(k>=mk)continue;(por[k]=por[k]||[]).push(e);}
+  for(const k in por){const evs=por[k];if(evs.length<2)continue;
+    const cs=state.members.map(m=>[m.id,evs.filter(e=>presVale(e,m)).length]),mx=Math.max(0,...cs.map(c=>c[1]));if(mx<1)continue;
+    for(const c of cs)if(c[1]===mx)v[c[0]]=(v[c[0]]||0)+1;}
+  destCache={at:Date.now(),v};return v;
 }
 /* cada conquista: ícone, nome, meta, e uma função que devolve [quanto a pessoa tem, quanto precisa] */
 const CONQ=[
@@ -5333,13 +5508,35 @@ const CONQ=[
   ['🚀','Imparável','5 presenças seguidas, sem faltar no meio',x=>[x.best,5]],
   ['⭐','Mês perfeito','Um mês com pelo menos 2 eventos e nenhuma falta',x=>[x.perfeito?1:0,1]],
   ['⏰','Primeiro a chegar','Ser o primeiro a validar presença em um evento',x=>[x.primeiro,1]],
-  ['👑','Líder','Liderar um evento',x=>[x.lider,1]]
+  ['👑','Líder','Liderar um evento',x=>[x.lider,1]],
+  /* metas novas (22/12): sempre no fim da lista, porque o número do avatar especial escolhido (avatars/{uid}.esp) segue esta ordem */
+  ['🍹','Frequente','5 presenças',x=>[x.n,5]],
+  ['💎','Diamante','30 presenças',x=>[x.n,30]],
+  ['🌪️','Inabalável','10 presenças seguidas, sem faltar no meio',x=>[x.best,10]],
+  ['💰','Trimestre de ouro','3 meses perfeitos (pelo menos 2 eventos no mês e nenhuma falta)',x=>[x.perfeitos,3]],
+  ['🐓','Madrugador','Ser o primeiro a validar presença em 5 eventos',x=>[x.primeiro,5]],
+  ['🎩','Dono da festa','Liderar 5 eventos',x=>[x.lider,5]],
+  ['🦉','Coruja','5 presenças em eventos que começam às 21h ou mais tarde',x=>[x.coruja,5]],
+  ['🎧','Destaque do mês','Ser o mais presente de um mês que já fechou',x=>[x.destaque,1]],
+  ['🤝','Palavra de honra','Tocar em "Vou" e ir de verdade em 5 eventos',x=>[x.honra,5]],
+  ['🎂','Aniversariante','Ir a um evento na semana do seu aniversário (cadastre o dia na aba Avatar)',x=>[x.niver,1]]
 ];
+/* raridade de cada conquista (mesma ordem de CONQ) e a ordem de mostrar: das mais fáceis para as mais difíceis */
+const CONQ_RAR=[0,1,2,3,3,1,2,2,1,1, 0,2,3,3,2,2,2,2,2,2];
+const RAR_N=['Comum','Raro','Épico','Lendário'],RAR_COR=['#69DB7C','#4DABF7','#B197FC','#FFD43B'];
+const CONQ_ORD=[0,10,1,5,8,9,2,11,6,7,14,15,16,17,18,19,3,12,13,4];
+/* a meta mais perto de ser batida (para mostrar "Próxima meta") */
+function proxMeta(m){
+  let x;try{x=statsDe(m);}catch(e){return null;}
+  let best=null;
+  for(const i of CONQ_ORD){const p=CONQ[i][3](x);if(p[0]>=p[1])continue;const r=p[0]/p[1];if(!best||r>best.r)best={i,p,r};}
+  return best;
+}
 function conquistasHTML(m){
   const x=statsDe(m),pr=CONQ.map(c=>c[3](x)),tem=pr.filter(p=>p[0]>=p[1]).length;
   const sel=state.conqSel&&state.conqSel.m===m.id?state.conqSel.i:-1,c=CONQ[sel],p=pr[sel];
-  return '<div class="row between"><b>Conquistas</b><span class="small muted">'+tem+' de '+CONQ.length+(x.seq>1?' · '+x.seq+' seguidas agora':'')+'</span></div><div class="conqs">'+CONQ.map((q,i)=>{const ok=pr[i][0]>=pr[i][1];return '<button class="conq'+(ok?'':' off')+(i===sel?' sel':'')+'" data-act="conq" data-m="'+esc(m.id)+'" data-i="'+i+'" aria-pressed="'+(i===sel)+'" aria-label="'+q[1]+(ok?', conquistada':', ainda não')+'"><i>'+q[0]+'</i><small>'+q[1]+'</small></button>';}).join('')+'</div>'+
-    (c?'<div class="meta"><div class="row between"><b>'+c[0]+' '+c[1]+'</b>'+(p[0]>=p[1]?'<span class="chip ok">Conquistada</span>':'<span class="chip">'+Math.min(p[0],p[1])+' de '+p[1]+'</span>')+'</div><div class="small">Meta: '+c[2]+'</div><div class="barra"><span style="width:'+Math.round(Math.min(1,p[0]/p[1])*100)+'%"></span></div></div>':'<div class="small muted" style="text-align:center">Toque em uma conquista para ver a meta</div>');
+  return '<div class="row between"><b>Conquistas</b><span class="small muted">'+tem+' de '+CONQ.length+(x.seq>1?' · '+x.seq+' seguidas agora':'')+'</span></div><div class="conqs">'+CONQ_ORD.map(i=>{const q=CONQ[i],ok=pr[i][0]>=pr[i][1];return '<button class="conq'+(ok?'':' off')+(i===sel?' sel':'')+'" style="--rar:'+RAR_COR[CONQ_RAR[i]]+'" data-act="conq" data-m="'+esc(m.id)+'" data-i="'+i+'" aria-pressed="'+(i===sel)+'" aria-label="'+q[1]+(ok?', conquistada':', ainda não')+'"><i>'+q[0]+'</i><small>'+q[1]+'</small></button>';}).join('')+'</div>'+
+    (c?'<div class="meta"><div class="row between"><b>'+c[0]+' '+c[1]+'</b>'+(p[0]>=p[1]?'<span class="chip ok">Conquistada</span>':'<span class="chip">'+Math.min(p[0],p[1])+' de '+p[1]+'</span>')+'</div><div class="small">Meta: '+c[2]+'</div><div class="small muted">'+RAR_N[CONQ_RAR[sel]]+' · libera o avatar especial <b>'+ESPS[sel]+'</b></div><div class="barra"><span style="width:'+Math.round(Math.min(1,p[0]/p[1])*100)+'%"></span></div></div>':'<div class="small muted" style="text-align:center">Toque em uma conquista para ver a meta</div>');
 }
 function destaquesHTML(){
   const mk=todayStr().slice(0,7),evs=state.events.filter(e=>!isOnline(e)&&getStatus(e)==='encerrado'&&String(e.date).slice(0,7)===mk);
@@ -5712,9 +5909,7 @@ app.addEventListener('click',async ev=>{
     return;
   }
   if(act==='espAbre'){state.espAb=!state.espAb;render();return;}
-  if(act==='avEsp'){const v=parseInt(d.v,10)||0,eu=myMember();if(!eu||!state.uid)return;
-    if(v&&!espLiberados(eu)[v-1])return toast('Bloqueado. Para liberar: '+CONQ[v-1][2]+'.');
-    const cur=state.avatars[state.uid]||{};state.avatars[state.uid]={...cur,esp:v};render();await w(()=>db.doc('avatars/'+state.uid).set({...cur,esp:v}),v?'Avatar especial: '+ESPS[v-1]+'.':'Voltou para o avatar normal.');return;}
+  if(act==='avEsp'){await espUsar(parseInt(d.v,10)||0);return;}
   if(act==='verRecus'){state.verRecus=!state.verRecus;render();return;}
   if(act==='verDecid'){state.verDecid=!state.verDecid;render();return;}
   if(act==='mAbre'){state.mAb=state.mAb===d.m?null:d.m;render();return;}
@@ -6311,7 +6506,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261221203401';
+const VER='20261222134157';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
