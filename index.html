@@ -5801,7 +5801,7 @@ app.addEventListener('click',async ev=>{
     const me=myMember();if(!me)return;
     const q=fgDoc(me),hj=todayStr();
     if(q&&q.fim>=hj){const ontem=new Date();ontem.setDate(ontem.getDate()-1);const fimAnt=ontem.getFullYear()+'-'+String(ontem.getMonth()+1).padStart(2,'0')+'-'+String(ontem.getDate()).padStart(2,'0');
-      await featGravar('polls','fg_'+me.id,{...q,fim:fimAnt<q.ini?q.ini:fimAnt,at:Date.now()},'Bem-vindo de volta: os eventos voltam a contar.','set');return;}
+      await featGravar('polls','fg_'+me.id,{...q,fim:fimAnt,at:Date.now()},'Bem-vindo de volta: os eventos voltam a contar.','set');return;}
     await featGravar('polls','fg_'+me.id,{tipo:'folga',uid:state.uid,mid:me.id,ini:hj,fim:'9999-12-31',at:Date.now()},'Sem férias: os eventos não contam como falta até você voltar.','set');return;}
   if(act==='rachaNovo'){state.rachaNovo=true;state.rachaSel=null;render();return;}
   /* botão pequeno da tela inicial: abre ou fecha ali mesmo o formulário de racha (com ou sem evento) */
@@ -6522,7 +6522,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261223180513';
+const VER='20261223180815';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
