@@ -4681,7 +4681,7 @@ function faltasHTML(){
   }
   out+=nivHTML();
   const conta='<div class="row" style="justify-content:center;gap:8px;margin-top:6px">'+(state.isOwner?'<button class="chip '+(adm()?'ok':'info')+'" data-act="mode" title="Trocar de modo" style="cursor:pointer;padding:7px 12px">'+(adm()?'Modo administrador':'Modo participante')+' (trocar)</button>':'')+(state.uid?'<button class="chip" data-act="logout" title="Sair da conta" style="cursor:pointer;padding:7px 12px">Sair da conta</button>':'')+'</div>';
-  return out+foraHTML()+rankHTML()+destaquesHTML()+abonoHTML()+conta;
+  return out+rankHTML()+destaquesHTML()+abonoHTML()+foraHTML()+conta;
 }
 /* ===================== PÁGINA DO EVENTO: RACHA, RECADOS E ENQUETE; ABA DE NOTIFICAÇÕES =====================
    Tudo fica guardado junto do evento (coleções splits, posts e polls), como histórico. O app não movimenta dinheiro:
@@ -6522,7 +6522,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261223175641';
+const VER='20261223180513';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
