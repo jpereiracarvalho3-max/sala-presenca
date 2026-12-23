@@ -86,7 +86,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
 .qrwrap{background:#fff;padding:10px;border-radius:12px;display:inline-block;line-height:0}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
-.dot.presente{background:var(--ok)} .dot.falta{background:var(--bad)} .dot.abonada{background:var(--info)} .dot.suspenso{background:var(--muted)} .dot.mentiu{background:#9b5de5} .dot.analise{background:var(--warn)}
+.dot.presente{background:var(--ok)} .dot.falta{background:var(--bad)} .dot.abonada{background:var(--info)} .dot.suspenso{background:var(--muted)} .dot.mentiu{background:#9b5de5} .dot.analise{background:var(--warn)} .dot.folga{background:#4cc9f0}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .list{display:flex;flex-direction:column;gap:10px}
@@ -897,6 +897,10 @@ function dnPunicoes(m){
   for(const eid of eids){const e=state.events.find(x=>x.id===eid);if(!e||isOnline(e))continue;const r=dnRes(eid,m.id);if(r&&r.st==='punida')out.push({eid,ini:r.at||evTime(e)});}
   return out;
 }
+/* FORA DO GRUPO (pedido do João, 23/12): a pessoa marca um período em que não pode ir (ex.: sem férias, trabalhando).
+   Fica em polls/fg_{membro} (tipo 'folga', ini e fim em AAAA-MM-DD). Evento encerrado nesse período, sem presença marcada, não conta como falta. */
+const fgDoc=m=>{const q=(state.feats.polls||{})['fg_'+m.id];return q&&q.tipo==='folga'&&q.ini&&q.fim?q:null;};
+const fgDia=(m,d)=>{const q=fgDoc(m);return !!q&&d>=q.ini&&d<=q.fim;};
 /* regra de faltas, calculada sempre do zero a partir dos registros */
 function analyze(m){
   const evs=state.events.filter(e=>!isOnline(e)&&getStatus(e)==='encerrado'&&(!m.since||e.date>=m.since)).sort((a,b)=>evTime(a)-evTime(b));
@@ -907,6 +911,7 @@ function analyze(m){
     if(t<until||naJan(t)){hist.push({e,s:'suspenso'});continue;}
     if(anul.has(e.id)){hist.push({e,s:'mentiu'});continue;}
     if(state.checkins[e.id+'_'+m.id]){hist.push({e,s:'presente'});continue;}
+    if(fgDia(m,e.date)){hist.push({e,s:'folga'});continue;}
     const j=state.justifs[e.id+'_'+m.id];
     if(j&&j.decision==='abonada'){hist.push({e,s:'abonada'});continue;}
     if(j&&!j.decision){hist.push({e,s:'analise'});continue;}
@@ -4676,7 +4681,7 @@ function faltasHTML(){
   }
   out+=nivHTML();
   const conta='<div class="row" style="justify-content:center;gap:8px;margin-top:6px">'+(state.isOwner?'<button class="chip '+(adm()?'ok':'info')+'" data-act="mode" title="Trocar de modo" style="cursor:pointer;padding:7px 12px">'+(adm()?'Modo administrador':'Modo participante')+' (trocar)</button>':'')+(state.uid?'<button class="chip" data-act="logout" title="Sair da conta" style="cursor:pointer;padding:7px 12px">Sair da conta</button>':'')+'</div>';
-  return out+rankHTML()+destaquesHTML()+abonoHTML()+conta;
+  return out+foraHTML()+rankHTML()+destaquesHTML()+abonoHTML()+conta;
 }
 /* ===================== PÁGINA DO EVENTO: RACHA, RECADOS E ENQUETE; ABA DE NOTIFICAÇÕES =====================
    Tudo fica guardado junto do evento (coleções splits, posts e polls), como histórico. O app não movimenta dinheiro:
@@ -5558,7 +5563,7 @@ function perfilHTML(r,mes){
 function placarHTML(){
   if(!state.members.length)return '<div class="card"><div class="empty">Nenhum membro cadastrado.</div></div>';
   const rows=state.members.map(m=>({m,a:analyze(m)})).sort((x,y)=>(y.a.suspenso-x.a.suspenso)||(y.a.mes-x.a.mes)||x.m.name.localeCompare(y.m.name));
-  return '<div class="card"><h2>Placar do mês</h2><div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span><span><i style="background:#9b5de5"></i>Mentiu presença</span></div><div class="list">'+
+  return '<div class="card"><h2>Placar do mês</h2><div class="legend"><span><i style="background:var(--ok)"></i>Presente</span><span><i style="background:var(--bad)"></i>Falta</span><span><i style="background:var(--info)"></i>Abonada</span><span><i style="background:var(--warn)"></i>Em análise</span><span><i style="background:var(--muted)"></i>Suspenso</span><span><i style="background:#9b5de5"></i>Mentiu presença</span><span><i style="background:#4cc9f0"></i>Fora do grupo</span></div><div class="list">'+
    rows.map(({m,a})=>{
      const lim=state.rules.limite;
      const chip=a.suspenso?'<span class="chip bad">Suspenso até '+fmtShort(a.until)+'</span>':(a.mes>=lim?'<span class="chip warn">Suspensão já cumprida</span>':(a.mes===lim-1&&lim>1?'<span class="chip warn">Atenção: mais uma falta suspende</span>':'<span class="chip ok">Em dia</span>'));
@@ -5566,6 +5571,17 @@ function placarHTML(){
      return '<div class="item"><div class="row between"><h3>'+esc(m.name)+'</h3>'+chip+'</div><div class="small">Faltas neste mês: <b>'+a.mes+' de '+lim+'</b> - Presenças no total: '+pres+'</div>'+
        '<div class="dots" aria-label="Últimos eventos">'+(a.hist.slice(-12).map(h=>'<span class="dot '+h.s+'" title="'+esc(h.e.title)+'"></span>').join('')||'<span class="muted small">Sem eventos encerrados.</span>')+'</div></div>';
    }).join('')+'</div></div>';
+}
+function foraHTML(){
+  const me=myMember();if(!me||readOnly())return '';
+  const q=fgDoc(me),hj=todayStr(),ativo=q&&q.fim>=hj;
+  let h='<div class="card"><h2 style="margin:0">🏖 Fora do grupo</h2><div class="small muted">Não vai poder ir aos eventos por um tempo (ex.: sem férias, trabalhando)? Marque o período: os eventos dele não contam como falta.</div>';
+  if(state.foraNovo){
+    h+='<div class="grid2"><label>De<input id="fg_ini" type="date" value="'+esc(val('fg_ini',ativo?q.ini:hj))+'"></label><label>Até<input id="fg_fim" type="date" value="'+esc(val('fg_fim',ativo?q.fim:hj))+'"></label></div><label>Motivo (opcional)<input id="fg_nota" type="text" maxlength="60" placeholder="Ex.: sem férias em janeiro" value="'+esc(val('fg_nota',ativo&&q.nota||''))+'"></label><div class="row"><button class="btn primary" data-act="foraSalvar">Salvar</button><button class="btn" data-act="foraCancelar">Cancelar</button></div>';
+  }else if(ativo){
+    h+='<div class="item"><b>'+esc(fmtDay(q.ini))+' até '+esc(fmtDay(q.fim))+'</b>'+(q.nota?'<div class="small muted">'+esc(q.nota)+'</div>':'')+'<div class="row"><button class="btn" data-act="foraNovo">Mudar</button><button class="tfim'+(state.draft.fgDel?' per':'')+'" data-act="foraTirar">'+(state.draft.fgDel?'Toque de novo para tirar':'Tirar')+'</button></div></div>';
+  }else h+='<button class="btn primary" data-act="foraNovo">Marcar período fora</button>';
+  return h+'</div>';
 }
 function abonoHTML(){
   const me=myMember();let pedir='';
@@ -5787,6 +5803,20 @@ app.addEventListener('click',async ev=>{
   if(act==='copiar'){copiar(d.t,d.msg);return;}
   if(act==='convLink'){const url=convLinkDe(d.k);if(navigator.share){navigator.share({title:'Racha: '+d.d,text:(d.n?d.n+', ':'')+'abra o link para ver quanto ficou a sua parte no racha "'+d.d+'" e pagar por PIX.',url}).catch(()=>{});}else copiar(url,'Link copiado. Envie para '+(d.n||'a pessoa')+'.');return;}
   if(act==='convAvisar'){if(!state.convK||!state.conv)return;const at=Date.now();db.doc('convites/'+state.convK).update({st:'avisou',at}).then(()=>{state.conv={...state.conv,st:'avisou',at};toast('Avisado. Falta '+(state.conv.de||'')+' confirmar.');render();}).catch(()=>toast('Não consegui avisar. Confira a internet e tente de novo.'));return;}
+  if(act==='foraNovo'){state.foraNovo=true;render();return;}
+  if(act==='foraCancelar'){state.foraNovo=false;for(const k of ['fg_ini','fg_fim','fg_nota'])delete state.draft[k];render();return;}
+  if(act==='foraSalvar'){
+    const me=myMember();if(!me)return;
+    const g=id=>(document.getElementById(id)||{}).value||'',ini=g('fg_ini'),fim=g('fg_fim'),nota=g('fg_nota').trim().slice(0,60);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(ini)||!/^\d{4}-\d{2}-\d{2}$/.test(fim))return toast('Escolha as duas datas.');
+    if(fim<ini)return toast('A data final não pode ser antes da inicial.');
+    if(fim<todayStr())return toast('O período já passou. Escolha de hoje em diante.');
+    state.foraNovo=false;for(const k of ['fg_ini','fg_fim','fg_nota'])delete state.draft[k];
+    await featGravar('polls','fg_'+me.id,{tipo:'folga',uid:state.uid,mid:me.id,ini,fim,nota,at:Date.now()},'Marcado: os eventos desse período não contam como falta.','set');return;}
+  if(act==='foraTirar'){
+    const me=myMember();if(!me)return;
+    if(!state.draft.fgDel){state.draft.fgDel=1;render();return;}
+    delete state.draft.fgDel;await featGravar('polls','fg_'+me.id,null,'Período tirado.','del');return;}
   if(act==='rachaNovo'){state.rachaNovo=true;state.rachaSel=null;render();return;}
   /* botão pequeno da tela inicial: abre ou fecha ali mesmo o formulário de racha (com ou sem evento) */
   if(act==='rachaIr'){state.rachaNovo=!state.rachaNovo;state.rachaSel=null;delete state.draft.rc_ev;render();return;}
@@ -6506,7 +6536,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261222134157';
+const VER='20261223175611';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
