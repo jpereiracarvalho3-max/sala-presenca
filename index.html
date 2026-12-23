@@ -6522,11 +6522,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-<<<<<<< HEAD
-const VER='20261223180905';
-=======
-const VER='20261223180905';
->>>>>>> parent of 2ae912b (Férias: dois botões, Estou sem férias e Estou de férias)
+const VER='20261223180911';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
