@@ -5574,14 +5574,8 @@ function placarHTML(){
 }
 function foraHTML(){
   const me=myMember();if(!me||readOnly())return '';
-  const q=fgDoc(me),hj=todayStr(),ativo=q&&q.fim>=hj;
-  let h='<div class="card"><h2 style="margin:0">🏖 Fora do grupo</h2><div class="small muted">Não vai poder ir aos eventos por um tempo (ex.: sem férias, trabalhando)? Marque o período: os eventos dele não contam como falta.</div>';
-  if(state.foraNovo){
-    h+='<div class="grid2"><label>De<input id="fg_ini" type="date" value="'+esc(val('fg_ini',ativo?q.ini:hj))+'"></label><label>Até<input id="fg_fim" type="date" value="'+esc(val('fg_fim',ativo?q.fim:hj))+'"></label></div><label>Motivo (opcional)<input id="fg_nota" type="text" maxlength="60" placeholder="Ex.: sem férias em janeiro" value="'+esc(val('fg_nota',ativo&&q.nota||''))+'"></label><div class="row"><button class="btn primary" data-act="foraSalvar">Salvar</button><button class="btn" data-act="foraCancelar">Cancelar</button></div>';
-  }else if(ativo){
-    h+='<div class="item"><b>'+esc(fmtDay(q.ini))+' até '+esc(fmtDay(q.fim))+'</b>'+(q.nota?'<div class="small muted">'+esc(q.nota)+'</div>':'')+'<div class="row"><button class="btn" data-act="foraNovo">Mudar</button><button class="tfim'+(state.draft.fgDel?' per':'')+'" data-act="foraTirar">'+(state.draft.fgDel?'Toque de novo para tirar':'Tirar')+'</button></div></div>';
-  }else h+='<button class="btn primary" data-act="foraNovo">Marcar período fora</button>';
-  return h+'</div>';
+  const q=fgDoc(me),sem=!!q&&q.fim>=todayStr();
+  return '<div class="card"><div class="row between" style="flex-wrap:nowrap;align-items:center"><div><b>🏖 '+(sem?'Estou sem férias':'Estou de férias')+'</b><div class="small muted">'+(sem?'Desde '+esc(fmtDay(q.ini))+'. Os eventos não contam como falta.':'Todo mundo começa de férias. Sem férias, os eventos não contam como falta.')+'</div></div><button class="btn'+(sem?' primary':'')+'" data-act="foraAlt" aria-pressed="'+sem+'">'+(sem?'Voltei das férias':'Estou sem férias')+'</button></div></div>';
 }
 function abonoHTML(){
   const me=myMember();let pedir='';
@@ -5803,20 +5797,12 @@ app.addEventListener('click',async ev=>{
   if(act==='copiar'){copiar(d.t,d.msg);return;}
   if(act==='convLink'){const url=convLinkDe(d.k);if(navigator.share){navigator.share({title:'Racha: '+d.d,text:(d.n?d.n+', ':'')+'abra o link para ver quanto ficou a sua parte no racha "'+d.d+'" e pagar por PIX.',url}).catch(()=>{});}else copiar(url,'Link copiado. Envie para '+(d.n||'a pessoa')+'.');return;}
   if(act==='convAvisar'){if(!state.convK||!state.conv)return;const at=Date.now();db.doc('convites/'+state.convK).update({st:'avisou',at}).then(()=>{state.conv={...state.conv,st:'avisou',at};toast('Avisado. Falta '+(state.conv.de||'')+' confirmar.');render();}).catch(()=>toast('Não consegui avisar. Confira a internet e tente de novo.'));return;}
-  if(act==='foraNovo'){state.foraNovo=true;render();return;}
-  if(act==='foraCancelar'){state.foraNovo=false;for(const k of ['fg_ini','fg_fim','fg_nota'])delete state.draft[k];render();return;}
-  if(act==='foraSalvar'){
+  if(act==='foraAlt'){
     const me=myMember();if(!me)return;
-    const g=id=>(document.getElementById(id)||{}).value||'',ini=g('fg_ini'),fim=g('fg_fim'),nota=g('fg_nota').trim().slice(0,60);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(ini)||!/^\d{4}-\d{2}-\d{2}$/.test(fim))return toast('Escolha as duas datas.');
-    if(fim<ini)return toast('A data final não pode ser antes da inicial.');
-    if(fim<todayStr())return toast('O período já passou. Escolha de hoje em diante.');
-    state.foraNovo=false;for(const k of ['fg_ini','fg_fim','fg_nota'])delete state.draft[k];
-    await featGravar('polls','fg_'+me.id,{tipo:'folga',uid:state.uid,mid:me.id,ini,fim,nota,at:Date.now()},'Marcado: os eventos desse período não contam como falta.','set');return;}
-  if(act==='foraTirar'){
-    const me=myMember();if(!me)return;
-    if(!state.draft.fgDel){state.draft.fgDel=1;render();return;}
-    delete state.draft.fgDel;await featGravar('polls','fg_'+me.id,null,'Período tirado.','del');return;}
+    const q=fgDoc(me),hj=todayStr();
+    if(q&&q.fim>=hj){const ontem=new Date();ontem.setDate(ontem.getDate()-1);const fimAnt=ontem.getFullYear()+'-'+String(ontem.getMonth()+1).padStart(2,'0')+'-'+String(ontem.getDate()).padStart(2,'0');
+      await featGravar('polls','fg_'+me.id,{...q,fim:fimAnt<q.ini?q.ini:fimAnt,at:Date.now()},'Bem-vindo de volta: os eventos voltam a contar.','set');return;}
+    await featGravar('polls','fg_'+me.id,{tipo:'folga',uid:state.uid,mid:me.id,ini:hj,fim:'9999-12-31',at:Date.now()},'Sem férias: os eventos não contam como falta até você voltar.','set');return;}
   if(act==='rachaNovo'){state.rachaNovo=true;state.rachaSel=null;render();return;}
   /* botão pequeno da tela inicial: abre ou fecha ali mesmo o formulário de racha (com ou sem evento) */
   if(act==='rachaIr'){state.rachaNovo=!state.rachaNovo;state.rachaSel=null;delete state.draft.rc_ev;render();return;}
@@ -6536,7 +6522,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261223175611';
+const VER='20261223175641';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
