@@ -5575,7 +5575,7 @@ function placarHTML(){
 function foraHTML(){
   const me=myMember();if(!me||readOnly())return '';
   const q=fgDoc(me),sem=!!q&&q.fim>=todayStr();
-  return '<div class="card"><div class="row between" style="flex-wrap:nowrap;align-items:center"><div><b>🏖 '+(sem?'Estou sem férias':'Estou de férias')+'</b><div class="small muted">'+(sem?'Desde '+esc(fmtDay(q.ini))+'. Os eventos não contam como falta.':'Todo mundo começa de férias. Sem férias, os eventos não contam como falta.')+'</div></div><button class="btn'+(sem?' primary':'')+'" data-act="foraAlt" aria-pressed="'+sem+'">'+(sem?'Voltei das férias':'Estou sem férias')+'</button></div></div>';
+  return '<div class="card"><b>🏖 Férias</b><div class="small muted">'+(sem?'Sem férias desde '+esc(fmtDay(q.ini))+'. Os eventos não contam como falta.':'Todo mundo começa de férias. Sem férias, os eventos não contam como falta.')+'</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow'+(sem?' primary':'')+'" data-act="foraAlt" data-v="sem" aria-pressed="'+sem+'">Estou sem férias</button><button class="btn grow'+(sem?'':' primary')+'" data-act="foraAlt" data-v="de" aria-pressed="'+!sem+'">Estou de férias</button></div></div>';
 }
 function abonoHTML(){
   const me=myMember();let pedir='';
@@ -5800,6 +5800,8 @@ app.addEventListener('click',async ev=>{
   if(act==='foraAlt'){
     const me=myMember();if(!me)return;
     const q=fgDoc(me),hj=todayStr();
+    if(d.v==='sem'&&q&&q.fim>=hj)return;
+    if(d.v==='de'&&!(q&&q.fim>=hj))return;
     if(q&&q.fim>=hj){const ontem=new Date();ontem.setDate(ontem.getDate()-1);const fimAnt=ontem.getFullYear()+'-'+String(ontem.getMonth()+1).padStart(2,'0')+'-'+String(ontem.getDate()).padStart(2,'0');
       await featGravar('polls','fg_'+me.id,{...q,fim:fimAnt,at:Date.now()},'Bem-vindo de volta: os eventos voltam a contar.','set');return;}
     await featGravar('polls','fg_'+me.id,{tipo:'folga',uid:state.uid,mid:me.id,ini:hj,fim:'9999-12-31',at:Date.now()},'Sem férias: os eventos não contam como falta até você voltar.','set');return;}
@@ -6522,7 +6524,7 @@ window.addEventListener('popstate',()=>{
   if(b)b.click();else telaSync();
 });
 /* atualização automática: se houver versão nova publicada, recarrega sozinho (menos no meio de uma sala ou chamada) */
-const VER='20261223180815';
+const VER='20261223180836';
 async function checkVer(){
   try{
     const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
